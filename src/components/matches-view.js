@@ -164,9 +164,18 @@ export function renderMatchesView({
     const posA = posById[a.id] ? `<span class="pos-pill">${posById[a.id]}º</span>` : "";
 
     const stepAttrs = (side) => `type="button" class="score-step" data-id="${esc(m.id)}" data-side="${side}" ${locked ? "disabled" : ""}`;
+    const safeColor = (c, fb) => (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c) ? c : fb);
+    const isDarkHex = (hex) => {
+      const n = parseInt(hex.slice(1), 16);
+      const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      return lum < 0.16;
+    };
+    const homeColor = safeColor(h.color, "#bbce00");
+    const awayColor = safeColor(a.color, "#38bdf8");
+    const clubTone = `${isDarkHex(homeColor) ? " home-dark" : ""}${isDarkHex(awayColor) ? " away-dark" : ""}`;
 
     return `
-      <div class="match-row ${active} ${stateClass} ${draftFocus}" data-id="${esc(m.id)}">
+      <div class="match-row ${active} ${stateClass} ${draftFocus}${clubTone}" data-id="${esc(m.id)}" style="--home-color:${homeColor};--away-color:${awayColor}">
         <div class="match-grid">
           <div class="side home">
             <span>${esc(h.name)}</span>

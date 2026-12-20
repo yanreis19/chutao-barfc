@@ -36,11 +36,19 @@
   --accent-text: var(--bar-lime);
   --row-updated-bg: rgba(187, 206, 0, 0.08);
 
+  --font-display: 'Barlow Condensed', 'Inter', system-ui, -apple-system, sans-serif;
+  --tv-score-bg: rgba(9, 16, 19, 0.85);
+  --tv-card-border: rgba(187, 206, 0, 0.24);
+  --tv-glow: 0 18px 48px rgba(0, 0, 0, 0.5);
+
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   --radius: 14px;
 }
 
 [data-theme="light"] {
+  --tv-score-bg: #eef3f0;
+  --tv-card-border: rgba(31, 50, 57, 0.22);
+  --tv-glow: 0 12px 32px rgba(19, 32, 37, 0.12);
   --bar-lime-soft: rgba(187, 206, 0, 0.22);
   --bg-body: #f3f6f4;
   --bg-surface: #ffffff;
@@ -465,15 +473,23 @@ table.data-table tbody td.left { text-align: left; }
 /* Matches */
 .matches { display: flex; flex-direction: column; gap: 9px; }
 .match-row {
-  background: var(--bg-input);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 12%, transparent) 0%, transparent 28%, transparent 72%, color-mix(in srgb, var(--away-color, transparent) 12%, transparent) 100%),
+    var(--bg-input);
   border: 1px solid var(--border-subtle);
+  border-left: 3px solid color-mix(in srgb, var(--home-color, var(--border-subtle)) 72%, transparent);
+  border-right: 3px solid color-mix(in srgb, var(--away-color, var(--border-subtle)) 72%, transparent);
   border-radius: 11px;
   padding: 10px 12px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 .match-row.active {
   border-color: var(--bar-lime);
-  background: var(--bar-lime-soft);
+  border-left-color: var(--home-color, var(--bar-lime));
+  border-right-color: var(--away-color, var(--bar-lime));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 16%, transparent) 0%, transparent 32%, transparent 68%, color-mix(in srgb, var(--away-color, transparent) 16%, transparent) 100%),
+    var(--bar-lime-soft);
 }
 @keyframes barfcSavedPulse {
   0% { box-shadow: 0 0 0 0 rgba(187, 206, 0, 0.55); }
@@ -1223,6 +1239,56 @@ table.data-table.compact-probs tbody td {
   font-weight: 700;
 }
 
+/* Fase 1: Tipografia esportiva Broadcast (Barlow Condensed + Inter tabular-nums) */
+.title-block h1,
+.card-title,
+.draft-kicker,
+.h2h-big,
+.hl-value,
+.round-progress-label,
+.pts,
+.score-box input[type="number"],
+.score-box .vs {
+  font-family: var(--font-display);
+}
+.title-block h1 {
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  line-height: 1.05;
+}
+.card-title {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 1.18rem;
+  font-weight: 800;
+}
+.pts {
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+}
+.score-box input[type="number"] {
+  font-size: 1.18rem;
+  letter-spacing: 0.02em;
+}
+.score-box .vs {
+  font-size: 1.08rem;
+}
+.h2h-big {
+  font-size: 1.85rem;
+  letter-spacing: 0.01em;
+}
+.hl-value {
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+.match-row.result-cravada,
+.match-row.result-vencedor,
+.match-row.result-isolada,
+.match-row.is-live {
+  border-right-width: 1px;
+  border-right-color: var(--border-subtle);
+}
 .menu-sep {
   border: 0;
   border-top: 1px solid var(--border-subtle);
@@ -1459,4 +1525,36 @@ html[data-tv="true"][data-scene="4"] .evolution-svg {
 html[data-tv="true"][data-bg="transparent"] .card,
 html[data-tv="true"][data-bg="transparent"] .topbar {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Fase 1 TV Broadcast overrides (mantém prioridade final na cascata) */
+html[data-tv="true"] .topbar,
+html[data-tv="true"] .card {
+  border-color: var(--tv-card-border);
+  box-shadow: var(--tv-glow);
+}
+html[data-tv="true"] .title-block h1 {
+  font-size: clamp(1.25rem, 2.5vh, 2.15rem);
+  letter-spacing: 0.02em;
+}
+html[data-tv="true"] .card-title {
+  font-size: clamp(1.05rem, 2vh, 1.5rem);
+}
+html[data-tv="true"] .score-stepper input[type="number"] {
+  background: var(--tv-score-bg);
+  border-color: var(--tv-card-border);
+  font-size: clamp(1.25rem, 2.4vh, 1.7rem);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-tv="true"] .match-row {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 18%, transparent) 0%, transparent 32%, transparent 68%, color-mix(in srgb, var(--away-color, transparent) 18%, transparent) 100%),
+    var(--bg-input);
+}
+/* Realce alvinegro para clubes de cor primária muito escura (#222222) no tema escuro */
+[data-theme="dark"] .match-row.home-dark {
+  --home-color: #cbd5e1;
+}
+[data-theme="dark"] .match-row.away-dark {
+  --away-color: #cbd5e1;
 }
