@@ -240,6 +240,24 @@ export function hasCompetitionChanges(prevComp, nextComp) {
   );
 }
 
+export function getCompletedRounds(comp) {
+  const byRound = new Map();
+  for (const m of comp?.matches || []) {
+    if (m.round == null) continue;
+    if (!byRound.has(m.round)) byRound.set(m.round, []);
+    byRound.get(m.round).push(m);
+  }
+  return [...byRound.entries()]
+    .filter(([, list]) => list.length > 0 && list.every((m) => m.status === "FINISHED"))
+    .map(([round]) => Number(round))
+    .sort((a, b) => a - b);
+}
+
+export function getNewlyCompletedRounds(prevComp, nextComp) {
+  const prevDone = new Set(getCompletedRounds(prevComp));
+  return getCompletedRounds(nextComp).filter((r) => !prevDone.has(r));
+}
+
 async function fetchJson(url, headers, { allow404 = false } = {}) {
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
   if (allow404 && res.status === 404) return null;
@@ -360,10 +378,19 @@ export async function syncBrasileirao({
     console.log(`Sem alterações nos jogos (${effectiveSeason}, ${data.source}). Mantendo ${outPath} inalterado.`);
     return { updated: false, reason: "no-changes", data: existingComp };
   }
+  const newlyCompleted = getNewlyCompletedRounds(existingComp, nextComp);
+  if (newlyCompleted.length && process.env.GITHUB_OUTPUT) {
+    const releaseRound = newlyCompleted[newlyCompleted.length - 1];
+    fs.appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `release_round=${releaseRound}\ncompleted_rounds=${newlyCompleted.join(",")}\n`,
+      "utf8"
+    );
+  }
   fs.writeFileSync(outPath, `${JSON.stringify(nextComp, null, 2)}\n`, "utf8");
   const htmlUpdated = syncFallbackInHtml(rootDir);
-  console.log(`Atualizado ${outPath}${htmlUpdated ? " e index.html" : ""}: temporada ${data.season}, ${data.matches.length} jogos (${data.source}), catálogo=${existingTeams.length} times.`);
-  return { updated: true, htmlUpdated, data: nextComp };
+  console.log(`Atualizado ${outPath}${htmlUpdated ? " e index.html" : ""}: temporada ${data.season}, ${data.matches.length} jogos (${data.source}), catálogo=${existingTeams.length} times${newlyCompleted.length ? `, rodada(s) concluída(s)=${newlyCompleted.join(",")}` : ""}.`);
+  return { updated: true, htmlUpdated, newlyCompleted, data: nextComp };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

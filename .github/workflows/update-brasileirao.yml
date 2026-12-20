@@ -26,6 +26,7 @@ jobs:
           node-version: "20"
 
       - name: Sincronizar dados das competições
+        id: sync
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
@@ -46,3 +47,20 @@ jobs:
           git add data/ index.html
           git commit -m "chore: atualizar dados das competições [skip ci]"
           git push
+
+      - name: Atualizar Release offline (rodada concluída)
+        if: steps.sync.outputs.release_round != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ROUND: ${{ steps.sync.outputs.release_round }}
+          COMPLETED_ROUNDS: ${{ steps.sync.outputs.completed_rounds }}
+        run: |
+          zip -rq chutao-barfc-offline.zip index.html assets data
+          TITLE="Chutão BAR FC — Offline (após ${RELEASE_ROUND}ª rodada)"
+          NOTES="Pacote offline atualizado automaticamente após conclusão da(s) rodada(s): ${COMPLETED_ROUNDS}.\n\nExtraia o ZIP e abra \`index.html\` no navegador. Para manter seus palpites entre atualizações, faça backup em **⋮ Mais → Exportar backup (.json)** ou salve sempre na mesma pasta."
+          if gh release view offline-latest >/dev/null 2>&1; then
+            gh release upload offline-latest chutao-barfc-offline.zip --clobber
+            gh release edit offline-latest --title "$TITLE" --notes "$(printf '%b' "$NOTES")" --latest
+          else
+            gh release create offline-latest chutao-barfc-offline.zip --title "$TITLE" --notes "$(printf '%b' "$NOTES")" --latest
+          fi

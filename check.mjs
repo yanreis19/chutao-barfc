@@ -53,6 +53,8 @@ import {
   applySyncToCompetition,
   validateDataset,
   hasCompetitionChanges,
+  getCompletedRounds,
+  getNewlyCompletedRounds,
   syncFallbackInHtml,
 } from "./scripts/sync-brasileirao.mjs";
 
@@ -281,6 +283,12 @@ assert.throws(() => validateDataset({ season: 2027, teams: teams.slice(0, 18), m
 assert.throws(() => validateDataset({ season: 2027, teams, matches: comp.matches.slice(0, 10) }, comp, 2027), /Resposta parcial/);
 assert.equal(hasCompetitionChanges(comp, { ...comp, updatedAt: "2099-01-01T00:00:00Z" }), false);
 assert.equal(hasCompetitionChanges(comp, { ...comp, currentRound: 2 }), true);
+const rPartial = { matches: [{ round: 1, status: "FINISHED" }, { round: 1, status: "SCHEDULED" }] };
+const rDone = { matches: [{ round: 1, status: "FINISHED" }, { round: 1, status: "FINISHED" }] };
+assert.deepEqual(getCompletedRounds(rPartial), []);
+assert.deepEqual(getCompletedRounds(rDone), [1]);
+assert.deepEqual(getNewlyCompletedRounds(rPartial, rDone), [1]);
+assert.deepEqual(getNewlyCompletedRounds(rDone, rDone), []);
 assert.equal(syncFallbackInHtml(), false, "index.html já deve estar sincronizado com data/");
 
 // 11) Poisson e Monte Carlo multi-competição
