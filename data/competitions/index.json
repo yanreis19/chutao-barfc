@@ -1,0 +1,13 @@
+{
+  "defaultCompetitionId": "brasileirao-serie-a-2027",
+  "competitions": [
+    {
+      "id": "brasileirao-serie-a-2027",
+      "file": "data/competitions/brasileirao-serie-a-2027.json",
+      "name": "Brasileirão Série A",
+      "season": 2027,
+      "type": "league",
+      "status": "upcoming"
+    }
+  ]
+}

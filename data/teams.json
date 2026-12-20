@@ -1,0 +1,162 @@
+[
+  {
+    "id": "CAP",
+    "name": "Athletico-PR",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/athletico-pr.png",
+    "color": "#c8102e"
+  },
+  {
+    "id": "CAM",
+    "name": "Atlético-MG",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/atletico-mg.png",
+    "color": "#222222"
+  },
+  {
+    "id": "BAH",
+    "name": "Bahia",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/bahia.png",
+    "color": "#005aa9"
+  },
+  {
+    "id": "COR",
+    "name": "Corinthians",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/corinthians.png",
+    "color": "#222222"
+  },
+  {
+    "id": "CFC",
+    "name": "Coritiba",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/coritiba.png",
+    "color": "#005a32"
+  },
+  {
+    "id": "CRU",
+    "name": "Cruzeiro",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/cruzeiro.png",
+    "color": "#0033a0"
+  },
+  {
+    "id": "FLA",
+    "name": "Flamengo",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/flamengo.png",
+    "color": "#c3281e"
+  },
+  {
+    "id": "FLU",
+    "name": "Fluminense",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/fluminense.png",
+    "color": "#7b1e3a"
+  },
+  {
+    "id": "FOR",
+    "name": "Fortaleza",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/fortaleza.png",
+    "color": "#0046a0"
+  },
+  {
+    "id": "GRE",
+    "name": "Grêmio",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/gremio.png",
+    "color": "#0d80bf"
+  },
+  {
+    "id": "JUV",
+    "name": "Juventude",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/juventude.png",
+    "color": "#007a3d"
+  },
+  {
+    "id": "MIR",
+    "name": "Mirassol",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/mirassol.png",
+    "color": "#f5c400"
+  },
+  {
+    "id": "NOV",
+    "name": "Novorizontino",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/novorizontino.png",
+    "color": "#f2c300"
+  },
+  {
+    "id": "PAL",
+    "name": "Palmeiras",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/palmeiras.png",
+    "color": "#006437"
+  },
+  {
+    "id": "RBB",
+    "name": "RB Bragantino",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/rb-bragantino.png",
+    "color": "#d2003c"
+  },
+  {
+    "id": "SAN",
+    "name": "Santos",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/santos.png",
+    "color": "#222222"
+  },
+  {
+    "id": "SAO",
+    "name": "São Paulo",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/sao-paulo.png",
+    "color": "#c4161c"
+  },
+  {
+    "id": "VAS",
+    "name": "Vasco da Gama",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/vasco-da-gama.png",
+    "color": "#222222"
+  },
+  {
+    "id": "VNO",
+    "name": "Vila Nova",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/vila-nova.png",
+    "color": "#c8102e"
+  },
+  {
+    "id": "VIT",
+    "name": "Vitória",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/vitoria.png",
+    "color": "#c8102e"
+  }
+]

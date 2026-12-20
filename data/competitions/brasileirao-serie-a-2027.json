@@ -1,0 +1,8731 @@
+{
+  "id": "brasileirao-serie-a-2027",
+  "slug": "brasileirao-serie-a",
+  "name": "Brasileirão Série A",
+  "season": 2027,
+  "type": "league",
+  "category": "men",
+  "status": "upcoming",
+  "updatedAt": "2026-12-20T10:17:35-03:00",
+  "source": "tabela-basica-cbf-2027",
+  "currentStageId": "regular",
+  "currentRound": 1,
+  "teamIds": [
+    "CAP",
+    "CAM",
+    "BAH",
+    "COR",
+    "CFC",
+    "CRU",
+    "FLA",
+    "FLU",
+    "FOR",
+    "GRE",
+    "JUV",
+    "MIR",
+    "NOV",
+    "PAL",
+    "RBB",
+    "SAN",
+    "SAO",
+    "VAS",
+    "VNO",
+    "VIT"
+  ],
+  "baseStats": {
+    "CAP": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "CAM": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "BAH": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "COR": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "CFC": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "CRU": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "FLA": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "FLU": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "FOR": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "GRE": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "JUV": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "MIR": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "NOV": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "PAL": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "RBB": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "SAN": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "SAO": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "VAS": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "VNO": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "VIT": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    }
+  },
+  "rules": {
+    "pointsWin": 3,
+    "pointsDraw": 1,
+    "tieBreakers": [
+      "pts",
+      "wins",
+      "gd",
+      "gf",
+      "h2h"
+    ],
+    "allowExtraTime": false,
+    "allowPenalties": false,
+    "relegationStart": 17,
+    "turnSplitRound": 19,
+    "defaultZonePreset": "G-6",
+    "zonePresets": {
+      "G-6": [
+        {
+          "id": "lib",
+          "label": "1º–4º Libertadores",
+          "from": 1,
+          "to": 4,
+          "colorVar": "--lib-color",
+          "rowClass": "zone-lib"
+        },
+        {
+          "id": "pre",
+          "label": "5º–6º Pré-Libertadores",
+          "from": 5,
+          "to": 6,
+          "colorVar": "--pre-color",
+          "rowClass": "zone-pre"
+        },
+        {
+          "id": "sula",
+          "label": "7º–12º Sul-Americana",
+          "from": 7,
+          "to": 12,
+          "colorVar": "--sula-color",
+          "rowClass": "zone-sula"
+        },
+        {
+          "id": "z4",
+          "label": "17º–20º Rebaixamento (Z-4)",
+          "from": 17,
+          "to": 20,
+          "colorVar": "--z4-color",
+          "rowClass": "zone-z4"
+        }
+      ],
+      "G-7": [
+        {
+          "id": "lib",
+          "label": "1º–5º Libertadores",
+          "from": 1,
+          "to": 5,
+          "colorVar": "--lib-color",
+          "rowClass": "zone-lib"
+        },
+        {
+          "id": "pre",
+          "label": "6º–7º Pré-Libertadores",
+          "from": 6,
+          "to": 7,
+          "colorVar": "--pre-color",
+          "rowClass": "zone-pre"
+        },
+        {
+          "id": "sula",
+          "label": "8º–13º Sul-Americana",
+          "from": 8,
+          "to": 13,
+          "colorVar": "--sula-color",
+          "rowClass": "zone-sula"
+        },
+        {
+          "id": "z4",
+          "label": "17º–20º Rebaixamento (Z-4)",
+          "from": 17,
+          "to": 20,
+          "colorVar": "--z4-color",
+          "rowClass": "zone-z4"
+        }
+      ],
+      "G-8": [
+        {
+          "id": "lib",
+          "label": "1º–6º Libertadores",
+          "from": 1,
+          "to": 6,
+          "colorVar": "--lib-color",
+          "rowClass": "zone-lib"
+        },
+        {
+          "id": "pre",
+          "label": "7º–8º Pré-Libertadores",
+          "from": 7,
+          "to": 8,
+          "colorVar": "--pre-color",
+          "rowClass": "zone-pre"
+        },
+        {
+          "id": "sula",
+          "label": "9º–14º Sul-Americana",
+          "from": 9,
+          "to": 14,
+          "colorVar": "--sula-color",
+          "rowClass": "zone-sula"
+        },
+        {
+          "id": "z4",
+          "label": "17º–20º Rebaixamento (Z-4)",
+          "from": 17,
+          "to": 20,
+          "colorVar": "--z4-color",
+          "rowClass": "zone-z4"
+        }
+      ]
+    },
+    "zones": [
+      {
+        "id": "lib",
+        "label": "1º–4º Libertadores",
+        "from": 1,
+        "to": 4,
+        "colorVar": "--lib-color",
+        "rowClass": "zone-lib"
+      },
+      {
+        "id": "pre",
+        "label": "5º–6º Pré-Libertadores",
+        "from": 5,
+        "to": 6,
+        "colorVar": "--pre-color",
+        "rowClass": "zone-pre"
+      },
+      {
+        "id": "sula",
+        "label": "7º–12º Sul-Americana",
+        "from": 7,
+        "to": 12,
+        "colorVar": "--sula-color",
+        "rowClass": "zone-sula"
+      },
+      {
+        "id": "z4",
+        "label": "17º–20º Rebaixamento (Z-4)",
+        "from": 17,
+        "to": 20,
+        "colorVar": "--z4-color",
+        "rowClass": "zone-z4"
+      }
+    ],
+    "scoring": {
+      "cravada": 3,
+      "vencedor": 1,
+      "isolada": 0
+    },
+    "scoringMultiplierByStage": {
+      "regular": 1
+    },
+    "criteriaLabel": "Pontos → Vitórias → Saldo → Gols Pró → Confronto Direto"
+  },
+  "stages": [
+    {
+      "id": "regular",
+      "name": "Pontos Corridos",
+      "type": "league",
+      "order": 1,
+      "rounds": 38
+    }
+  ],
+  "matches": [
+    {
+      "id": "1-FLU-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-VAS-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-PAL-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-SAO-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-NOV-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-CAM-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-GRE-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-CAP-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-VIT-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-VNO-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/01 ou 28/01",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-FLA-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-RBB-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-COR-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-SAN-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-MIR-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-CRU-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-JUV-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-CFC-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-BAH-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-FOR-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/02 ou 04/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-FLU-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-RBB-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-PAL-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-SAO-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-NOV-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-CAM-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-GRE-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-CAP-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-VIT-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-FOR-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/02 ou 11/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-FLA-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-VAS-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-COR-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-SAN-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-MIR-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-CRU-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-JUV-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-CFC-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-BAH-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-VNO-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/02 ou 18/02",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-FLU-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-VAS-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-PAL-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-SAO-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-NOV-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-CAM-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-JUV-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-CAP-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-BAH-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-FOR-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/03 ou 11/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-FLA-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-RBB-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-COR-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-SAN-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-MIR-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-CRU-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-GRE-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-CAP-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-VIT-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-VNO-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/03, 14/03 ou 15/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-FLU-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-VAS-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-PAL-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-SAO-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-NOV-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-CAM-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-JUV-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-CFC-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-BAH-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-FOR-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/03 ou 21/03",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-FLU-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-RBB-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-COR-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-SAN-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-MIR-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-CRU-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-GRE-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-CAP-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-VIT-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-VNO-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/03 ou 01/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-FLA-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-VAS-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-PAL-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-SAN-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-NOV-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-CAM-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-JUV-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-CFC-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-BAH-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-FOR-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/04, 04/04 ou 05/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-FLU-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-RBB-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-PAL-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-SAO-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-MIR-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-CAM-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-GRE-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-CAP-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-VIT-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "10-VNO-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 10,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "10/04, 11/04 ou 12/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-FLA-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-VAS-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-COR-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-SAN-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-NOV-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-CRU-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-JUV-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-CFC-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-BAH-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "11-FOR-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 11,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "17/04, 18/04 ou 19/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-FLU-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-RBB-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-COR-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-SAO-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-MIR-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-CAM-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-GRE-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-CFC-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-VIT-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "12-FOR-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 12,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "24/04, 25/04 ou 26/04",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-FLA-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-VAS-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-PAL-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-SAN-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-NOV-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-CRU-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-JUV-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-CAP-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-BAH-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "13-VNO-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 13,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/05, 02/05 ou 03/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-FLU-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-RBB-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-COR-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-SAO-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-NOV-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-CAM-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-GRE-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-CFC-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-BAH-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "14-FOR-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 14,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "08/05, 09/05 ou 10/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-FLA-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-VAS-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-PAL-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-SAN-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-MIR-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-CRU-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-JUV-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-CAP-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-VIT-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "15-VNO-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 15,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "15/05, 16/05 ou 17/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-FLU-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-RBB-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-COR-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-SAN-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-MIR-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-CAM-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-GRE-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-CFC-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-BAH-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "16-FOR-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 16,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "22/05, 23/05 ou 24/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-FLA-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-VAS-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-PAL-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-SAO-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-NOV-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-CRU-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-JUV-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-CAP-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-VIT-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "17-VNO-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 17,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "29/05, 30/05 ou 31/05",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-FLA-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-RBB-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-COR-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-SAN-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-MIR-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-CRU-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-JUV-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-CFC-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-BAH-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "18-FOR-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 18,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "05/06 ou 06/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-FLU-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-VAS-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-PAL-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-SAO-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-NOV-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-CAM-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-GRE-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-CAP-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-VIT-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "19-VNO-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 19,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/06 ou 17/06",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-FLA-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-RBB-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-COR-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-SAN-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-MIR-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-CRU-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-JUV-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-CFC-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-BAH-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "20-FOR-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 20,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "28/07 ou 29/07",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-FLU-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-VAS-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-PAL-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-SAO-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-NOV-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-CAM-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-GRE-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-CAP-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-VIT-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "21-VNO-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 21,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "31/07, 01/08 ou 02/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-FLA-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-VAS-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-COR-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-SAN-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-MIR-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-CRU-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-JUV-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-CFC-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-BAH-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "22-VNO-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 22,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/08 ou 05/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-FLU-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-RBB-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-PAL-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-SAO-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-NOV-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-CAM-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-GRE-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-CAP-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-VIT-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "23-FOR-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 23,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "07/08, 08/08 ou 09/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-FLA-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-RBB-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-COR-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-SAN-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-MIR-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-CRU-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-GRE-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-CFC-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-VIT-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "24-VNO-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 24,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "14/08, 15/08 ou 16/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-FLU-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-VAS-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-PAL-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-SAO-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-NOV-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-CAM-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-JUV-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-CFC-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-BAH-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "25-FOR-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 25,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "25/08 ou 26/08",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-FLA-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-RBB-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-COR-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-SAN-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-MIR-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-CRU-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-GRE-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-CAP-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-VIT-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "26-VNO-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 26,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/09 ou 02/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-FLA-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-VAS-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-PAL-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-SAO-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-NOV-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-CAM-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-JUV-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-CFC-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-BAH-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "27-FOR-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 27,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "04/09, 05/09 ou 06/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-FLU-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-RBB-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-COR-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-SAO-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-MIR-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-CRU-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-GRE-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-CAP-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-VIT-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "28-VNO-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 28,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "11/09, 12/09 ou 13/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-FLA-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-VAS-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-COR-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-SAN-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-NOV-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-CRU-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-JUV-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-CFC-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-BAH-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "29-FOR-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 29,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "18/09 ou 19/09",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-FLU-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-RBB-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-PAL-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-SAO-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-MIR-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-CAM-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-GRE-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-CAP-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-VIT-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "30-VNO-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 30,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/10 ou 07/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-FLA-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-VAS-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-PAL-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-SAN-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-NOV-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-CRU-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-JUV-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-CAP-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-BAH-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-VNO-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "09/10, 10/10 ou 11/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-FLU-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-RBB-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-COR-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-SAO-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-MIR-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-CAM-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-GRE-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-CFC-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-VIT-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "32-FOR-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 32,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "16/10, 17/10 ou 18/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-FLA-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-VAS-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-PAL-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-SAN-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-MIR-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-CRU-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-JUV-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-CAP-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-VIT-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "33-VNO-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 33,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/10, 24/10 ou 25/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-FLU-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-RBB-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-COR-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-SAO-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-NOV-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-CAM-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-GRE-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-CFC-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-BAH-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "34-FOR-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 34,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/10 ou 28/10",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-FLA-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-VAS-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-PAL-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-SAO-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-NOV-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-CRU-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-JUV-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-CAP-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-VIT-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "35-VNO-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 35,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "03/11 ou 04/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-FLU-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-RBB-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-COR-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-SAN-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-MIR-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-CAM-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-GRE-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-CFC-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-BAH-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "36-FOR-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 36,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "20/11, 21/11 ou 22/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-FLU-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-VAS-JUV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "JUV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-PAL-CFC",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "CFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-SAO-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-NOV-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-CAM-FOR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "FOR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-GRE-BAH",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "GRE",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-CAP-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "CAP",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-VIT-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "37-VNO-SAN",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 37,
+      "leg": null,
+      "tieId": null,
+      "home": "VNO",
+      "away": "SAN",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "27/11 ou 28/11",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-FLA-CAM",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "CAM",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-RBB-CAP",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "RBB",
+      "away": "CAP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-COR-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "COR",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-SAN-VAS",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "SAN",
+      "away": "VAS",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-MIR-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "MIR",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-CRU-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "CRU",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-JUV-NOV",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "NOV",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-CFC-FLU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "CFC",
+      "away": "FLU",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-BAH-PAL",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "PAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "38-FOR-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 38,
+      "leg": null,
+      "tieId": null,
+      "home": "FOR",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "01/12",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "chutao-barfc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node check.mjs",
+    "sync": "node scripts/sync-brasileirao.mjs",
+    "sync-fallback": "node scripts/build.mjs"
+  }
+}

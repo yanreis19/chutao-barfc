@@ -1,0 +1,48 @@
+name: Atualizar dados do Brasileirão
+
+on:
+  schedule:
+    # A cada 15 min nos horários de jogos (15h–00h BRT = 18h–03h UTC) + 1x às 06h BRT (09h UTC)
+    - cron: "*/15 18-23,0-3 * * *"
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Ano da temporada (vazio = ano atual)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Sincronizar dados das competições
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          SEASON: ${{ github.event.inputs.season || vars.BRASILEIRAO_SEASON }}
+        run: node scripts/sync-brasileirao.mjs
+
+      - name: Validar dados e simulador
+        run: npm run check
+
+      - name: Commit e push se houve atualização
+        run: |
+          if git diff --quiet data/ index.html; then
+            echo "Sem alterações em data/ ou index.html."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ index.html
+          git commit -m "chore: atualizar dados das competições [skip ci]"
+          git push

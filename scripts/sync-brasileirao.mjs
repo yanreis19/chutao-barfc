@@ -1,0 +1,379 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildHtml } from "./build.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, "..");
+const DEFAULT_COMP_PATH = path.resolve(ROOT_DIR, "data", "competitions", "brasileirao-serie-a-2027.json");
+const DEFAULT_TEAMS_PATH = path.resolve(ROOT_DIR, "data", "teams.json");
+const DEFAULT_OUT = DEFAULT_COMP_PATH;
+
+const CANONICAL_TEAM_CODES = {
+  "athletico paranaense": "CAP",
+  "athletico pr": "CAP",
+  "athletico": "CAP",
+  "atletico paranaense": "CAP",
+  "atletico mineiro": "CAM",
+  "atletico mg": "CAM",
+  "bahia": "BAH",
+  "botafogo": "BOT",
+  "bragantino": "RBB",
+  "chapecoense": "CHA",
+  "corinthians": "COR",
+  "coritiba": "CFC",
+  "cruzeiro": "CRU",
+  "flamengo": "FLA",
+  "fluminense": "FLU",
+  "fortaleza": "FOR",
+  "gremio": "GRE",
+  "internacional": "INT",
+  "juventude": "JUV",
+  "mirassol": "MIR",
+  "novorizontino": "NOV",
+  "palmeiras": "PAL",
+  "rb bragantino": "RBB",
+  "red bull bragantino": "RBB",
+  "remo": "REM",
+  "santos": "SAN",
+  "sao paulo": "SAO",
+  "vasco": "VAS",
+  "vasco da gama": "VAS",
+  "vila nova": "VNO",
+  "vitoria": "VIT",
+};
+
+function normalizeTeamKey(raw) {
+  return String(raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function makeTeamCode(team) {
+  for (const candidate of [team.shortName, team.name]) {
+    const key = normalizeTeamKey(candidate);
+    if (!key) continue;
+    if (CANONICAL_TEAM_CODES[key]) return CANONICAL_TEAM_CODES[key];
+    const stripped = key
+      .replace(/^(ec|fc|sc|cr|se|ac|fbpa|clube)\s+/g, "")
+      .replace(/\s+(ec|fc|sc|saf|fbpa|rj|sp|mg|rs|pr|ba|ce|go)$/g, "")
+      .trim();
+    if (CANONICAL_TEAM_CODES[stripped]) return CANONICAL_TEAM_CODES[stripped];
+  }
+  if (team.tla && /^[A-Z0-9]{2,4}$/.test(team.tla)) return team.tla;
+  const clean = normalizeTeamKey(team.shortName || team.name || "CLB");
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1].slice(0, 2)).toUpperCase();
+  }
+  return clean.slice(0, 3).toUpperCase();
+}
+
+function normalizeStatus(rawStatus) {
+  const s = String(rawStatus || "").toUpperCase();
+  if (["FINISHED", "FT", "AET", "PEN"].includes(s)) return "FINISHED";
+  if (["IN_PLAY", "LIVE", "PAUSED", "1H", "2H", "HT", "ET", "P"].includes(s)) return "LIVE";
+  if (["POSTPONED", "PST", "SUSPENDED", "SUSP", "CANCELLED", "CANC", "ABD", "AWD", "WO"].includes(s)) return "POSTPONED";
+  return "SCHEDULED";
+}
+
+function ensureUniqueCodes(teams) {
+  const used = new Set();
+  return teams.map((t) => {
+    let code = t.id;
+    let suffix = 2;
+    while (used.has(code)) {
+      code = `${t.id.slice(0, 2)}${suffix++}`;
+    }
+    used.add(code);
+    return { ...t, id: code };
+  });
+}
+
+function buildTeamLookup(teamSides) {
+  const teamMap = new Map();
+  for (const side of teamSides) {
+    if (!side?.id || teamMap.has(side.id)) continue;
+    teamMap.set(side.id, {
+      apiId: side.id,
+      id: makeTeamCode(side),
+      name: side.shortName || side.name,
+      basePos: teamMap.size + 1,
+      j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0,
+    });
+  }
+  const teams = ensureUniqueCodes([...teamMap.values()]);
+  return { teams, idByApiId: new Map(teams.map((t) => [t.apiId, t.id])) };
+}
+
+/**
+ * Normaliza resposta da API Football-Data.org (v4 /competitions/BSA/matches)
+ */
+export function normalizeFootballData(payload, season) {
+  const rawMatches = Array.isArray(payload?.matches) ? payload.matches : [];
+  if (!rawMatches.length) return null;
+
+  const { teams, idByApiId } = buildTeamLookup(rawMatches.flatMap((m) => [m.homeTeam, m.awayTeam]));
+
+  const matches = rawMatches.map((m) => {
+    const status = normalizeStatus(m.status);
+    const ft = m.score?.fullTime || {};
+    const hasScore = status !== "SCHEDULED" && ft.home != null && ft.away != null;
+    const round = Number(m.matchday) || 1;
+    const home = idByApiId.get(m.homeTeam.id);
+    const away = idByApiId.get(m.awayTeam.id);
+    return {
+      id: `${round}-${home}-${away}`,
+      round,
+      home,
+      away,
+      homeGoals: hasScore ? Number(ft.home) : null,
+      awayGoals: hasScore ? Number(ft.away) : null,
+      status,
+      date: m.utcDate || null,
+      venue: m.venue || "",
+    };
+  });
+
+  return finalizeDataset(teams, matches, season, "football-data.org");
+}
+
+/**
+ * Normaliza resposta da API-FOOTBALL (v3 /fixtures?league=71&season=YYYY)
+ */
+export function normalizeApiFootball(payload, season) {
+  const rawFixtures = Array.isArray(payload?.response) ? payload.response : [];
+  if (!rawFixtures.length) return null;
+
+  const { teams, idByApiId } = buildTeamLookup(rawFixtures.flatMap((item) => [item.teams?.home, item.teams?.away]));
+
+  const matches = rawFixtures.map((item) => {
+    const status = normalizeStatus(item.fixture?.status?.short);
+    const roundMatch = String(item.league?.round || "").match(/(\d+)/);
+    const hg = item.goals?.home;
+    const ag = item.goals?.away;
+    const hasScore = status !== "SCHEDULED" && hg != null && ag != null;
+    const round = roundMatch ? Number(roundMatch[1]) : 1;
+    const home = idByApiId.get(item.teams.home.id);
+    const away = idByApiId.get(item.teams.away.id);
+    return {
+      id: `${round}-${home}-${away}`,
+      round,
+      home,
+      away,
+      homeGoals: hasScore ? Number(hg) : null,
+      awayGoals: hasScore ? Number(ag) : null,
+      status,
+      date: item.fixture?.date || null,
+      venue: [item.fixture?.venue?.name, item.fixture?.venue?.city].filter(Boolean).join(", "),
+    };
+  });
+
+  return finalizeDataset(teams, matches, season, "api-football");
+}
+
+function finalizeDataset(rawTeams, matches, season, source) {
+  const teams = rawTeams
+    .map(({ apiId, ...rest }) => rest)
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+    .map((t, idx) => ({ ...t, basePos: idx + 1 }));
+
+  matches.sort((a, b) => a.round - b.round || String(a.date).localeCompare(String(b.date)));
+
+  const rounds = [...new Set(matches.map((m) => m.round))];
+  const totalRounds = rounds.length ? Math.max(...rounds) : 38;
+  const openRound = matches.find((m) => m.status !== "FINISHED")?.round;
+  const currentRound = openRound || totalRounds;
+
+  return {
+    season: Number(season),
+    league: "Brasileirão Série A",
+    updatedAt: new Date().toISOString(),
+    source,
+    currentRound,
+    totalRounds,
+    teams,
+    matches,
+  };
+}
+
+export function validateDataset(data, existing, expectedSeason) {
+  if (!data || !Array.isArray(data.teams) || !Array.isArray(data.matches)) {
+    throw new Error("Payload normalizado inválido: teams/matches ausentes.");
+  }
+  if (Number(data.season) !== Number(expectedSeason)) {
+    throw new Error(`Temporada divergente: esperado ${expectedSeason}, recebido ${data.season}.`);
+  }
+  if (existing?.season != null && Number(data.season) !== Number(existing.season)) {
+    throw new Error(`Temporada divergente do arquivo atual: arquivo=${existing.season}, API=${data.season}.`);
+  }
+  if (data.teams.length !== 20) {
+    throw new Error(`Quantidade de clubes inválida: esperado 20, recebido ${data.teams.length}.`);
+  }
+  if (Array.isArray(existing?.teamIds) && existing.teamIds.length === 20) {
+    const expectedIds = new Set(existing.teamIds);
+    const missing = data.teams.map((t) => t.id).filter((id) => !expectedIds.has(id));
+    if (missing.length) {
+      throw new Error(`Clubes divergentes da temporada ${existing.season}: ${missing.join(", ")}.`);
+    }
+  }
+  if (
+    existing &&
+    Number(existing.season) === Number(data.season) &&
+    Array.isArray(existing.matches) &&
+    data.matches.length < existing.matches.length
+  ) {
+    throw new Error(`Resposta parcial bloqueada: ${data.matches.length} jogos vs ${existing.matches.length} já salvos.`);
+  }
+  return true;
+}
+
+export function hasCompetitionChanges(prevComp, nextComp) {
+  if (!prevComp) return true;
+  return (
+    prevComp.currentRound !== nextComp.currentRound ||
+    prevComp.source !== nextComp.source ||
+    JSON.stringify(prevComp.matches || []) !== JSON.stringify(nextComp.matches || [])
+  );
+}
+
+async function fetchJson(url, headers, { allow404 = false } = {}) {
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+  if (allow404 && res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ao consultar ${url}`);
+  }
+  return res.json();
+}
+
+export function syncFallbackInHtml(rootDir = ROOT_DIR) {
+  const dir = typeof rootDir === "string" ? rootDir : ROOT_DIR;
+  if (fs.existsSync(path.join(dir, "src", "template.html")) && fs.existsSync(path.join(dir, "data", "teams.json"))) {
+    return buildHtml({ rootDir: dir }).updated;
+  }
+  return false;
+}
+
+export function applySyncToCompetition(existingComp, apiDataset) {
+  const prevById = new Map((existingComp.matches || []).map((m) => [m.id, m]));
+  const matches = apiDataset.matches.map((m) => {
+    const prev = prevById.get(m.id);
+    return {
+      id: m.id,
+      competitionId: existingComp.id,
+      stageId: prev?.stageId || existingComp.currentStageId || "regular",
+      round: m.round,
+      leg: prev?.leg ?? null,
+      tieId: prev?.tieId ?? null,
+      home: m.home,
+      away: m.away,
+      status: m.status,
+      date: m.date || null,
+      ...(!m.date && prev?.dateLabel ? { dateLabel: prev.dateLabel } : {}),
+      venue: m.venue || prev?.venue || "",
+      score: {
+        regular: { home: m.homeGoals ?? null, away: m.awayGoals ?? null },
+        extraTime: prev?.score?.extraTime ?? null,
+        penalties: prev?.score?.penalties ?? null,
+      },
+    };
+  });
+  return {
+    ...existingComp,
+    updatedAt: apiDataset.updatedAt,
+    source: apiDataset.source,
+    currentRound: apiDataset.currentRound,
+    matches,
+  };
+}
+
+export async function syncBrasileirao({
+  season,
+  outPath = DEFAULT_OUT,
+  rootDir = ROOT_DIR,
+} = {}) {
+  const fdToken = process.env.FOOTBALL_DATA_TOKEN;
+  const afKey = process.env.API_FOOTBALL_KEY;
+
+  if (!fdToken && !afKey) {
+    throw new Error("Defina FOOTBALL_DATA_TOKEN ou API_FOOTBALL_KEY nas variáveis de ambiente.");
+  }
+
+  const existingComp = fs.existsSync(outPath)
+    ? JSON.parse(fs.readFileSync(outPath, "utf8"))
+    : null;
+  const existingTeams = fs.existsSync(DEFAULT_TEAMS_PATH)
+    ? JSON.parse(fs.readFileSync(DEFAULT_TEAMS_PATH, "utf8"))
+    : [];
+  const effectiveSeason = season || process.env.SEASON || existingComp?.season || new Date().getFullYear();
+
+  const providers = [];
+  if (fdToken) {
+    providers.push({
+      name: "football-data.org",
+      run: async () => {
+        const payload = await fetchJson(
+          `https://api.football-data.org/v4/competitions/BSA/matches?season=${effectiveSeason}`,
+          { "X-Auth-Token": fdToken },
+          { allow404: true }
+        );
+        return payload ? normalizeFootballData(payload, effectiveSeason) : null;
+      },
+    });
+  }
+  if (afKey) {
+    providers.push({
+      name: "api-football",
+      run: async () => normalizeApiFootball(
+        await fetchJson(`https://v3.football.api-sports.io/fixtures?league=71&season=${effectiveSeason}`, { "x-apisports-key": afKey }),
+        effectiveSeason
+      ),
+    });
+  }
+
+  let data = null;
+  let lastErr = null;
+  for (const p of providers) {
+    try {
+      const candidate = await p.run();
+      if (!candidate || !candidate.matches.length) continue;
+      validateDataset(candidate, existingComp, effectiveSeason);
+      data = candidate;
+      break;
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[sync] Falha em ${p.name}: ${err.message}`);
+    }
+  }
+
+  if (!data) {
+    if (lastErr) throw lastErr;
+    console.log(`Sem jogos publicados ainda para a temporada ${effectiveSeason}. Mantendo ${outPath} inalterado.`);
+    return { updated: false, reason: "empty-season" };
+  }
+
+  const nextComp = existingComp ? applySyncToCompetition(existingComp, data) : data;
+  if (!hasCompetitionChanges(existingComp, nextComp)) {
+    console.log(`Sem alterações nos jogos (${effectiveSeason}, ${data.source}). Mantendo ${outPath} inalterado.`);
+    return { updated: false, reason: "no-changes", data: existingComp };
+  }
+  fs.writeFileSync(outPath, `${JSON.stringify(nextComp, null, 2)}\n`, "utf8");
+  const htmlUpdated = syncFallbackInHtml(rootDir);
+  console.log(`Atualizado ${outPath}${htmlUpdated ? " e index.html" : ""}: temporada ${data.season}, ${data.matches.length} jogos (${data.source}), catálogo=${existingTeams.length} times.`);
+  return { updated: true, htmlUpdated, data: nextComp };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes("--fallback-only")) {
+    const changed = syncFallbackInHtml(ROOT_DIR);
+    console.log(changed ? "index.html sincronizado." : "index.html já está sincronizado.");
+  } else {
+    syncBrasileirao().catch((err) => {
+      console.error(err.message);
+      process.exit(1);
+    });
+  }
+}
