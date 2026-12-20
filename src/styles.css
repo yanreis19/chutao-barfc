@@ -1558,3 +1558,49 @@ html[data-tv="true"] .match-row {
 [data-theme="dark"] .match-row.away-dark {
   --away-color: #cbd5e1;
 }
+
+/* Fase 2: Animações nativas de Broadcast (View Transitions + FLIP na tabela) */
+@keyframes barfcSceneOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-14px); }
+}
+@keyframes barfcSceneIn {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+::view-transition-old(root) {
+  animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both barfcSceneOut;
+}
+::view-transition-new(root) {
+  animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both barfcSceneIn;
+}
+
+@keyframes barfcFlipUp {
+  0% { background-color: rgba(52, 211, 153, 0.28); }
+  100% { background-color: transparent; }
+}
+@keyframes barfcFlipDown {
+  0% { background-color: rgba(251, 113, 133, 0.26); }
+  100% { background-color: transparent; }
+}
+table.data-table tbody tr.flip-up {
+  animation: barfcFlipUp 900ms ease-out;
+}
+table.data-table tbody tr.flip-down {
+  animation: barfcFlipDown 900ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+  table.data-table tbody tr.flip-up,
+  table.data-table tbody tr.flip-down,
+  .match-row.just-saved,
+  .live-dot,
+  .toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}

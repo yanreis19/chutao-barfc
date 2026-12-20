@@ -1568,6 +1568,52 @@
     [data-theme="dark"] .match-row.away-dark {
       --away-color: #cbd5e1;
     }
+
+    /* Fase 2: Animações nativas de Broadcast (View Transitions + FLIP na tabela) */
+    @keyframes barfcSceneOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-14px); }
+    }
+    @keyframes barfcSceneIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    ::view-transition-old(root) {
+      animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both barfcSceneOut;
+    }
+    ::view-transition-new(root) {
+      animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both barfcSceneIn;
+    }
+
+    @keyframes barfcFlipUp {
+      0% { background-color: rgba(52, 211, 153, 0.28); }
+      100% { background-color: transparent; }
+    }
+    @keyframes barfcFlipDown {
+      0% { background-color: rgba(251, 113, 133, 0.26); }
+      100% { background-color: transparent; }
+    }
+    table.data-table tbody tr.flip-up {
+      animation: barfcFlipUp 900ms ease-out;
+    }
+    table.data-table tbody tr.flip-down {
+      animation: barfcFlipDown 900ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none !important;
+      }
+      table.data-table tbody tr.flip-up,
+      table.data-table tbody tr.flip-down,
+      .match-row.just-saved,
+      .live-dot,
+      .toast {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3357,6 +3403,78 @@
       };
     }
 
+    function prefersReducedMotion() {
+      try {
+        return Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+      } catch {
+        return false;
+      }
+    }
+
+    function runViewTransition(updateFn) {
+      const doc = globalThis.document;
+      if (typeof updateFn !== "function") return;
+      if (prefersReducedMotion() || typeof doc?.startViewTransition !== "function") {
+        updateFn();
+        return;
+      }
+      try {
+        doc.startViewTransition(() => updateFn());
+      } catch {
+        updateFn();
+      }
+    }
+
+    function animateStandingsReorder(renderFn, tbodyId = "standings-body") {
+      const doc = globalThis.document;
+      const tbody = doc?.getElementById?.(tbodyId);
+      const canAnimate = Boolean(tbody?.querySelectorAll && !prefersReducedMotion());
+
+      const prevState = new Map();
+      if (canAnimate) {
+        tbody.querySelectorAll("tr[data-team-id]").forEach((row, idx) => {
+          const rect = row.getBoundingClientRect?.();
+          prevState.set(row.dataset.teamId, { top: rect?.top ?? 0, idx });
+        });
+      }
+
+      renderFn();
+
+      if (!canAnimate || !prevState.size) return;
+      const nextRows = tbody.querySelectorAll("tr[data-team-id]");
+      const raf = typeof globalThis.requestAnimationFrame === "function"
+        ? globalThis.requestAnimationFrame
+        : (cb) => cb();
+
+      nextRows.forEach((row, idx) => {
+        const prev = prevState.get(row.dataset.teamId);
+        if (!prev) return;
+        const rect = row.getBoundingClientRect?.();
+        const deltaY = prev.top - (rect?.top ?? 0);
+
+        if (prev.idx > idx) row.classList?.add("flip-up");
+        else if (prev.idx < idx) row.classList?.add("flip-down");
+
+        if (Math.abs(deltaY) >= 2 && row.style) {
+          row.style.transition = "none";
+          row.style.transform = `translateY(${deltaY}px)`;
+          // Força reflow para o navegador registrar a posição inicial antes do glide.
+          void row.offsetWidth;
+          raf(() => {
+            row.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
+            row.style.transform = "";
+          });
+        }
+
+        if (prev.idx !== idx) {
+          setTimeout(() => {
+            row.classList?.remove("flip-up", "flip-down");
+            if (row.style) row.style.transition = "";
+          }, 900);
+        }
+      });
+    }
+
     const TEAM_LOGO_SIZES = { sm: 20, md: 28, lg: 34 };
 
     function renderTeamLogo(team, size = "md") {
@@ -4341,12 +4459,17 @@
     function setTvScene(scene, { broadcast = true } = {}) {
       const s = String(scene);
       if (!["0", "1", "2", "3", "4", "5"].includes(s)) return;
+      const changed = state.tvScene !== s;
       state.tvScene = s;
       if (s === "3") state.rankingTab = "table";
       else if (s === "4") state.rankingTab = "evolution";
       else if (s === "5") state.rankingTab = "h2h";
-      applyTvAttributes();
-      renderAll();
+      const apply = () => {
+        applyTvAttributes();
+        renderAll();
+      };
+      if (changed) runViewTransition(apply);
+      else apply();
       if (broadcast) broadcastLiveState();
     }
 
@@ -4360,31 +4483,37 @@
 
     function applyRemoteSnapshot(msg) {
       if (!msg || msg.type !== "barfc-live-state" || !state.tvMode) return;
+      const prevScene = state.tvScene;
+      const sceneChanged = msg.tvScene !== undefined && String(msg.tvScene) !== prevScene;
       applyingRemoteLive = true;
-      try {
-        if (msg.store) state.store = normalizeFullStore(msg.store, msg.activeCompetitionId || state.activeCompetitionId) || state.store;
-        if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
-        if (msg.activeRound != null) state.activeRound = msg.activeRound;
-        if (msg.standingsView) state.standingsView = msg.standingsView;
-        if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
-        if (msg.rankingScope) state.rankingScope = msg.rankingScope;
-        if (msg.rankingTab) state.rankingTab = msg.rankingTab;
-        if (msg.matchFilter) state.matchFilter = msg.matchFilter;
-        if (msg.h2hUserAId !== undefined) state.h2hUserAId = msg.h2hUserAId;
-        if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
-        if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
-        if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
-        if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
-        if (msg.probs !== undefined) state.probs = msg.probs;
-        if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
-        if (msg.theme && document.documentElement?.setAttribute) {
-          document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
+      const commit = () => {
+        try {
+          if (msg.store) state.store = normalizeFullStore(msg.store, msg.activeCompetitionId || state.activeCompetitionId) || state.store;
+          if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
+          if (msg.activeRound != null) state.activeRound = msg.activeRound;
+          if (msg.standingsView) state.standingsView = msg.standingsView;
+          if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
+          if (msg.rankingScope) state.rankingScope = msg.rankingScope;
+          if (msg.rankingTab) state.rankingTab = msg.rankingTab;
+          if (msg.matchFilter) state.matchFilter = msg.matchFilter;
+          if (msg.h2hUserAId !== undefined) state.h2hUserAId = msg.h2hUserAId;
+          if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
+          if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
+          if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
+          if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
+          if (msg.probs !== undefined) state.probs = msg.probs;
+          if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
+          if (msg.theme && document.documentElement?.setAttribute) {
+            document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
+          }
+          applyTvAttributes();
+          renderAll();
+        } finally {
+          applyingRemoteLive = false;
         }
-        applyTvAttributes();
-        renderAll();
-      } finally {
-        applyingRemoteLive = false;
-      }
+      };
+      if (sceneChanged) runViewTransition(commit);
+      else commit();
     }
 
     if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
@@ -4576,19 +4705,21 @@
         return p && p.home !== "" && p.away !== "";
       }).length;
 
-      renderStandingsView({
-        competition: comp,
-        table,
-        officialPosById,
-        view,
-        zonePreset: state.zonePreset,
-        clubFilter: state.clubFilter,
-        showProbs: state.showProbs,
-        probs: state.probs,
-        simCount,
-        roundMatchesCount: roundMatches.length,
-        activeRound: state.activeRound,
-        simulatedRoundMatches,
+      animateStandingsReorder(() => {
+        renderStandingsView({
+          competition: comp,
+          table,
+          officialPosById,
+          view,
+          zonePreset: state.zonePreset,
+          clubFilter: state.clubFilter,
+          showProbs: state.showProbs,
+          probs: state.probs,
+          simCount,
+          roundMatchesCount: roundMatches.length,
+          activeRound: state.activeRound,
+          simulatedRoundMatches,
+        });
       });
     }
 

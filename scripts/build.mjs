@@ -13,6 +13,7 @@ const MODULE_ORDER = [
   "domain/simulation.js",
   "domain/scoring.js",
   "domain/storage.js",
+  "animations/broadcast-motion.js",
   "components/team-logo.js",
   "components/standings-view.js",
   "components/matches-view.js",

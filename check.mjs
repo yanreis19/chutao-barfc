@@ -39,6 +39,7 @@ import {
   toBase64Url,
 } from "./src/domain/storage.js";
 import { renderTeamLogo } from "./src/components/team-logo.js";
+import { runViewTransition, animateStandingsReorder } from "./src/animations/broadcast-motion.js";
 import {
   normalizeFootballData,
   normalizeApiFootball,
@@ -340,5 +341,45 @@ assert.ok(html.includes("BroadcastChannel") && html.includes("barfc_live_v1"));
 assert.ok(html.includes('data-tv="true"') && html.includes('data-bg="chroma"') && html.includes('data-bg="transparent"'));
 assert.ok(html.includes('data-scene="1"') && html.includes('data-scene="5"'));
 assert.ok(html.includes("undoStack") && html.includes("window.confirm"));
+
+// 14) Fase 2: Animações nativas Broadcast (View Transitions + FLIP)
+let vtRan = 0;
+runViewTransition(() => { vtRan++; });
+assert.equal(vtRan, 1, "Fallback sem startViewTransition deve executar diretamente");
+let vtCalled = false;
+const prevDoc = globalThis.document;
+globalThis.document = {
+  startViewTransition: (cb) => { vtCalled = true; cb(); },
+  getElementById: () => null,
+};
+runViewTransition(() => { vtRan++; });
+assert.equal(vtCalled, true);
+assert.equal(vtRan, 2);
+let flipped = false;
+animateStandingsReorder(() => { flipped = true; });
+assert.equal(flipped, true, "FLIP sem DOM deve executar renderFn sem erro");
+// Mock de tbody com troca de ordem para validar classes flip-up / flip-down
+const makeRow = (id, top) => {
+  const classes = new Set();
+  return {
+    dataset: { teamId: id },
+    style: {},
+    offsetWidth: 0,
+    getBoundingClientRect: () => ({ top }),
+    classList: {
+      add: (c) => classes.add(c),
+      remove: (...cs) => cs.forEach((c) => classes.delete(c)),
+      has: (c) => classes.has(c),
+    },
+  };
+};
+let rowsNow = [makeRow("A", 100), makeRow("B", 140)];
+const mockTbody = { querySelectorAll: () => rowsNow };
+globalThis.document = { getElementById: () => mockTbody };
+animateStandingsReorder(() => { rowsNow = [makeRow("B", 100), makeRow("A", 140)]; });
+assert.equal(rowsNow[0].classList.has("flip-up"), true);
+assert.equal(rowsNow[1].classList.has("flip-down"), true);
+globalThis.document = prevDoc;
+assert.ok(html.includes("startViewTransition") && html.includes("barfcFlipUp") && html.includes("prefers-reduced-motion"));
 
 console.log("OK: todas as verificações passaram.");

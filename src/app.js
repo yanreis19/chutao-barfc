@@ -33,6 +33,7 @@ import {
   decodeStoreFromHashAsync,
   mergeStores,
 } from "./domain/storage.js";
+import { runViewTransition, animateStandingsReorder } from "./animations/broadcast-motion.js";
 import { renderTeamLogo } from "./components/team-logo.js";
 import { renderStandingsView } from "./components/standings-view.js";
 import { renderMatchesView } from "./components/matches-view.js";
@@ -227,12 +228,17 @@ function applyTvAttributes() {
 function setTvScene(scene, { broadcast = true } = {}) {
   const s = String(scene);
   if (!["0", "1", "2", "3", "4", "5"].includes(s)) return;
+  const changed = state.tvScene !== s;
   state.tvScene = s;
   if (s === "3") state.rankingTab = "table";
   else if (s === "4") state.rankingTab = "evolution";
   else if (s === "5") state.rankingTab = "h2h";
-  applyTvAttributes();
-  renderAll();
+  const apply = () => {
+    applyTvAttributes();
+    renderAll();
+  };
+  if (changed) runViewTransition(apply);
+  else apply();
   if (broadcast) broadcastLiveState();
 }
 
@@ -246,31 +252,37 @@ function openTvWindow(bg = "") {
 
 function applyRemoteSnapshot(msg) {
   if (!msg || msg.type !== "barfc-live-state" || !state.tvMode) return;
+  const prevScene = state.tvScene;
+  const sceneChanged = msg.tvScene !== undefined && String(msg.tvScene) !== prevScene;
   applyingRemoteLive = true;
-  try {
-    if (msg.store) state.store = normalizeFullStore(msg.store, msg.activeCompetitionId || state.activeCompetitionId) || state.store;
-    if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
-    if (msg.activeRound != null) state.activeRound = msg.activeRound;
-    if (msg.standingsView) state.standingsView = msg.standingsView;
-    if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
-    if (msg.rankingScope) state.rankingScope = msg.rankingScope;
-    if (msg.rankingTab) state.rankingTab = msg.rankingTab;
-    if (msg.matchFilter) state.matchFilter = msg.matchFilter;
-    if (msg.h2hUserAId !== undefined) state.h2hUserAId = msg.h2hUserAId;
-    if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
-    if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
-    if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
-    if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
-    if (msg.probs !== undefined) state.probs = msg.probs;
-    if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
-    if (msg.theme && document.documentElement?.setAttribute) {
-      document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
+  const commit = () => {
+    try {
+      if (msg.store) state.store = normalizeFullStore(msg.store, msg.activeCompetitionId || state.activeCompetitionId) || state.store;
+      if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
+      if (msg.activeRound != null) state.activeRound = msg.activeRound;
+      if (msg.standingsView) state.standingsView = msg.standingsView;
+      if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
+      if (msg.rankingScope) state.rankingScope = msg.rankingScope;
+      if (msg.rankingTab) state.rankingTab = msg.rankingTab;
+      if (msg.matchFilter) state.matchFilter = msg.matchFilter;
+      if (msg.h2hUserAId !== undefined) state.h2hUserAId = msg.h2hUserAId;
+      if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
+      if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
+      if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
+      if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
+      if (msg.probs !== undefined) state.probs = msg.probs;
+      if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
+      if (msg.theme && document.documentElement?.setAttribute) {
+        document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
+      }
+      applyTvAttributes();
+      renderAll();
+    } finally {
+      applyingRemoteLive = false;
     }
-    applyTvAttributes();
-    renderAll();
-  } finally {
-    applyingRemoteLive = false;
-  }
+  };
+  if (sceneChanged) runViewTransition(commit);
+  else commit();
 }
 
 if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
@@ -462,19 +474,21 @@ function renderStandings() {
     return p && p.home !== "" && p.away !== "";
   }).length;
 
-  renderStandingsView({
-    competition: comp,
-    table,
-    officialPosById,
-    view,
-    zonePreset: state.zonePreset,
-    clubFilter: state.clubFilter,
-    showProbs: state.showProbs,
-    probs: state.probs,
-    simCount,
-    roundMatchesCount: roundMatches.length,
-    activeRound: state.activeRound,
-    simulatedRoundMatches,
+  animateStandingsReorder(() => {
+    renderStandingsView({
+      competition: comp,
+      table,
+      officialPosById,
+      view,
+      zonePreset: state.zonePreset,
+      clubFilter: state.clubFilter,
+      showProbs: state.showProbs,
+      probs: state.probs,
+      simCount,
+      roundMatchesCount: roundMatches.length,
+      activeRound: state.activeRound,
+      simulatedRoundMatches,
+    });
   });
 }
 
