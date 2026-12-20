@@ -29,3 +29,15 @@ export function getMatchRegularGoals(match) {
   }
   return { home: match.homeGoals ?? null, away: match.awayGoals ?? null };
 }
+
+export function isDarkHexColor(hex) {
+  if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum < 0.16;
+}
+
+export function resolveBroadcastClubColor(hex, isDark = true, fallback = "#bbce00") {
+  const safe = typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : fallback;
+  return isDark && isDarkHexColor(safe) ? "#cbd5e1" : safe;
+}

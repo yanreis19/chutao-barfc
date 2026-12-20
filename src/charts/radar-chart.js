@@ -1,5 +1,5 @@
 import { hasECharts, mountChart, disposeChart, getChartThemeTokens } from "./chart-adapter.js";
-import { resolveBroadcastClubColor } from "./chart-data.js";
+import { resolveBroadcastClubColor } from "../domain/utils.js";
 
 export function renderRadarChartView(containerEl, radarData) {
   if (!containerEl) return;

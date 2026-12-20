@@ -40,11 +40,11 @@ import {
 } from "./src/domain/storage.js";
 import { renderTeamLogo } from "./src/components/team-logo.js";
 import { runViewTransition, animateStandingsReorder } from "./src/animations/broadcast-motion.js";
+import { resolveBroadcastClubColor } from "./src/domain/utils.js";
 import {
   computeBolaoPositionSeries,
   computeClubRadarMetrics,
   computeTopProbBars,
-  resolveBroadcastClubColor,
 } from "./src/charts/chart-data.js";
 import { renderEvolutionSmartView } from "./src/charts/bump-chart.js";
 import {

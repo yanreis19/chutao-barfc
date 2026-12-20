@@ -1400,6 +1400,8 @@
     html[data-tv="true"] .topbar {
       padding: clamp(7px, 1vh, 12px) 18px;
       margin-bottom: clamp(6px, 0.9vh, 12px);
+      border-color: var(--tv-card-border);
+      box-shadow: var(--tv-glow);
     }
     html[data-tv="true"] .barfc-logo-pill {
       padding: 5px 10px;
@@ -1414,7 +1416,8 @@
       height: 16px;
     }
     html[data-tv="true"] .title-block h1 {
-      font-size: clamp(1.1rem, 2.1vh, 1.9rem);
+      font-size: clamp(1.25rem, 2.5vh, 2.15rem);
+      letter-spacing: 0.02em;
     }
     html[data-tv="true"] .title-block p {
       font-size: clamp(0.74rem, 1.3vh, 0.96rem);
@@ -1422,12 +1425,14 @@
     }
     html[data-tv="true"] .card {
       padding: clamp(8px, 1.2vh, 18px) 18px;
+      border-color: var(--tv-card-border);
+      box-shadow: var(--tv-glow);
     }
     html[data-tv="true"] .card-header {
       margin-bottom: clamp(5px, 0.8vh, 10px);
     }
     html[data-tv="true"] .card-title {
-      font-size: clamp(0.96rem, 1.8vh, 1.25rem);
+      font-size: clamp(1.05rem, 2vh, 1.5rem);
     }
     html[data-tv="true"] .card-meta {
       font-size: clamp(0.74rem, 1.35vh, 0.92rem);
@@ -1465,10 +1470,11 @@
     html[data-tv="true"] .score-stepper input[type="number"] {
       width: clamp(38px, 3.8vw, 52px);
       height: clamp(32px, 4.8vh, 44px);
-      font-size: clamp(1.05rem, 2vh, 1.35rem);
+      font-size: clamp(1.25rem, 2.4vh, 1.7rem);
       border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
+      border: 1px solid var(--tv-card-border);
+      background: var(--tv-score-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
       opacity: 1;
       pointer-events: none;
     }
@@ -1484,6 +1490,9 @@
     }
     html[data-tv="true"] .match-row {
       padding: clamp(7px, 1.1vh, 12px) 12px;
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 18%, transparent) 0%, transparent 32%, transparent 68%, color-mix(in srgb, var(--away-color, transparent) 18%, transparent) 100%),
+        var(--bg-input);
     }
     html[data-tv="true"] .match-meta {
       font-size: clamp(0.7rem, 1.25vh, 0.86rem);
@@ -1537,30 +1546,6 @@
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
     }
 
-    /* Fase 1 TV Broadcast overrides (mantém prioridade final na cascata) */
-    html[data-tv="true"] .topbar,
-    html[data-tv="true"] .card {
-      border-color: var(--tv-card-border);
-      box-shadow: var(--tv-glow);
-    }
-    html[data-tv="true"] .title-block h1 {
-      font-size: clamp(1.25rem, 2.5vh, 2.15rem);
-      letter-spacing: 0.02em;
-    }
-    html[data-tv="true"] .card-title {
-      font-size: clamp(1.05rem, 2vh, 1.5rem);
-    }
-    html[data-tv="true"] .score-stepper input[type="number"] {
-      background: var(--tv-score-bg);
-      border-color: var(--tv-card-border);
-      font-size: clamp(1.25rem, 2.4vh, 1.7rem);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    html[data-tv="true"] .match-row {
-      background:
-        linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 18%, transparent) 0%, transparent 32%, transparent 68%, color-mix(in srgb, var(--away-color, transparent) 18%, transparent) 100%),
-        var(--bg-input);
-    }
     /* Realce alvinegro para clubes de cor primária muito escura (#222222) no tema escuro */
     [data-theme="dark"] .match-row.home-dark {
       --home-color: #cbd5e1;
@@ -1677,9 +1662,6 @@
     html[data-tv="true"] .radar-selectors,
     html[data-tv="true"] .chart-mode-pills {
       display: none !important;
-    }
-    html[data-tv="true"][data-scene="6"] .echarts-box {
-      height: clamp(320px, 56vh, 520px);
     }
     html[data-tv="true"][data-scene="4"] .echarts-box {
       height: clamp(320px, 60vh, 560px);
@@ -2507,6 +2489,18 @@
         };
       }
       return { home: match.homeGoals ?? null, away: match.awayGoals ?? null };
+    }
+
+    function isDarkHexColor(hex) {
+      if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
+      const n = parseInt(hex.slice(1), 16);
+      const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      return lum < 0.16;
+    }
+
+    function resolveBroadcastClubColor(hex, isDark = true, fallback = "#bbce00") {
+      const safe = typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : fallback;
+      return isDark && isDarkHexColor(safe) ? "#cbd5e1" : safe;
     }
 
     function isMatchLocked(m, nowMs = Date.now()) {
@@ -4015,15 +4009,9 @@
         const posA = posById[a.id] ? `<span class="pos-pill">${posById[a.id]}º</span>` : "";
 
         const stepAttrs = (side) => `type="button" class="score-step" data-id="${esc(m.id)}" data-side="${side}" ${locked ? "disabled" : ""}`;
-        const safeColor = (c, fb) => (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c) ? c : fb);
-        const isDarkHex = (hex) => {
-          const n = parseInt(hex.slice(1), 16);
-          const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-          return lum < 0.16;
-        };
-        const homeColor = safeColor(h.color, "#bbce00");
-        const awayColor = safeColor(a.color, "#38bdf8");
-        const clubTone = `${isDarkHex(homeColor) ? " home-dark" : ""}${isDarkHex(awayColor) ? " away-dark" : ""}`;
+        const homeColor = resolveBroadcastClubColor(h.color, false, "#bbce00");
+        const awayColor = resolveBroadcastClubColor(a.color, false, "#38bdf8");
+        const clubTone = `${isDarkHexColor(homeColor) ? " home-dark" : ""}${isDarkHexColor(awayColor) ? " away-dark" : ""}`;
 
         return `
           <div class="match-row ${active} ${stateClass} ${draftFocus}${clubTone}" data-id="${esc(m.id)}" style="--home-color:${homeColor};--away-color:${awayColor}">
@@ -4402,14 +4390,6 @@
           <div class="chart-legend">${legend}</div>
         </div>
       `;
-    }
-
-    function resolveBroadcastClubColor(hex, isDark = true, fallback = "#bbce00") {
-      const safe = typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : fallback;
-      if (!isDark) return safe;
-      const n = parseInt(safe.slice(1), 16);
-      const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-      return lum < 0.16 ? "#cbd5e1" : safe;
     }
 
     function computeBolaoPositionSeries(evolution) {
@@ -5100,15 +5080,14 @@
       }
     }
 
+    const SCENE_TO_TAB = { "3": "table", "4": "evolution", "5": "h2h", "6": "analytics" };
+
     function setTvScene(scene, { broadcast = true } = {}) {
       const s = String(scene);
       if (!["0", "1", "2", "3", "4", "5", "6"].includes(s)) return;
       const changed = state.tvScene !== s;
       state.tvScene = s;
-      if (s === "3") state.rankingTab = "table";
-      else if (s === "4") state.rankingTab = "evolution";
-      else if (s === "5") state.rankingTab = "h2h";
-      else if (s === "6") state.rankingTab = "analytics";
+      if (SCENE_TO_TAB[s]) state.rankingTab = SCENE_TO_TAB[s];
       const apply = () => {
         applyTvAttributes();
         renderAll();
@@ -5173,10 +5152,7 @@
       const sc = qs.get("scene");
       if (sc && ["0", "1", "2", "3", "4", "5", "6"].includes(sc)) {
         state.tvScene = sc;
-        if (sc === "3") state.rankingTab = "table";
-        else if (sc === "4") state.rankingTab = "evolution";
-        else if (sc === "5") state.rankingTab = "h2h";
-        else if (sc === "6") state.rankingTab = "analytics";
+        if (SCENE_TO_TAB[sc]) state.rankingTab = SCENE_TO_TAB[sc];
       }
       const bg = qs.get("bg");
       if (bg === "transparent" || bg === "chroma") state.bgMode = bg;

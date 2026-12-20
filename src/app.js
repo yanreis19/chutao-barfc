@@ -1,4 +1,4 @@
-import { DEFAULT_SCORING, esc } from "./domain/utils.js";
+import { DEFAULT_SCORING, esc, resolveBroadcastClubColor } from "./domain/utils.js";
 import {
   isMatchLocked,
   getActiveZones,
@@ -39,8 +39,7 @@ import { renderStandingsView } from "./components/standings-view.js";
 import { renderMatchesView } from "./components/matches-view.js";
 import { renderDraftPanelView, updateDraftDuplicateUIView } from "./components/draft-panel.js";
 import { renderRankingView } from "./components/ranking-view.js";
-import { renderEvolutionChartView } from "./components/evolution-chart.js";
-import { computeClubRadarMetrics, computeTopProbBars, resolveBroadcastClubColor } from "./charts/chart-data.js";
+import { computeClubRadarMetrics, computeTopProbBars } from "./charts/chart-data.js";
 import { renderEvolutionSmartView } from "./charts/bump-chart.js";
 import { renderRadarChartView } from "./charts/radar-chart.js";
 import { renderProbsBarChartView } from "./charts/probs-bar-chart.js";
@@ -272,15 +271,14 @@ function applyTvAttributes() {
   }
 }
 
+const SCENE_TO_TAB = { "3": "table", "4": "evolution", "5": "h2h", "6": "analytics" };
+
 function setTvScene(scene, { broadcast = true } = {}) {
   const s = String(scene);
   if (!["0", "1", "2", "3", "4", "5", "6"].includes(s)) return;
   const changed = state.tvScene !== s;
   state.tvScene = s;
-  if (s === "3") state.rankingTab = "table";
-  else if (s === "4") state.rankingTab = "evolution";
-  else if (s === "5") state.rankingTab = "h2h";
-  else if (s === "6") state.rankingTab = "analytics";
+  if (SCENE_TO_TAB[s]) state.rankingTab = SCENE_TO_TAB[s];
   const apply = () => {
     applyTvAttributes();
     renderAll();
@@ -345,10 +343,7 @@ if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
   const sc = qs.get("scene");
   if (sc && ["0", "1", "2", "3", "4", "5", "6"].includes(sc)) {
     state.tvScene = sc;
-    if (sc === "3") state.rankingTab = "table";
-    else if (sc === "4") state.rankingTab = "evolution";
-    else if (sc === "5") state.rankingTab = "h2h";
-    else if (sc === "6") state.rankingTab = "analytics";
+    if (SCENE_TO_TAB[sc]) state.rankingTab = SCENE_TO_TAB[sc];
   }
   const bg = qs.get("bg");
   if (bg === "transparent" || bg === "chroma") state.bgMode = bg;

@@ -1,14 +1,6 @@
-import { clamp } from "../domain/utils.js";
+import { clamp, resolveBroadcastClubColor } from "../domain/utils.js";
 import { computeStandings } from "../domain/league.js";
 import { computeTeamRatings } from "../domain/simulation.js";
-
-export function resolveBroadcastClubColor(hex, isDark = true, fallback = "#bbce00") {
-  const safe = typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : fallback;
-  if (!isDark) return safe;
-  const n = parseInt(safe.slice(1), 16);
-  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum < 0.16 ? "#cbd5e1" : safe;
-}
 
 export function computeBolaoPositionSeries(evolution) {
   const rounds = evolution?.rounds || [];
