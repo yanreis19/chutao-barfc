@@ -25,13 +25,6 @@ Simulador interativo e bolão em HTML único com arquitetura desacoplada para su
 - Links compartilhados `#bolao=` (v1 e v2), `#bolaoz=` (comprimido) e backups `.json` antigos continuam compatíveis.
 - Ranking unificado permite alternar entre **Campeonato**, **Rodada atual** e **Geral (Todos)**.
 
-## Como ativar a atualização automática (GitHub Actions)
-1. Suba esta pasta para um repositório no GitHub e ative o **GitHub Pages** na branch principal (`index.html` abre direto pela raiz).
-2. No repositório, acesse **Settings → Secrets and variables → Actions → New repository secret** e cadastre uma ou ambas as chaves:
-   - `FOOTBALL_DATA_TOKEN` (chave gratuita de `football-data.org`), **ou**
-   - `API_FOOTBALL_KEY` (chave de `api-football.com`).
-3. Opcionalmente, crie a variável `BRASILEIRAO_SEASON` (ex.: `2027`) ou rode manualmente em **Actions → Atualizar dados do Brasileirão → Run workflow**.
-
 ## Teste local
 Para testar a leitura de `data/` via HTTP local:
 ```bash
