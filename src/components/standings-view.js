@@ -85,8 +85,18 @@ export function renderStandingsView({
       : "";
 
     const sgStr = t.sg > 0 ? `+${t.sg}` : `${t.sg}`;
-    const formHtml = (t.form || []).length
-      ? `<span class="form-list">${t.form.map((r) => `<span class="form-dot form-${r}" title="${r === "V" ? "Vitória" : r === "E" ? "Empate" : "Derrota"}">${r}</span>`).join("")}</span>`
+    const formArr = t.form || [];
+    let thermoHtml = "";
+    if (formArr.length >= 3) {
+      let winStreak = 0;
+      for (let k = formArr.length - 1; k >= 0 && formArr[k] === "V"; k--) winStreak++;
+      let dryStreak = 0;
+      for (let k = formArr.length - 1; k >= 0 && formArr[k] !== "V"; k--) dryStreak++;
+      if (winStreak >= 3) thermoHtml = `<span class="form-thermo hot" title="Em arrancada: ${winStreak} vitórias seguidas">🔥</span>`;
+      else if (dryStreak >= 4) thermoHtml = `<span class="form-thermo cold" title="Sob pressão: ${dryStreak} jogos sem vencer">🧊</span>`;
+    }
+    const formHtml = formArr.length
+      ? `<span class="form-list">${formArr.map((r) => `<span class="form-dot form-${r}" title="${r === "V" ? "Vitória" : r === "E" ? "Empate" : "Derrota"}">${r}</span>`).join("")}${thermoHtml}</span>`
       : `<span class="delta same">—</span>`;
     const isClubSelected = clubFilter === t.id;
     const p = probs?.byTeam?.[t.id];

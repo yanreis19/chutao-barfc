@@ -416,4 +416,10 @@ assert.ok(mockEvoEl.innerHTML.includes("<polyline"), "Sem ECharts deve fazer fal
 globalThis.document = prevDoc;
 if (prevEcharts !== undefined) globalThis.echarts = prevEcharts;
 
+// 16) Extras Broadcast (Lower Third, Termômetro, Duelo da Rodada e Escala Celular)
+assert.ok(html.includes('id="tv-lower-third"') && html.includes("showLowerThird"));
+assert.ok(html.includes("form-thermo") && html.includes("🔥") && html.includes("🧊"));
+assert.ok(html.includes("hero-duel") && html.includes("pickFeaturedRoundMatch"));
+assert.ok(html.includes('data-scale="lg"') && html.includes('id="btn-tv-scale"'));
+
 console.log("OK: todas as verificações passaram.");

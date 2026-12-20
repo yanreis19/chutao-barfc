@@ -1682,3 +1682,150 @@ html[data-tv="true"][data-scene="4"] .echarts-box {
     height: 290px;
   }
 }
+
+/* Extras Broadcast: Termômetro, Duelo da Rodada, Lower Third e Escala Celular YouTube */
+.form-thermo {
+  font-size: 0.78rem;
+  margin-left: 3px;
+  line-height: 1;
+}
+
+.hero-duel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--home-color, var(--bar-lime));
+  border-right: 4px solid var(--away-color, var(--lib-color));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 18%, transparent) 0%, transparent 35%, transparent 65%, color-mix(in srgb, var(--away-color, transparent) 18%, transparent) 100%),
+    var(--bg-input);
+}
+.hero-kicker {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+.hero-teams {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hero-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.hero-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+html[data-tv="true"] .hero-btn {
+  display: none !important;
+}
+html[data-tv="true"][data-scene="6"] .hero-duel {
+  padding: 8px 14px;
+  margin-bottom: 8px;
+}
+html[data-tv="true"][data-scene="6"] .echarts-box {
+  height: clamp(280px, 46vh, 450px);
+}
+
+/* Lower Third / Faixa animada de placar alterado no Modo TV */
+.tv-lower-third {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  z-index: 95;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(19, 32, 37, 0.96), rgba(31, 50, 57, 0.96));
+  border: 2px solid var(--bar-lime);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  color: #f2f6f7;
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: min(94vw, 980px);
+}
+.tv-lower-third[hidden] { display: none; }
+.tv-lower-third.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.lt-kicker {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #132025;
+  background: var(--bar-lime);
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.lt-teams {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+.lt-score {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--bar-lime);
+  padding: 0 4px;
+}
+.lt-note {
+  font-size: 0.78rem;
+  color: #b7c8ce;
+  white-space: nowrap;
+}
+
+/* Preset Escala Celular YouTube (?scale=lg): oculta J, E, D, GP, GC e amplia o essencial */
+html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(5),
+html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(5),
+html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(7),
+html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(7),
+html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(8),
+html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(8),
+html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(9),
+html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(9),
+html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(10),
+html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(10) {
+  display: none;
+}
+html[data-scale="lg"] #card-standings table.data-table {
+  font-size: clamp(0.92rem, 1.75vh, 1.22rem);
+}
+html[data-scale="lg"] #card-standings .pts {
+  font-size: clamp(1.06rem, 2vh, 1.4rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-lower-third {
+    transition: none !important;
+  }
+}

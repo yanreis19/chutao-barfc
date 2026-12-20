@@ -43,6 +43,7 @@
         <button type="button" class="filter-pill active" data-scene="0">Completa</button>
       </div>
       <div class="tv-op-actions">
+        <button type="button" class="btn btn-surface btn-icon" id="btn-tv-scale" title="Ativa modo alta legibilidade para celular no YouTube (?scale=lg)">📱 Escala Celular</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
       </div>
@@ -231,6 +232,7 @@
   </div>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div class="tv-lower-third" id="tv-lower-third" hidden aria-live="polite"></div>
 
   <script src="./assets/vendor/echarts.min.js"></script>
   <script>

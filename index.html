@@ -1692,6 +1692,153 @@
         height: 290px;
       }
     }
+
+    /* Extras Broadcast: Termômetro, Duelo da Rodada, Lower Third e Escala Celular YouTube */
+    .form-thermo {
+      font-size: 0.78rem;
+      margin-left: 3px;
+      line-height: 1;
+    }
+
+    .hero-duel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--home-color, var(--bar-lime));
+      border-right: 4px solid var(--away-color, var(--lib-color));
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--home-color, transparent) 18%, transparent) 0%, transparent 35%, transparent 65%, color-mix(in srgb, var(--away-color, transparent) 18%, transparent) 100%),
+        var(--bg-input);
+    }
+    .hero-kicker {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-text);
+    }
+    .hero-teams {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .hero-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+    html[data-tv="true"] .hero-btn {
+      display: none !important;
+    }
+    html[data-tv="true"][data-scene="6"] .hero-duel {
+      padding: 8px 14px;
+      margin-bottom: 8px;
+    }
+    html[data-tv="true"][data-scene="6"] .echarts-box {
+      height: clamp(280px, 46vh, 450px);
+    }
+
+    /* Lower Third / Faixa animada de placar alterado no Modo TV */
+    .tv-lower-third {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      z-index: 95;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(19, 32, 37, 0.96), rgba(31, 50, 57, 0.96));
+      border: 2px solid var(--bar-lime);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      color: #f2f6f7;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: min(94vw, 980px);
+    }
+    .tv-lower-third[hidden] { display: none; }
+    .tv-lower-third.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .lt-kicker {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #132025;
+      background: var(--bar-lime);
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .lt-teams {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      white-space: nowrap;
+    }
+    .lt-score {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--bar-lime);
+      padding: 0 4px;
+    }
+    .lt-note {
+      font-size: 0.78rem;
+      color: #b7c8ce;
+      white-space: nowrap;
+    }
+
+    /* Preset Escala Celular YouTube (?scale=lg): oculta J, E, D, GP, GC e amplia o essencial */
+    html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(5),
+    html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(5),
+    html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(7),
+    html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(7),
+    html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(8),
+    html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(8),
+    html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(9),
+    html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(9),
+    html[data-scale="lg"] #card-standings table.data-table thead th:nth-child(10),
+    html[data-scale="lg"] #card-standings table.data-table tbody td:nth-child(10) {
+      display: none;
+    }
+    html[data-scale="lg"] #card-standings table.data-table {
+      font-size: clamp(0.92rem, 1.75vh, 1.22rem);
+    }
+    html[data-scale="lg"] #card-standings .pts {
+      font-size: clamp(1.06rem, 2vh, 1.4rem);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tv-lower-third {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1726,6 +1873,7 @@
         <button type="button" class="filter-pill active" data-scene="0">Completa</button>
       </div>
       <div class="tv-op-actions">
+        <button type="button" class="btn btn-surface btn-icon" id="btn-tv-scale" title="Ativa modo alta legibilidade para celular no YouTube (?scale=lg)">📱 Escala Celular</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
       </div>
@@ -1914,6 +2062,7 @@
   </div>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div class="tv-lower-third" id="tv-lower-third" hidden aria-live="polite"></div>
 
   <script src="./assets/vendor/echarts.min.js"></script>
   <script>
@@ -3656,8 +3805,18 @@
           : "";
 
         const sgStr = t.sg > 0 ? `+${t.sg}` : `${t.sg}`;
-        const formHtml = (t.form || []).length
-          ? `<span class="form-list">${t.form.map((r) => `<span class="form-dot form-${r}" title="${r === "V" ? "Vitória" : r === "E" ? "Empate" : "Derrota"}">${r}</span>`).join("")}</span>`
+        const formArr = t.form || [];
+        let thermoHtml = "";
+        if (formArr.length >= 3) {
+          let winStreak = 0;
+          for (let k = formArr.length - 1; k >= 0 && formArr[k] === "V"; k--) winStreak++;
+          let dryStreak = 0;
+          for (let k = formArr.length - 1; k >= 0 && formArr[k] !== "V"; k--) dryStreak++;
+          if (winStreak >= 3) thermoHtml = `<span class="form-thermo hot" title="Em arrancada: ${winStreak} vitórias seguidas">🔥</span>`;
+          else if (dryStreak >= 4) thermoHtml = `<span class="form-thermo cold" title="Sob pressão: ${dryStreak} jogos sem vencer">🧊</span>`;
+        }
+        const formHtml = formArr.length
+          ? `<span class="form-list">${formArr.map((r) => `<span class="form-dot form-${r}" title="${r === "V" ? "Vitória" : r === "E" ? "Empate" : "Derrota"}">${r}</span>`).join("")}${thermoHtml}</span>`
           : `<span class="delta same">—</span>`;
         const isClubSelected = clubFilter === t.id;
         const p = probs?.byTeam?.[t.id];
@@ -4810,11 +4969,36 @@
       tvScene: "0",
       tvBarOpen: false,
       bgMode: "default",
+      tvScale: "normal",
       evoMode: "position",
       probChartMode: "title",
       radarHomeId: null,
       radarAwayId: null,
     };
+
+    let lowerThirdTimer = null;
+    let lastRenderedEventTs = 0;
+    function showLowerThird(evt) {
+      const el = document.getElementById("tv-lower-third");
+      if (!el || !evt || !evt.ts || evt.ts === lastRenderedEventTs) return;
+      lastRenderedEventTs = evt.ts;
+      const h = state.teamsById[evt.homeId] || { id: evt.homeId, name: evt.homeName || evt.homeId };
+      const a = state.teamsById[evt.awayId] || { id: evt.awayId, name: evt.awayName || evt.awayId };
+      el.innerHTML = `
+        <span class="lt-kicker">⚡ PLACAR ATUALIZADO</span>
+        <span class="lt-teams">${renderTeamLogo(h, "sm")} <strong>${esc(h.name)}</strong> <span class="lt-score">${esc(evt.homeScore)} × ${esc(evt.awayScore)}</span> <strong>${esc(a.name)}</strong> ${renderTeamLogo(a, "sm")}</span>
+        ${evt.note ? `<span class="lt-note">${esc(evt.note)}</span>` : ""}
+      `;
+      el.hidden = false;
+      el.classList.remove("show");
+      void el.offsetWidth;
+      el.classList.add("show");
+      clearTimeout(lowerThirdTimer);
+      lowerThirdTimer = setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => { el.hidden = true; }, 300);
+      }, 4500);
+    }
 
     const undoStack = [];
     function updateUndoButton() {
@@ -4844,7 +5028,7 @@
     const liveChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel(LIVE_CHANNEL_NAME) : null;
     let applyingRemoteLive = false;
 
-    function buildLiveSnapshot() {
+    function buildLiveSnapshot(extra = {}) {
       const theme = document.documentElement?.getAttribute?.("data-theme") === "light" ? "light" : "dark";
       return {
         type: "barfc-live-state",
@@ -4863,18 +5047,20 @@
         showProbs: state.showProbs,
         probs: state.probs,
         tvScene: state.tvScene,
+        tvScale: state.tvScale,
         evoMode: state.evoMode,
         probChartMode: state.probChartMode,
         radarHomeId: state.radarHomeId,
         radarAwayId: state.radarAwayId,
         theme,
+        ...extra,
       };
     }
 
-    function broadcastLiveState() {
+    function broadcastLiveState(extra = {}) {
       if (!liveChannel || applyingRemoteLive || state.tvMode) return;
       try {
-        liveChannel.postMessage(buildLiveSnapshot());
+        liveChannel.postMessage(buildLiveSnapshot(extra));
       } catch {
         // Ignora falha de serialização
       }
@@ -4895,6 +5081,13 @@
       } else {
         root.removeAttribute("data-bg");
       }
+      if (state.tvScale === "lg") {
+        root.setAttribute("data-scale", "lg");
+      } else {
+        root.removeAttribute("data-scale");
+      }
+      const scaleBtn = document.getElementById("btn-tv-scale");
+      if (scaleBtn) scaleBtn.classList.toggle("btn-primary", state.tvScale === "lg");
       const bar = document.getElementById("tv-operator-bar");
       if (bar) bar.hidden = state.tvMode || !state.tvBarOpen;
       const tvBtn = document.getElementById("btn-tv-mode");
@@ -4954,6 +5147,7 @@
           if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
           if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
           if (msg.probs !== undefined) state.probs = msg.probs;
+          if (msg.tvScale === "lg" || msg.tvScale === "normal") state.tvScale = msg.tvScale;
           if (msg.evoMode) state.evoMode = msg.evoMode;
           if (msg.probChartMode) state.probChartMode = msg.probChartMode;
           if (msg.radarHomeId !== undefined) state.radarHomeId = msg.radarHomeId;
@@ -4964,6 +5158,7 @@
           }
           applyTvAttributes();
           renderAll();
+          if (msg.scoreEvent) showLowerThird(msg.scoreEvent);
         } finally {
           applyingRemoteLive = false;
         }
@@ -4985,6 +5180,7 @@
       }
       const bg = qs.get("bg");
       if (bg === "transparent" || bg === "chroma") state.bgMode = bg;
+      if (qs.get("scale") === "lg") state.tvScale = "lg";
     }
 
     if (liveChannel) {
@@ -5149,19 +5345,49 @@
       }
     }
 
+    function pickFeaturedRoundMatch(comp, round, officialPosById) {
+      const candidates = (comp.matches || []).filter((m) => m.round === round && m.home && m.away);
+      if (!candidates.length) return comp.matches?.[0] || null;
+      return [...candidates].sort((a, b) => {
+        const scoreA = (officialPosById[a.home] || 15) + (officialPosById[a.away] || 15);
+        const scoreB = (officialPosById[b.home] || 15) + (officialPosById[b.away] || 15);
+        return scoreA - scoreB;
+      })[0];
+    }
+
     function renderAnalyticsPanel(comp, picks) {
       const panel = document.getElementById("analytics-panel");
       if (!panel) return;
 
-      const roundMatch = comp.matches.find((m) => m.round === state.activeRound && m.home && m.away) || comp.matches[0];
+      const { table: officialTable } = getOfficialStandings("all");
+      const officialPosById = Object.fromEntries(officialTable.map((t, i) => [t.id, i + 1]));
+      const featured = pickFeaturedRoundMatch(comp, state.activeRound, officialPosById);
       const ids = comp.teamIds || [];
-      if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = roundMatch?.home || ids[0] || "";
-      if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = roundMatch?.away || ids[1] || ids[0] || "";
+      if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = featured?.home || ids[0] || "";
+      if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = featured?.away || ids[1] || ids[0] || "";
 
       if (!state.probs) {
         const zones = getActiveZones(comp, state.zonePreset);
         state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
       }
+
+      const isDark = getChartThemeTokens().isDark;
+      const fHome = featured ? (state.teamsById[featured.home] || { id: featured.home, name: featured.home }) : null;
+      const fAway = featured ? (state.teamsById[featured.away] || { id: featured.away, name: featured.away }) : null;
+      const heroHtml = featured && fHome && fAway ? `
+        <div class="hero-duel" style="--home-color:${resolveBroadcastClubColor(fHome.color, isDark)};--away-color:${resolveBroadcastClubColor(fAway.color, isDark, "#38bdf8")}">
+          <span class="hero-kicker">🔥 Duelo da ${state.activeRound}ª Rodada</span>
+          <div class="hero-teams">
+            <span class="hero-side">${renderTeamLogo(fHome, "lg")} <strong>${esc(fHome.name)}</strong> <span class="pos-pill">${officialPosById[fHome.id] || "—"}º</span></span>
+            <span class="vs">×</span>
+            <span class="hero-side"><span class="pos-pill">${officialPosById[fAway.id] || "—"}º</span> <strong>${esc(fAway.name)}</strong> ${renderTeamLogo(fAway, "lg")}</span>
+          </div>
+          <div class="hero-meta">
+            <span>${esc(featured.dateLabel || "")}</span>
+            <button type="button" class="filter-pill hero-btn" id="btn-hero-radar" data-home="${esc(fHome.id)}" data-away="${esc(fAway.id)}">🎯 Comparar no Radar</button>
+          </div>
+        </div>
+      ` : "";
 
       const teamOpts = (selId) => ids
         .map((id) => `<option value="${esc(id)}" ${id === selId ? "selected" : ""}>${esc(state.teamsById[id]?.name || id)}</option>`)
@@ -5171,6 +5397,7 @@
       const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
 
       panel.innerHTML = `
+        ${heroHtml}
         <div class="analytics-grid">
           <div class="analytics-card">
             <div class="chart-mode-row">
@@ -5201,7 +5428,7 @@
       renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
 
       const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
-      const bars = computeTopProbBars(state.probs, table, pMode, 8, getChartThemeTokens().isDark);
+      const bars = computeTopProbBars(state.probs, table, pMode, 8, isDark);
       renderProbsBarChartView(document.getElementById("echarts-probs-canvas"), bars, pMode);
     }
 
@@ -5536,7 +5763,18 @@
       renderUserBarAndRanking();
       renderDraftPanel();
       renderStandings();
-      broadcastLiveState();
+      const scoreEvent = (next.home !== "" && next.away !== "")
+        ? {
+            homeId: match.home,
+            awayId: match.away,
+            homeScore: next.home,
+            awayScore: next.away,
+            note: `${state.activeRound}ª Rodada • ${getActiveUser().name}`,
+            ts: Date.now(),
+          }
+        : null;
+      if (scoreEvent && state.tvMode) showLowerThird(scoreEvent);
+      broadcastLiveState(scoreEvent ? { scoreEvent } : {});
     }
 
     document.getElementById("matches-list").addEventListener("input", (e) => {
@@ -5923,6 +6161,11 @@
       if (!btn) return;
       setTvScene(btn.dataset.scene);
     });
+    document.getElementById("btn-tv-scale").addEventListener("click", () => {
+      state.tvScale = state.tvScale === "lg" ? "normal" : "lg";
+      applyTvAttributes();
+      broadcastLiveState();
+    });
     document.getElementById("btn-open-tv-tab").addEventListener("click", () => openTvWindow(""));
     document.getElementById("btn-open-tv-preview").addEventListener("click", () => {
       state.tvMode = !state.tvMode;
@@ -5966,6 +6209,14 @@
     });
 
     document.getElementById("analytics-panel").addEventListener("click", (e) => {
+      const heroBtn = e.target.closest?.("#btn-hero-radar");
+      if (heroBtn) {
+        state.radarHomeId = heroBtn.dataset.home;
+        state.radarAwayId = heroBtn.dataset.away;
+        renderUserBarAndRanking();
+        broadcastLiveState();
+        return;
+      }
       const btn = e.target.closest?.(".filter-pill[data-prob-mode]");
       if (!btn) return;
       state.probChartMode = btn.dataset.probMode || "title";

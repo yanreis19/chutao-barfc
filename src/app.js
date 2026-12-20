@@ -40,7 +40,7 @@ import { renderMatchesView } from "./components/matches-view.js";
 import { renderDraftPanelView, updateDraftDuplicateUIView } from "./components/draft-panel.js";
 import { renderRankingView } from "./components/ranking-view.js";
 import { renderEvolutionChartView } from "./components/evolution-chart.js";
-import { computeClubRadarMetrics, computeTopProbBars } from "./charts/chart-data.js";
+import { computeClubRadarMetrics, computeTopProbBars, resolveBroadcastClubColor } from "./charts/chart-data.js";
 import { renderEvolutionSmartView } from "./charts/bump-chart.js";
 import { renderRadarChartView } from "./charts/radar-chart.js";
 import { renderProbsBarChartView } from "./charts/probs-bar-chart.js";
@@ -141,11 +141,36 @@ const state = {
   tvScene: "0",
   tvBarOpen: false,
   bgMode: "default",
+  tvScale: "normal",
   evoMode: "position",
   probChartMode: "title",
   radarHomeId: null,
   radarAwayId: null,
 };
+
+let lowerThirdTimer = null;
+let lastRenderedEventTs = 0;
+function showLowerThird(evt) {
+  const el = document.getElementById("tv-lower-third");
+  if (!el || !evt || !evt.ts || evt.ts === lastRenderedEventTs) return;
+  lastRenderedEventTs = evt.ts;
+  const h = state.teamsById[evt.homeId] || { id: evt.homeId, name: evt.homeName || evt.homeId };
+  const a = state.teamsById[evt.awayId] || { id: evt.awayId, name: evt.awayName || evt.awayId };
+  el.innerHTML = `
+    <span class="lt-kicker">⚡ PLACAR ATUALIZADO</span>
+    <span class="lt-teams">${renderTeamLogo(h, "sm")} <strong>${esc(h.name)}</strong> <span class="lt-score">${esc(evt.homeScore)} × ${esc(evt.awayScore)}</span> <strong>${esc(a.name)}</strong> ${renderTeamLogo(a, "sm")}</span>
+    ${evt.note ? `<span class="lt-note">${esc(evt.note)}</span>` : ""}
+  `;
+  el.hidden = false;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+  clearTimeout(lowerThirdTimer);
+  lowerThirdTimer = setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => { el.hidden = true; }, 300);
+  }, 4500);
+}
 
 const undoStack = [];
 function updateUndoButton() {
@@ -175,7 +200,7 @@ const LIVE_CHANNEL_NAME = "barfc_live_v1";
 const liveChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel(LIVE_CHANNEL_NAME) : null;
 let applyingRemoteLive = false;
 
-function buildLiveSnapshot() {
+function buildLiveSnapshot(extra = {}) {
   const theme = document.documentElement?.getAttribute?.("data-theme") === "light" ? "light" : "dark";
   return {
     type: "barfc-live-state",
@@ -194,18 +219,20 @@ function buildLiveSnapshot() {
     showProbs: state.showProbs,
     probs: state.probs,
     tvScene: state.tvScene,
+    tvScale: state.tvScale,
     evoMode: state.evoMode,
     probChartMode: state.probChartMode,
     radarHomeId: state.radarHomeId,
     radarAwayId: state.radarAwayId,
     theme,
+    ...extra,
   };
 }
 
-function broadcastLiveState() {
+function broadcastLiveState(extra = {}) {
   if (!liveChannel || applyingRemoteLive || state.tvMode) return;
   try {
-    liveChannel.postMessage(buildLiveSnapshot());
+    liveChannel.postMessage(buildLiveSnapshot(extra));
   } catch {
     // Ignora falha de serialização
   }
@@ -226,6 +253,13 @@ function applyTvAttributes() {
   } else {
     root.removeAttribute("data-bg");
   }
+  if (state.tvScale === "lg") {
+    root.setAttribute("data-scale", "lg");
+  } else {
+    root.removeAttribute("data-scale");
+  }
+  const scaleBtn = document.getElementById("btn-tv-scale");
+  if (scaleBtn) scaleBtn.classList.toggle("btn-primary", state.tvScale === "lg");
   const bar = document.getElementById("tv-operator-bar");
   if (bar) bar.hidden = state.tvMode || !state.tvBarOpen;
   const tvBtn = document.getElementById("btn-tv-mode");
@@ -285,6 +319,7 @@ function applyRemoteSnapshot(msg) {
       if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
       if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
       if (msg.probs !== undefined) state.probs = msg.probs;
+      if (msg.tvScale === "lg" || msg.tvScale === "normal") state.tvScale = msg.tvScale;
       if (msg.evoMode) state.evoMode = msg.evoMode;
       if (msg.probChartMode) state.probChartMode = msg.probChartMode;
       if (msg.radarHomeId !== undefined) state.radarHomeId = msg.radarHomeId;
@@ -295,6 +330,7 @@ function applyRemoteSnapshot(msg) {
       }
       applyTvAttributes();
       renderAll();
+      if (msg.scoreEvent) showLowerThird(msg.scoreEvent);
     } finally {
       applyingRemoteLive = false;
     }
@@ -316,6 +352,7 @@ if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
   }
   const bg = qs.get("bg");
   if (bg === "transparent" || bg === "chroma") state.bgMode = bg;
+  if (qs.get("scale") === "lg") state.tvScale = "lg";
 }
 
 if (liveChannel) {
@@ -480,19 +517,49 @@ function renderUserBarAndRanking() {
   }
 }
 
+function pickFeaturedRoundMatch(comp, round, officialPosById) {
+  const candidates = (comp.matches || []).filter((m) => m.round === round && m.home && m.away);
+  if (!candidates.length) return comp.matches?.[0] || null;
+  return [...candidates].sort((a, b) => {
+    const scoreA = (officialPosById[a.home] || 15) + (officialPosById[a.away] || 15);
+    const scoreB = (officialPosById[b.home] || 15) + (officialPosById[b.away] || 15);
+    return scoreA - scoreB;
+  })[0];
+}
+
 function renderAnalyticsPanel(comp, picks) {
   const panel = document.getElementById("analytics-panel");
   if (!panel) return;
 
-  const roundMatch = comp.matches.find((m) => m.round === state.activeRound && m.home && m.away) || comp.matches[0];
+  const { table: officialTable } = getOfficialStandings("all");
+  const officialPosById = Object.fromEntries(officialTable.map((t, i) => [t.id, i + 1]));
+  const featured = pickFeaturedRoundMatch(comp, state.activeRound, officialPosById);
   const ids = comp.teamIds || [];
-  if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = roundMatch?.home || ids[0] || "";
-  if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = roundMatch?.away || ids[1] || ids[0] || "";
+  if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = featured?.home || ids[0] || "";
+  if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = featured?.away || ids[1] || ids[0] || "";
 
   if (!state.probs) {
     const zones = getActiveZones(comp, state.zonePreset);
     state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
   }
+
+  const isDark = getChartThemeTokens().isDark;
+  const fHome = featured ? (state.teamsById[featured.home] || { id: featured.home, name: featured.home }) : null;
+  const fAway = featured ? (state.teamsById[featured.away] || { id: featured.away, name: featured.away }) : null;
+  const heroHtml = featured && fHome && fAway ? `
+    <div class="hero-duel" style="--home-color:${resolveBroadcastClubColor(fHome.color, isDark)};--away-color:${resolveBroadcastClubColor(fAway.color, isDark, "#38bdf8")}">
+      <span class="hero-kicker">🔥 Duelo da ${state.activeRound}ª Rodada</span>
+      <div class="hero-teams">
+        <span class="hero-side">${renderTeamLogo(fHome, "lg")} <strong>${esc(fHome.name)}</strong> <span class="pos-pill">${officialPosById[fHome.id] || "—"}º</span></span>
+        <span class="vs">×</span>
+        <span class="hero-side"><span class="pos-pill">${officialPosById[fAway.id] || "—"}º</span> <strong>${esc(fAway.name)}</strong> ${renderTeamLogo(fAway, "lg")}</span>
+      </div>
+      <div class="hero-meta">
+        <span>${esc(featured.dateLabel || "")}</span>
+        <button type="button" class="filter-pill hero-btn" id="btn-hero-radar" data-home="${esc(fHome.id)}" data-away="${esc(fAway.id)}">🎯 Comparar no Radar</button>
+      </div>
+    </div>
+  ` : "";
 
   const teamOpts = (selId) => ids
     .map((id) => `<option value="${esc(id)}" ${id === selId ? "selected" : ""}>${esc(state.teamsById[id]?.name || id)}</option>`)
@@ -502,6 +569,7 @@ function renderAnalyticsPanel(comp, picks) {
   const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
 
   panel.innerHTML = `
+    ${heroHtml}
     <div class="analytics-grid">
       <div class="analytics-card">
         <div class="chart-mode-row">
@@ -532,7 +600,7 @@ function renderAnalyticsPanel(comp, picks) {
   renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
 
   const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
-  const bars = computeTopProbBars(state.probs, table, pMode, 8, getChartThemeTokens().isDark);
+  const bars = computeTopProbBars(state.probs, table, pMode, 8, isDark);
   renderProbsBarChartView(document.getElementById("echarts-probs-canvas"), bars, pMode);
 }
 
@@ -867,7 +935,18 @@ function applyMatchPickUpdate(matchId, side, rawVal) {
   renderUserBarAndRanking();
   renderDraftPanel();
   renderStandings();
-  broadcastLiveState();
+  const scoreEvent = (next.home !== "" && next.away !== "")
+    ? {
+        homeId: match.home,
+        awayId: match.away,
+        homeScore: next.home,
+        awayScore: next.away,
+        note: `${state.activeRound}ª Rodada • ${getActiveUser().name}`,
+        ts: Date.now(),
+      }
+    : null;
+  if (scoreEvent && state.tvMode) showLowerThird(scoreEvent);
+  broadcastLiveState(scoreEvent ? { scoreEvent } : {});
 }
 
 document.getElementById("matches-list").addEventListener("input", (e) => {
@@ -1254,6 +1333,11 @@ document.getElementById("tv-scene-buttons").addEventListener("click", (e) => {
   if (!btn) return;
   setTvScene(btn.dataset.scene);
 });
+document.getElementById("btn-tv-scale").addEventListener("click", () => {
+  state.tvScale = state.tvScale === "lg" ? "normal" : "lg";
+  applyTvAttributes();
+  broadcastLiveState();
+});
 document.getElementById("btn-open-tv-tab").addEventListener("click", () => openTvWindow(""));
 document.getElementById("btn-open-tv-preview").addEventListener("click", () => {
   state.tvMode = !state.tvMode;
@@ -1297,6 +1381,14 @@ document.getElementById("evolution-panel").addEventListener("click", (e) => {
 });
 
 document.getElementById("analytics-panel").addEventListener("click", (e) => {
+  const heroBtn = e.target.closest?.("#btn-hero-radar");
+  if (heroBtn) {
+    state.radarHomeId = heroBtn.dataset.home;
+    state.radarAwayId = heroBtn.dataset.away;
+    renderUserBarAndRanking();
+    broadcastLiveState();
+    return;
+  }
   const btn = e.target.closest?.(".filter-pill[data-prob-mode]");
   if (!btn) return;
   state.probChartMode = btn.dataset.probMode || "title";
