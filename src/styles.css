@@ -1209,3 +1209,16 @@ table.data-table.compact-probs tbody td {
   .h2h-team { gap: 2px; font-size: 0.68rem; white-space: nowrap; }
   .h2h-pick { padding: 2px 4px; font-size: 0.68rem; }
 }
+
+.site-footer {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.site-footer strong {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
