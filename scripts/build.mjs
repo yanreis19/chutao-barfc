@@ -20,6 +20,11 @@ const MODULE_ORDER = [
   "components/draft-panel.js",
   "components/ranking-view.js",
   "components/evolution-chart.js",
+  "charts/chart-data.js",
+  "charts/chart-adapter.js",
+  "charts/bump-chart.js",
+  "charts/radar-chart.js",
+  "charts/probs-bar-chart.js",
   "components/head-to-head-view.js",
   "app.js",
 ];

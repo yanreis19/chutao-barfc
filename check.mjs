@@ -41,6 +41,13 @@ import {
 import { renderTeamLogo } from "./src/components/team-logo.js";
 import { runViewTransition, animateStandingsReorder } from "./src/animations/broadcast-motion.js";
 import {
+  computeBolaoPositionSeries,
+  computeClubRadarMetrics,
+  computeTopProbBars,
+  resolveBroadcastClubColor,
+} from "./src/charts/chart-data.js";
+import { renderEvolutionSmartView } from "./src/charts/bump-chart.js";
+import {
   normalizeFootballData,
   normalizeApiFootball,
   applySyncToCompetition,
@@ -381,5 +388,32 @@ assert.equal(rowsNow[0].classList.has("flip-up"), true);
 assert.equal(rowsNow[1].classList.has("flip-down"), true);
 globalThis.document = prevDoc;
 assert.ok(html.includes("startViewTransition") && html.includes("barfcFlipUp") && html.includes("prefers-reduced-motion"));
+
+// 15) Fase 3: Dados dos gráficos ECharts + fallback SVG
+assert.ok(fs.existsSync(new URL("./assets/vendor/echarts.min.js", import.meta.url)));
+assert.ok(html.includes('src="./assets/vendor/echarts.min.js"'));
+assert.ok(html.includes('data-tab="analytics"') && html.includes('data-scene="6"'));
+assert.equal(resolveBroadcastClubColor("#222222", true), "#cbd5e1");
+assert.equal(resolveBroadcastClubColor("#0033a0", true), "#0033a0");
+const bump = computeBolaoPositionSeries(evo);
+assert.deepEqual(bump.rounds, [1, 2, 3]);
+assert.deepEqual(bump.series.find((s) => s.id === "u1").positions, [1, 1, 1]);
+assert.deepEqual(bump.series.find((s) => s.id === "u2").positions, [2, 2, 2]);
+const radar = computeClubRadarMetrics("FLA", "PAL", comp, {}, teamsById);
+assert.equal(radar.indicators.length, 5);
+assert.equal(radar.home.values.length, 5);
+assert.equal(radar.away.values.length, 5);
+const bars = computeTopProbBars(mc, base.table, "title", 5, true);
+assert.equal(bars.length, 5);
+assert.ok(bars[0].value >= bars[4].value);
+// Fallback SVG quando window.echarts não existe
+const prevEcharts = globalThis.echarts;
+delete globalThis.echarts;
+const mockEvoEl = { innerHTML: "", insertAdjacentHTML: function (_, s) { this.innerHTML = s + this.innerHTML; } };
+globalThis.document = { getElementById: () => mockEvoEl };
+renderEvolutionSmartView({ evolution: evo, mode: "position" });
+assert.ok(mockEvoEl.innerHTML.includes("<polyline"), "Sem ECharts deve fazer fallback para SVG");
+globalThis.document = prevDoc;
+if (prevEcharts !== undefined) globalThis.echarts = prevEcharts;
 
 console.log("OK: todas as verificações passaram.");

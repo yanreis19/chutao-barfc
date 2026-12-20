@@ -40,6 +40,11 @@ import { renderMatchesView } from "./components/matches-view.js";
 import { renderDraftPanelView, updateDraftDuplicateUIView } from "./components/draft-panel.js";
 import { renderRankingView } from "./components/ranking-view.js";
 import { renderEvolutionChartView } from "./components/evolution-chart.js";
+import { computeClubRadarMetrics, computeTopProbBars } from "./charts/chart-data.js";
+import { renderEvolutionSmartView } from "./charts/bump-chart.js";
+import { renderRadarChartView } from "./charts/radar-chart.js";
+import { renderProbsBarChartView } from "./charts/probs-bar-chart.js";
+import { getChartThemeTokens } from "./charts/chart-adapter.js";
 import { renderHeadToHeadView } from "./components/head-to-head-view.js";
 
 function showToast(message, variant = "ok") {
@@ -136,6 +141,10 @@ const state = {
   tvScene: "0",
   tvBarOpen: false,
   bgMode: "default",
+  evoMode: "position",
+  probChartMode: "title",
+  radarHomeId: null,
+  radarAwayId: null,
 };
 
 const undoStack = [];
@@ -185,6 +194,10 @@ function buildLiveSnapshot() {
     showProbs: state.showProbs,
     probs: state.probs,
     tvScene: state.tvScene,
+    evoMode: state.evoMode,
+    probChartMode: state.probChartMode,
+    radarHomeId: state.radarHomeId,
+    radarAwayId: state.radarAwayId,
     theme,
   };
 }
@@ -227,12 +240,13 @@ function applyTvAttributes() {
 
 function setTvScene(scene, { broadcast = true } = {}) {
   const s = String(scene);
-  if (!["0", "1", "2", "3", "4", "5"].includes(s)) return;
+  if (!["0", "1", "2", "3", "4", "5", "6"].includes(s)) return;
   const changed = state.tvScene !== s;
   state.tvScene = s;
   if (s === "3") state.rankingTab = "table";
   else if (s === "4") state.rankingTab = "evolution";
   else if (s === "5") state.rankingTab = "h2h";
+  else if (s === "6") state.rankingTab = "analytics";
   const apply = () => {
     applyTvAttributes();
     renderAll();
@@ -271,6 +285,10 @@ function applyRemoteSnapshot(msg) {
       if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
       if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
       if (msg.probs !== undefined) state.probs = msg.probs;
+      if (msg.evoMode) state.evoMode = msg.evoMode;
+      if (msg.probChartMode) state.probChartMode = msg.probChartMode;
+      if (msg.radarHomeId !== undefined) state.radarHomeId = msg.radarHomeId;
+      if (msg.radarAwayId !== undefined) state.radarAwayId = msg.radarAwayId;
       if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
       if (msg.theme && document.documentElement?.setAttribute) {
         document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
@@ -289,11 +307,12 @@ if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
   const qs = new URLSearchParams(location.search);
   if (qs.get("mode") === "tv") state.tvMode = true;
   const sc = qs.get("scene");
-  if (sc && ["0", "1", "2", "3", "4", "5"].includes(sc)) {
+  if (sc && ["0", "1", "2", "3", "4", "5", "6"].includes(sc)) {
     state.tvScene = sc;
     if (sc === "3") state.rankingTab = "table";
     else if (sc === "4") state.rankingTab = "evolution";
     else if (sc === "5") state.rankingTab = "h2h";
+    else if (sc === "6") state.rankingTab = "analytics";
   }
   const bg = qs.get("bg");
   if (bg === "transparent" || bg === "chroma") state.bgMode = bg;
@@ -432,12 +451,14 @@ function renderUserBarAndRanking() {
   const tablePanel = document.getElementById("ranking-table-panel");
   const evoPanel = document.getElementById("evolution-panel");
   const h2hPanel = document.getElementById("h2h-panel");
+  const analyticsPanel = document.getElementById("analytics-panel");
   if (tablePanel) tablePanel.hidden = state.rankingTab !== "table";
   if (evoPanel) evoPanel.hidden = state.rankingTab !== "evolution";
   if (h2hPanel) h2hPanel.hidden = state.rankingTab !== "h2h";
+  if (analyticsPanel) analyticsPanel.hidden = state.rankingTab !== "analytics";
 
   if (state.rankingTab === "evolution") {
-    renderEvolutionChartView({ evolution: computeEvolutionSeries(users, comp) });
+    renderEvolutionSmartView({ evolution: computeEvolutionSeries(users, comp), mode: state.evoMode });
   } else if (state.rankingTab === "h2h") {
     const userA = users.find((u) => u.id === state.h2hUserAId) || user;
     const userB = users.find((u) => u.id === state.h2hUserBId && u.id !== userA?.id)
@@ -454,7 +475,65 @@ function renderUserBarAndRanking() {
       data: computeHeadToHead(userA, userB, comp, state.activeRound),
       privacy: state.h2hPrivacy,
     });
+  } else if (state.rankingTab === "analytics") {
+    renderAnalyticsPanel(comp, getUserPicks(user));
   }
+}
+
+function renderAnalyticsPanel(comp, picks) {
+  const panel = document.getElementById("analytics-panel");
+  if (!panel) return;
+
+  const roundMatch = comp.matches.find((m) => m.round === state.activeRound && m.home && m.away) || comp.matches[0];
+  const ids = comp.teamIds || [];
+  if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = roundMatch?.home || ids[0] || "";
+  if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = roundMatch?.away || ids[1] || ids[0] || "";
+
+  if (!state.probs) {
+    const zones = getActiveZones(comp, state.zonePreset);
+    state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
+  }
+
+  const teamOpts = (selId) => ids
+    .map((id) => `<option value="${esc(id)}" ${id === selId ? "selected" : ""}>${esc(state.teamsById[id]?.name || id)}</option>`)
+    .join("");
+
+  const pMode = state.probChartMode || "title";
+  const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
+
+  panel.innerHTML = `
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <div class="chart-mode-row">
+          <span class="chart-kicker">🎯 Radar de Confronto</span>
+          <div class="radar-selectors">
+            <select id="radar-home-select" aria-label="Clube mandante">${teamOpts(state.radarHomeId)}</select>
+            <span class="vs">×</span>
+            <select id="radar-away-select" aria-label="Clube visitante">${teamOpts(state.radarAwayId)}</select>
+          </div>
+        </div>
+        <div id="echarts-radar-canvas" class="echarts-box"></div>
+      </div>
+      <div class="analytics-card">
+        <div class="chart-mode-row">
+          <span class="chart-kicker">📊 ${esc(pLabel)} (${state.probs?.iterations || 1000}×)</span>
+          <div class="chart-mode-pills" id="prob-mode-pills" role="group" aria-label="Métrica de probabilidade">
+            <button type="button" class="filter-pill ${pMode === "title" ? "active" : ""}" data-prob-mode="title">Título</button>
+            <button type="button" class="filter-pill ${pMode === "lib" ? "active" : ""}" data-prob-mode="lib">${esc(state.zonePreset || "G-6")}</button>
+            <button type="button" class="filter-pill ${pMode === "z4" ? "active" : ""}" data-prob-mode="z4">Z-4</button>
+          </div>
+        </div>
+        <div id="echarts-probs-canvas" class="echarts-box"></div>
+      </div>
+    </div>
+  `;
+
+  const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById);
+  renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
+
+  const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
+  const bars = computeTopProbBars(state.probs, table, pMode, 8, getChartThemeTokens().isDark);
+  renderProbsBarChartView(document.getElementById("echarts-probs-canvas"), bars, pMode);
 }
 
 function renderStandings() {
@@ -960,6 +1039,7 @@ document.getElementById("btnTheme").addEventListener("click", () => {
   } catch {
     // Ignora armazenamento bloqueado
   }
+  renderUserBarAndRanking();
   broadcastLiveState();
 });
 
@@ -1189,7 +1269,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
     const tag = e.target?.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
     if (!state.tvMode && !state.tvBarOpen) return;
-    if (["0", "1", "2", "3", "4", "5"].includes(e.key)) {
+    if (["0", "1", "2", "3", "4", "5", "6"].includes(e.key)) {
       setTvScene(e.key);
     } else if (e.key === "ArrowLeft") {
       const rounds = getRounds();
@@ -1207,6 +1287,30 @@ if (typeof document !== "undefined" && document.addEventListener) {
     }
   });
 }
+
+document.getElementById("evolution-panel").addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".filter-pill[data-evo-mode]");
+  if (!btn) return;
+  state.evoMode = btn.dataset.evoMode || "position";
+  renderUserBarAndRanking();
+  broadcastLiveState();
+});
+
+document.getElementById("analytics-panel").addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".filter-pill[data-prob-mode]");
+  if (!btn) return;
+  state.probChartMode = btn.dataset.probMode || "title";
+  renderUserBarAndRanking();
+  broadcastLiveState();
+});
+
+document.getElementById("analytics-panel").addEventListener("change", (e) => {
+  if (e.target.id === "radar-home-select") state.radarHomeId = e.target.value;
+  else if (e.target.id === "radar-away-select") state.radarAwayId = e.target.value;
+  else return;
+  renderUserBarAndRanking();
+  broadcastLiveState();
+});
 
 if (state.restoredFromLink) {
   document.getElementById("ranking-meta").textContent = "✅ Palpites restaurados pelo link e salvos neste navegador";

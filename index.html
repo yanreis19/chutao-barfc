@@ -1614,6 +1614,84 @@
         transition: none !important;
       }
     }
+
+    /* Fase 3: Gráficos Esportivos (Apache ECharts + fallback SVG) */
+    .chart-mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chart-kicker {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+    .chart-fallback-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .chart-mode-pills {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .echarts-box {
+      width: 100%;
+      height: 320px;
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .analytics-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .radar-selectors {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .radar-selectors select {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      max-width: 138px;
+    }
+    html[data-tv="true"][data-scene="6"] .layout,
+    html[data-tv="true"][data-scene="6"] #ranking-highlights,
+    html[data-tv="true"] .radar-selectors,
+    html[data-tv="true"] .chart-mode-pills {
+      display: none !important;
+    }
+    html[data-tv="true"][data-scene="6"] .echarts-box {
+      height: clamp(320px, 56vh, 520px);
+    }
+    html[data-tv="true"][data-scene="4"] .echarts-box {
+      height: clamp(320px, 60vh, 560px);
+    }
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .echarts-box {
+        height: 290px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1644,13 +1722,14 @@
         <button type="button" class="filter-pill" data-scene="3">3 Ranking</button>
         <button type="button" class="filter-pill" data-scene="4">4 Evolução</button>
         <button type="button" class="filter-pill" data-scene="5">5 H2H</button>
+        <button type="button" class="filter-pill" data-scene="6">6 Análise</button>
         <button type="button" class="filter-pill active" data-scene="0">Completa</button>
       </div>
       <div class="tv-op-actions">
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
       </div>
-      <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–5 • ←/→ rodada • Esc sair</span>
+      <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–6 • ←/→ rodada • Esc sair</span>
     </section>
 
     <section class="controls-panel" aria-label="Controles da simulação">
@@ -1787,6 +1866,7 @@
             <button type="button" class="filter-pill active" role="tab" data-tab="table">🏆 Ranking</button>
             <button type="button" class="filter-pill" role="tab" data-tab="evolution">📈 Evolução</button>
             <button type="button" class="filter-pill" role="tab" data-tab="h2h">⚔️ Duelo H2H</button>
+            <button type="button" class="filter-pill" role="tab" data-tab="analytics">📊 Análise</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -1825,6 +1905,7 @@
 
       <div id="evolution-panel" hidden></div>
       <div id="h2h-panel" hidden></div>
+      <div id="analytics-panel" hidden></div>
     </section>
 
     <footer class="site-footer">
@@ -1834,6 +1915,7 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="./assets/vendor/echarts.min.js"></script>
   <script>
     const FALLBACK_TEAMS = [
       {"id":"CAP","name":"Athletico-PR","kind":"club","country":"BR","logo":"assets/escudos/athletico-pr.png","color":"#c8102e"},
@@ -4163,6 +4245,367 @@
       `;
     }
 
+    function resolveBroadcastClubColor(hex, isDark = true, fallback = "#bbce00") {
+      const safe = typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : fallback;
+      if (!isDark) return safe;
+      const n = parseInt(safe.slice(1), 16);
+      const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      return lum < 0.16 ? "#cbd5e1" : safe;
+    }
+
+    function computeBolaoPositionSeries(evolution) {
+      const rounds = evolution?.rounds || [];
+      const series = evolution?.series || [];
+      if (!rounds.length || !series.length) return { rounds: [], series: [] };
+
+      const positionsById = Object.fromEntries(series.map((s) => [s.id, []]));
+      rounds.forEach((_, rIdx) => {
+        const ranked = series
+          .map((s) => ({ id: s.id, name: s.name, pts: s.points[rIdx] ?? 0 }))
+          .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, "pt-BR"));
+        ranked.forEach((item, posIdx) => {
+          positionsById[item.id].push(posIdx + 1);
+        });
+      });
+
+      return {
+        rounds,
+        series: series.map((s) => ({ ...s, positions: positionsById[s.id] })),
+      };
+    }
+
+    function scoreFormPct(form = []) {
+      if (!form.length) return 50;
+      const pts = form.reduce((acc, r) => acc + (r === "V" ? 3 : r === "E" ? 1 : 0), 0);
+      return Math.round((pts / (form.length * 3)) * 100);
+    }
+
+    function computeClubRadarMetrics(homeId, awayId, competition, picks = {}, teamsById = {}) {
+      const { table } = computeStandings(competition, picks, "all", { teamsById });
+      const model = computeTeamRatings(competition, picks, { teamsById });
+      const rowById = Object.fromEntries(table.map((t) => [t.id, t]));
+
+      const buildFor = (id, isHome) => {
+        const row = rowById[id] || { id, name: teamsById[id]?.name || id, aprov: 50, form: [], j: 0 };
+        const r = model.ratings[id] || { att: 1, def: 1 };
+        const attack = Math.round(clamp(((r.att - 0.55) / 1.1) * 100, 10, 100));
+        // Menor taxa de gols sofridos = melhor defesa
+        const defense = Math.round(clamp(((1.65 - r.def) / 1.1) * 100, 10, 100));
+        const aprov = row.j > 0 ? Math.round(clamp(row.aprov, 0, 100)) : 50;
+        const form = scoreFormPct(row.form);
+        const powerRaw = (r.att / r.def) * (isHome ? 1.12 : 0.96);
+        const power = Math.round(clamp(((powerRaw - 0.45) / 1.6) * 100, 12, 100));
+        return {
+          id,
+          name: row.name || teamsById[id]?.name || id,
+          color: teamsById[id]?.color || (isHome ? "#bbce00" : "#38bdf8"),
+          values: [attack, defense, aprov, power, form],
+        };
+      };
+
+      return {
+        indicators: [
+          { name: "Ataque", max: 100 },
+          { name: "Defesa", max: 100 },
+          { name: "Aprov. %", max: 100 },
+          { name: "Força/Mando", max: 100 },
+          { name: "Forma Ú5", max: 100 },
+        ],
+        home: buildFor(homeId, true),
+        away: buildFor(awayId, false),
+      };
+    }
+
+    function computeTopProbBars(probs, table = [], mode = "title", limit = 8, isDark = true) {
+      if (!probs?.byTeam || !table.length) return [];
+      const key = mode === "z4" ? "z4Pct" : mode === "lib" ? "libPct" : "titlePct";
+      const fallback = mode === "z4" ? "#fb7185" : mode === "lib" ? "#38bdf8" : "#f59e0b";
+      return table
+        .map((t) => ({
+          id: t.id,
+          name: t.name,
+          value: Number(probs.byTeam[t.id]?.[key] ?? 0),
+          color: resolveBroadcastClubColor(t.color, isDark, fallback),
+        }))
+        .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "pt-BR"))
+        .slice(0, limit);
+    }
+
+    const chartInstances = new Map();
+
+    function hasECharts() {
+      return typeof globalThis.echarts?.init === "function";
+    }
+
+    function getChartThemeTokens() {
+      const isDark = globalThis.document?.documentElement?.getAttribute?.("data-theme") !== "light";
+      return {
+        isDark,
+        textPrimary: isDark ? "#f2f6f7" : "#16242a",
+        textMuted: isDark ? "#8aa0a8" : "#516972",
+        grid: isDark ? "rgba(255,255,255,0.08)" : "rgba(22,36,42,0.12)",
+        tooltipBg: isDark ? "#132025" : "#ffffff",
+        tooltipBorder: isDark ? "rgba(187,206,0,0.45)" : "rgba(31,50,57,0.25)",
+        fontDisplay: "'Barlow Condensed', 'Inter', system-ui, sans-serif",
+        fontBody: "'Inter', system-ui, sans-serif",
+      };
+    }
+
+    function disposeChart(key) {
+      const inst = chartInstances.get(key);
+      if (inst && typeof inst.dispose === "function") {
+        try {
+          inst.dispose();
+        } catch {
+          // Ignora erro ao descartar instância já removida
+        }
+      }
+      chartInstances.delete(key);
+    }
+
+    function mountChart(key, el, option) {
+      if (!hasECharts() || !el) return null;
+      let inst = chartInstances.get(key);
+      if (inst && inst.getDom?.() !== el) {
+        disposeChart(key);
+        inst = null;
+      }
+      if (!inst) {
+        inst = globalThis.echarts.init(el, null, { renderer: "canvas" });
+        chartInstances.set(key, inst);
+      }
+      inst.setOption(option, { notMerge: true });
+      inst.resize?.();
+      return inst;
+    }
+
+    function resizeAllCharts() {
+      chartInstances.forEach((inst) => {
+        try {
+          inst.resize?.();
+        } catch {
+          // Ignora resize de canvas desconectado
+        }
+      });
+    }
+
+    if (typeof globalThis.window?.addEventListener === "function") {
+      globalThis.window.addEventListener("resize", () => resizeAllCharts());
+    }
+
+    function renderEvolutionSmartView({ evolution, mode = "points" }) {
+      const panel = document.getElementById("evolution-panel");
+      if (!panel) return;
+
+      const { rounds = [], series = [] } = evolution || {};
+      if (!rounds.length || !series.length || !hasECharts()) {
+        disposeChart("evolution");
+        renderEvolutionChartView({ evolution });
+        if (rounds.length && series.length && !hasECharts()) {
+          panel.insertAdjacentHTML(
+            "afterbegin",
+            `<div class="chart-mode-row"><span class="chart-fallback-note">Modo offline SVG (Apache ECharts indisponível)</span></div>`
+          );
+        }
+        return;
+      }
+
+      const isBump = mode === "position";
+      const tokens = getChartThemeTokens();
+      const bump = isBump ? computeBolaoPositionSeries(evolution) : null;
+      const sourceSeries = isBump ? bump.series : series;
+
+      panel.innerHTML = `
+        <div class="evolution-wrap">
+          <div class="chart-mode-row">
+            <span class="chart-kicker">${isBump ? "🏁 Corrida por Posição (Bump Chart)" : "📈 Pontos Acumulados"}</span>
+            <div class="chart-mode-pills" id="evo-mode-pills" role="group" aria-label="Modo do gráfico">
+              <button type="button" class="filter-pill ${!isBump ? "active" : ""}" data-evo-mode="points">Pontos</button>
+              <button type="button" class="filter-pill ${isBump ? "active" : ""}" data-evo-mode="position">Posição (Bump)</button>
+            </div>
+          </div>
+          <div id="echarts-evolution-canvas" class="echarts-box"></div>
+        </div>
+      `;
+
+      const canvas = document.getElementById("echarts-evolution-canvas");
+      const option = {
+        animationDuration: 550,
+        backgroundColor: "transparent",
+        textStyle: { fontFamily: tokens.fontBody, color: tokens.textPrimary },
+        tooltip: {
+          trigger: "axis",
+          backgroundColor: tokens.tooltipBg,
+          borderColor: tokens.tooltipBorder,
+          textStyle: { color: tokens.textPrimary, fontSize: 12 },
+        },
+        grid: { top: 20, right: 98, bottom: 32, left: 46 },
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          data: rounds.map((r) => `R${r}`),
+          axisLabel: { color: tokens.textMuted, fontWeight: 600 },
+          axisLine: { lineStyle: { color: tokens.grid } },
+        },
+        yAxis: isBump
+          ? {
+              type: "value",
+              inverse: true,
+              min: 1,
+              max: Math.max(2, sourceSeries.length),
+              interval: 1,
+              axisLabel: { color: tokens.textMuted, formatter: "{value}º", fontWeight: 700 },
+              splitLine: { lineStyle: { color: tokens.grid } },
+            }
+          : {
+              type: "value",
+              minInterval: 1,
+              axisLabel: { color: tokens.textMuted, fontWeight: 600 },
+              splitLine: { lineStyle: { color: tokens.grid } },
+            },
+        series: sourceSeries.map((s) => ({
+          name: s.name,
+          type: "line",
+          smooth: 0.35,
+          symbolSize: 8,
+          lineStyle: { width: 3, color: s.color },
+          itemStyle: { color: s.color },
+          endLabel: {
+            show: true,
+            color: tokens.textPrimary,
+            fontWeight: 700,
+            fontSize: 11,
+            formatter: isBump ? (p) => `${p.value}º ${s.name}` : (p) => `${s.name} (${p.value})`,
+          },
+          data: isBump ? s.positions : s.points,
+        })),
+      };
+
+      mountChart("evolution", canvas, option);
+    }
+
+    function renderRadarChartView(containerEl, radarData) {
+      if (!containerEl) return;
+      if (!hasECharts() || !radarData) {
+        disposeChart("radar");
+        containerEl.innerHTML = `<div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-title">Radar indisponível offline</div><div class="empty-sub">Carregue o app via servidor/GitHub Pages com Apache ECharts para visualizar o radar de confronto.</div></div>`;
+        return;
+      }
+
+      const tokens = getChartThemeTokens();
+      const hColor = resolveBroadcastClubColor(radarData.home.color, tokens.isDark, "#bbce00");
+      const aColor = resolveBroadcastClubColor(radarData.away.color, tokens.isDark, "#38bdf8");
+      const sameColor = hColor.toLowerCase() === aColor.toLowerCase();
+      const finalAwayColor = sameColor ? "#38bdf8" : aColor;
+
+      mountChart("radar", containerEl, {
+        animationDuration: 550,
+        backgroundColor: "transparent",
+        legend: {
+          bottom: 0,
+          textStyle: { color: tokens.textPrimary, fontWeight: 700, fontSize: 12 },
+          data: [radarData.home.name, radarData.away.name],
+        },
+        tooltip: {
+          trigger: "item",
+          backgroundColor: tokens.tooltipBg,
+          borderColor: tokens.tooltipBorder,
+          textStyle: { color: tokens.textPrimary, fontSize: 12 },
+        },
+        radar: {
+          radius: "62%",
+          center: ["50%", "46%"],
+          indicator: radarData.indicators,
+          axisName: { color: tokens.textPrimary, fontWeight: 700, fontSize: 11 },
+          splitLine: { lineStyle: { color: tokens.grid } },
+          splitArea: { areaStyle: { color: tokens.isDark ? ["rgba(255,255,255,0.02)", "transparent"] : ["rgba(22,36,42,0.03)", "transparent"] } },
+          axisLine: { lineStyle: { color: tokens.grid } },
+        },
+        series: [
+          {
+            type: "radar",
+            data: [
+              {
+                value: radarData.home.values,
+                name: radarData.home.name,
+                lineStyle: { width: 3, color: hColor },
+                itemStyle: { color: hColor },
+                areaStyle: { color: hColor, opacity: 0.24 },
+              },
+              {
+                value: radarData.away.values,
+                name: radarData.away.name,
+                lineStyle: { width: 3, color: finalAwayColor },
+                itemStyle: { color: finalAwayColor },
+                areaStyle: { color: finalAwayColor, opacity: 0.22 },
+              },
+            ],
+          },
+        ],
+      });
+    }
+
+    function renderProbsBarChartView(containerEl, bars = [], mode = "title") {
+      if (!containerEl) return;
+      if (!hasECharts() || !bars.length) {
+        disposeChart("probs");
+        containerEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Calculando probabilidades...</div><div class="empty-sub">Execute a simulação Monte Carlo para visualizar as barras animadas.</div></div>`;
+        return;
+      }
+
+      const tokens = getChartThemeTokens();
+      const ordered = [...bars].reverse();
+      const barFallback = mode === "z4" ? "#fb7185" : mode === "lib" ? "#38bdf8" : "#f59e0b";
+
+      mountChart("probs", containerEl, {
+        animationDuration: 550,
+        backgroundColor: "transparent",
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          backgroundColor: tokens.tooltipBg,
+          borderColor: tokens.tooltipBorder,
+          textStyle: { color: tokens.textPrimary, fontSize: 12 },
+          valueFormatter: (v) => `${Number(v).toFixed(1)}%`,
+        },
+        grid: { top: 10, right: 56, bottom: 20, left: 112 },
+        xAxis: {
+          type: "value",
+          max: Math.max(20, Math.ceil(Math.max(...ordered.map((b) => b.value), 10) / 10) * 10),
+          axisLabel: { color: tokens.textMuted, formatter: "{value}%" },
+          splitLine: { lineStyle: { color: tokens.grid } },
+        },
+        yAxis: {
+          type: "category",
+          data: ordered.map((b) => b.name),
+          axisLabel: { color: tokens.textPrimary, fontWeight: 700, fontSize: 12 },
+          axisLine: { lineStyle: { color: tokens.grid } },
+        },
+        series: [
+          {
+            type: "bar",
+            barMaxWidth: 22,
+            data: ordered.map((b) => ({
+              value: b.value,
+              itemStyle: {
+                color: b.color || barFallback,
+                borderRadius: [0, 6, 6, 0],
+              },
+            })),
+            label: {
+              show: true,
+              position: "right",
+              color: tokens.textPrimary,
+              fontFamily: tokens.fontDisplay,
+              fontWeight: 700,
+              fontSize: 14,
+              formatter: (p) => `${Number(p.value).toFixed(1)}%`,
+            },
+          },
+        ],
+      });
+    }
+
     function formatPickCell(pick, ev, hidden) {
       if (hidden) return `<span class="h2h-locked" title="Oculto até a bola rolar (sigilo ativo)">🔒 Oculto</span>`;
       if (!pick) return `<span class="delta same">—</span>`;
@@ -4367,6 +4810,10 @@
       tvScene: "0",
       tvBarOpen: false,
       bgMode: "default",
+      evoMode: "position",
+      probChartMode: "title",
+      radarHomeId: null,
+      radarAwayId: null,
     };
 
     const undoStack = [];
@@ -4416,6 +4863,10 @@
         showProbs: state.showProbs,
         probs: state.probs,
         tvScene: state.tvScene,
+        evoMode: state.evoMode,
+        probChartMode: state.probChartMode,
+        radarHomeId: state.radarHomeId,
+        radarAwayId: state.radarAwayId,
         theme,
       };
     }
@@ -4458,12 +4909,13 @@
 
     function setTvScene(scene, { broadcast = true } = {}) {
       const s = String(scene);
-      if (!["0", "1", "2", "3", "4", "5"].includes(s)) return;
+      if (!["0", "1", "2", "3", "4", "5", "6"].includes(s)) return;
       const changed = state.tvScene !== s;
       state.tvScene = s;
       if (s === "3") state.rankingTab = "table";
       else if (s === "4") state.rankingTab = "evolution";
       else if (s === "5") state.rankingTab = "h2h";
+      else if (s === "6") state.rankingTab = "analytics";
       const apply = () => {
         applyTvAttributes();
         renderAll();
@@ -4502,6 +4954,10 @@
           if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
           if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
           if (msg.probs !== undefined) state.probs = msg.probs;
+          if (msg.evoMode) state.evoMode = msg.evoMode;
+          if (msg.probChartMode) state.probChartMode = msg.probChartMode;
+          if (msg.radarHomeId !== undefined) state.radarHomeId = msg.radarHomeId;
+          if (msg.radarAwayId !== undefined) state.radarAwayId = msg.radarAwayId;
           if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
           if (msg.theme && document.documentElement?.setAttribute) {
             document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
@@ -4520,11 +4976,12 @@
       const qs = new URLSearchParams(location.search);
       if (qs.get("mode") === "tv") state.tvMode = true;
       const sc = qs.get("scene");
-      if (sc && ["0", "1", "2", "3", "4", "5"].includes(sc)) {
+      if (sc && ["0", "1", "2", "3", "4", "5", "6"].includes(sc)) {
         state.tvScene = sc;
         if (sc === "3") state.rankingTab = "table";
         else if (sc === "4") state.rankingTab = "evolution";
         else if (sc === "5") state.rankingTab = "h2h";
+        else if (sc === "6") state.rankingTab = "analytics";
       }
       const bg = qs.get("bg");
       if (bg === "transparent" || bg === "chroma") state.bgMode = bg;
@@ -4663,12 +5120,14 @@
       const tablePanel = document.getElementById("ranking-table-panel");
       const evoPanel = document.getElementById("evolution-panel");
       const h2hPanel = document.getElementById("h2h-panel");
+      const analyticsPanel = document.getElementById("analytics-panel");
       if (tablePanel) tablePanel.hidden = state.rankingTab !== "table";
       if (evoPanel) evoPanel.hidden = state.rankingTab !== "evolution";
       if (h2hPanel) h2hPanel.hidden = state.rankingTab !== "h2h";
+      if (analyticsPanel) analyticsPanel.hidden = state.rankingTab !== "analytics";
 
       if (state.rankingTab === "evolution") {
-        renderEvolutionChartView({ evolution: computeEvolutionSeries(users, comp) });
+        renderEvolutionSmartView({ evolution: computeEvolutionSeries(users, comp), mode: state.evoMode });
       } else if (state.rankingTab === "h2h") {
         const userA = users.find((u) => u.id === state.h2hUserAId) || user;
         const userB = users.find((u) => u.id === state.h2hUserBId && u.id !== userA?.id)
@@ -4685,7 +5144,65 @@
           data: computeHeadToHead(userA, userB, comp, state.activeRound),
           privacy: state.h2hPrivacy,
         });
+      } else if (state.rankingTab === "analytics") {
+        renderAnalyticsPanel(comp, getUserPicks(user));
       }
+    }
+
+    function renderAnalyticsPanel(comp, picks) {
+      const panel = document.getElementById("analytics-panel");
+      if (!panel) return;
+
+      const roundMatch = comp.matches.find((m) => m.round === state.activeRound && m.home && m.away) || comp.matches[0];
+      const ids = comp.teamIds || [];
+      if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = roundMatch?.home || ids[0] || "";
+      if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = roundMatch?.away || ids[1] || ids[0] || "";
+
+      if (!state.probs) {
+        const zones = getActiveZones(comp, state.zonePreset);
+        state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
+      }
+
+      const teamOpts = (selId) => ids
+        .map((id) => `<option value="${esc(id)}" ${id === selId ? "selected" : ""}>${esc(state.teamsById[id]?.name || id)}</option>`)
+        .join("");
+
+      const pMode = state.probChartMode || "title";
+      const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
+
+      panel.innerHTML = `
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <div class="chart-mode-row">
+              <span class="chart-kicker">🎯 Radar de Confronto</span>
+              <div class="radar-selectors">
+                <select id="radar-home-select" aria-label="Clube mandante">${teamOpts(state.radarHomeId)}</select>
+                <span class="vs">×</span>
+                <select id="radar-away-select" aria-label="Clube visitante">${teamOpts(state.radarAwayId)}</select>
+              </div>
+            </div>
+            <div id="echarts-radar-canvas" class="echarts-box"></div>
+          </div>
+          <div class="analytics-card">
+            <div class="chart-mode-row">
+              <span class="chart-kicker">📊 ${esc(pLabel)} (${state.probs?.iterations || 1000}×)</span>
+              <div class="chart-mode-pills" id="prob-mode-pills" role="group" aria-label="Métrica de probabilidade">
+                <button type="button" class="filter-pill ${pMode === "title" ? "active" : ""}" data-prob-mode="title">Título</button>
+                <button type="button" class="filter-pill ${pMode === "lib" ? "active" : ""}" data-prob-mode="lib">${esc(state.zonePreset || "G-6")}</button>
+                <button type="button" class="filter-pill ${pMode === "z4" ? "active" : ""}" data-prob-mode="z4">Z-4</button>
+              </div>
+            </div>
+            <div id="echarts-probs-canvas" class="echarts-box"></div>
+          </div>
+        </div>
+      `;
+
+      const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById);
+      renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
+
+      const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
+      const bars = computeTopProbBars(state.probs, table, pMode, 8, getChartThemeTokens().isDark);
+      renderProbsBarChartView(document.getElementById("echarts-probs-canvas"), bars, pMode);
     }
 
     function renderStandings() {
@@ -5191,6 +5708,7 @@
       } catch {
         // Ignora armazenamento bloqueado
       }
+      renderUserBarAndRanking();
       broadcastLiveState();
     });
 
@@ -5420,7 +5938,7 @@
         const tag = e.target?.tagName;
         if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
         if (!state.tvMode && !state.tvBarOpen) return;
-        if (["0", "1", "2", "3", "4", "5"].includes(e.key)) {
+        if (["0", "1", "2", "3", "4", "5", "6"].includes(e.key)) {
           setTvScene(e.key);
         } else if (e.key === "ArrowLeft") {
           const rounds = getRounds();
@@ -5438,6 +5956,30 @@
         }
       });
     }
+
+    document.getElementById("evolution-panel").addEventListener("click", (e) => {
+      const btn = e.target.closest?.(".filter-pill[data-evo-mode]");
+      if (!btn) return;
+      state.evoMode = btn.dataset.evoMode || "position";
+      renderUserBarAndRanking();
+      broadcastLiveState();
+    });
+
+    document.getElementById("analytics-panel").addEventListener("click", (e) => {
+      const btn = e.target.closest?.(".filter-pill[data-prob-mode]");
+      if (!btn) return;
+      state.probChartMode = btn.dataset.probMode || "title";
+      renderUserBarAndRanking();
+      broadcastLiveState();
+    });
+
+    document.getElementById("analytics-panel").addEventListener("change", (e) => {
+      if (e.target.id === "radar-home-select") state.radarHomeId = e.target.value;
+      else if (e.target.id === "radar-away-select") state.radarAwayId = e.target.value;
+      else return;
+      renderUserBarAndRanking();
+      broadcastLiveState();
+    });
 
     if (state.restoredFromLink) {
       document.getElementById("ranking-meta").textContent = "✅ Palpites restaurados pelo link e salvos neste navegador";

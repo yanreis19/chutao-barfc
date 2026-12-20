@@ -39,13 +39,14 @@
         <button type="button" class="filter-pill" data-scene="3">3 Ranking</button>
         <button type="button" class="filter-pill" data-scene="4">4 Evolução</button>
         <button type="button" class="filter-pill" data-scene="5">5 H2H</button>
+        <button type="button" class="filter-pill" data-scene="6">6 Análise</button>
         <button type="button" class="filter-pill active" data-scene="0">Completa</button>
       </div>
       <div class="tv-op-actions">
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
       </div>
-      <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–5 • ←/→ rodada • Esc sair</span>
+      <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–6 • ←/→ rodada • Esc sair</span>
     </section>
 
     <section class="controls-panel" aria-label="Controles da simulação">
@@ -182,6 +183,7 @@
             <button type="button" class="filter-pill active" role="tab" data-tab="table">🏆 Ranking</button>
             <button type="button" class="filter-pill" role="tab" data-tab="evolution">📈 Evolução</button>
             <button type="button" class="filter-pill" role="tab" data-tab="h2h">⚔️ Duelo H2H</button>
+            <button type="button" class="filter-pill" role="tab" data-tab="analytics">📊 Análise</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -220,6 +222,7 @@
 
       <div id="evolution-panel" hidden></div>
       <div id="h2h-panel" hidden></div>
+      <div id="analytics-panel" hidden></div>
     </section>
 
     <footer class="site-footer">
@@ -229,6 +232,7 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="./assets/vendor/echarts.min.js"></script>
   <script>
 /*__DATA__*/
 
