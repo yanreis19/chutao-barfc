@@ -15,6 +15,8 @@ function formatCountdown(targetMs, nowMs = Date.now()) {
   return { text: `🔥 Fecha em ${Math.max(1, mins)} min`, urgent: true };
 }
 
+const CLUB_PAGE_SIZE = 10;
+
 export function renderMatchesView({
   competition,
   matches,
@@ -22,6 +24,7 @@ export function renderMatchesView({
   posById,
   picks,
   clubFilter,
+  clubPage = 1,
   matchFilter = "all",
   openDraftMatchId,
 }) {
@@ -91,7 +94,12 @@ export function renderMatchesView({
     return true;
   });
 
+  const paginationEl = document.getElementById("club-pagination");
   if (!filteredMatches.length) {
+    if (paginationEl) {
+      paginationEl.hidden = true;
+      paginationEl.innerHTML = "";
+    }
     const emptyMsg = matchFilter === "pending"
       ? { icon: "🎉", title: "Tudo palpitado!", sub: "Você já preencheu todos os jogos em aberto deste filtro." }
       : matchFilter === "live"
@@ -109,7 +117,33 @@ export function renderMatchesView({
     return;
   }
 
-  list.innerHTML = filteredMatches.map((m) => {
+  let pageMatches = filteredMatches;
+  if (clubFilter && filteredMatches.length > CLUB_PAGE_SIZE) {
+    const totalPages = Math.ceil(filteredMatches.length / CLUB_PAGE_SIZE);
+    const curPage = Math.max(1, Math.min(totalPages, Number(clubPage) || 1));
+    const start = (curPage - 1) * CLUB_PAGE_SIZE;
+    const end = Math.min(start + CLUB_PAGE_SIZE, filteredMatches.length);
+    pageMatches = filteredMatches.slice(start, end);
+
+    if (paginationEl) {
+      const pageBtns = Array.from({ length: totalPages }, (_, i) => {
+        const p = i + 1;
+        return `<button type="button" class="filter-pill ${p === curPage ? "active" : ""}" data-club-page="${p}" aria-current="${p === curPage ? "page" : "false"}">${p}</button>`;
+      }).join("");
+      paginationEl.innerHTML = `
+        <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage - 1}" ${curPage <= 1 ? "disabled" : ""} aria-label="Página anterior">◀</button>
+        <div class="club-page-pills">${pageBtns}</div>
+        <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage + 1}" ${curPage >= totalPages ? "disabled" : ""} aria-label="Próxima página">▶</button>
+        <span class="club-page-meta">${start + 1}–${end} de ${filteredMatches.length} jogos</span>
+      `;
+      paginationEl.hidden = false;
+    }
+  } else if (paginationEl) {
+    paginationEl.hidden = true;
+    paginationEl.innerHTML = "";
+  }
+
+  list.innerHTML = pageMatches.map((m) => {
     const h = teamsById[m.home] || (m.placeholder?.home ? { id: "TBD", name: m.placeholder.home } : null);
     const a = teamsById[m.away] || (m.placeholder?.away ? { id: "TBD", name: m.placeholder.away } : null);
     if (!h || !a) return "";

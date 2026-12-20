@@ -422,4 +422,7 @@ assert.ok(html.includes("form-thermo") && html.includes("🔥") && html.includes
 assert.ok(html.includes("hero-duel") && html.includes("pickFeaturedRoundMatch"));
 assert.ok(html.includes('data-scale="lg"') && html.includes('id="btn-tv-scale"'));
 
+// 17) Paginação da agenda do clube (máx. 10 jogos por página)
+assert.ok(html.includes('id="club-pagination"') && html.includes("CLUB_PAGE_SIZE = 10") && html.includes("data-club-page"));
+
 console.log("OK: todas as verificações passaram.");

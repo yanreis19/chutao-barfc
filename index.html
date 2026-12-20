@@ -1249,6 +1249,48 @@
       font-weight: 700;
     }
 
+    /* Paginação da agenda do clube (máx. 10 jogos por página) */
+    .club-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    @media (min-width: 1021px) {
+      html:not([data-tv="true"]) .layout {
+        align-items: stretch;
+      }
+      html:not([data-tv="true"]) #card-matches {
+        display: flex;
+        flex-direction: column;
+      }
+      html:not([data-tv="true"]) #card-matches .matches {
+        flex: 1 1 auto;
+      }
+      html:not([data-tv="true"]) #card-matches .club-pagination {
+        margin-top: auto;
+      }
+    }
+    .club-pagination[hidden] { display: none; }
+    .club-page-pills {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .club-page-meta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    html[data-tv="true"] .club-pagination .btn,
+    html[data-tv="true"] .club-pagination .club-page-pills {
+      display: none;
+    }
+
     /* Fase 1: Tipografia esportiva Broadcast (Barlow Condensed + Inter tabular-nums) */
     .title-block h1,
     .card-title,
@@ -1985,6 +2027,7 @@
         </div>
         <div class="draft-panel" id="draft-panel" aria-live="polite"></div>
         <div class="matches" id="matches-list"></div>
+        <nav class="club-pagination" id="club-pagination" aria-label="Páginas da agenda do clube" hidden></nav>
       </section>
     </div>
 
@@ -3860,6 +3903,8 @@
       return { text: `🔥 Fecha em ${Math.max(1, mins)} min`, urgent: true };
     }
 
+    const CLUB_PAGE_SIZE = 10;
+
     function renderMatchesView({
       competition,
       matches,
@@ -3867,6 +3912,7 @@
       posById,
       picks,
       clubFilter,
+      clubPage = 1,
       matchFilter = "all",
       openDraftMatchId,
     }) {
@@ -3936,7 +3982,12 @@
         return true;
       });
 
+      const paginationEl = document.getElementById("club-pagination");
       if (!filteredMatches.length) {
+        if (paginationEl) {
+          paginationEl.hidden = true;
+          paginationEl.innerHTML = "";
+        }
         const emptyMsg = matchFilter === "pending"
           ? { icon: "🎉", title: "Tudo palpitado!", sub: "Você já preencheu todos os jogos em aberto deste filtro." }
           : matchFilter === "live"
@@ -3954,7 +4005,33 @@
         return;
       }
 
-      list.innerHTML = filteredMatches.map((m) => {
+      let pageMatches = filteredMatches;
+      if (clubFilter && filteredMatches.length > CLUB_PAGE_SIZE) {
+        const totalPages = Math.ceil(filteredMatches.length / CLUB_PAGE_SIZE);
+        const curPage = Math.max(1, Math.min(totalPages, Number(clubPage) || 1));
+        const start = (curPage - 1) * CLUB_PAGE_SIZE;
+        const end = Math.min(start + CLUB_PAGE_SIZE, filteredMatches.length);
+        pageMatches = filteredMatches.slice(start, end);
+
+        if (paginationEl) {
+          const pageBtns = Array.from({ length: totalPages }, (_, i) => {
+            const p = i + 1;
+            return `<button type="button" class="filter-pill ${p === curPage ? "active" : ""}" data-club-page="${p}" aria-current="${p === curPage ? "page" : "false"}">${p}</button>`;
+          }).join("");
+          paginationEl.innerHTML = `
+            <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage - 1}" ${curPage <= 1 ? "disabled" : ""} aria-label="Página anterior">◀</button>
+            <div class="club-page-pills">${pageBtns}</div>
+            <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage + 1}" ${curPage >= totalPages ? "disabled" : ""} aria-label="Próxima página">▶</button>
+            <span class="club-page-meta">${start + 1}–${end} de ${filteredMatches.length} jogos</span>
+          `;
+          paginationEl.hidden = false;
+        }
+      } else if (paginationEl) {
+        paginationEl.hidden = true;
+        paginationEl.innerHTML = "";
+      }
+
+      list.innerHTML = pageMatches.map((m) => {
         const h = teamsById[m.home] || (m.placeholder?.home ? { id: "TBD", name: m.placeholder.home } : null);
         const a = teamsById[m.away] || (m.placeholder?.away ? { id: "TBD", name: m.placeholder.away } : null);
         if (!h || !a) return "";
@@ -4939,6 +5016,7 @@
       h2hUserBId: null,
       h2hPrivacy: false,
       clubFilter: null,
+      clubPage: 1,
       showProbs: false,
       probs: null,
       userChangedRound: false,
@@ -5024,6 +5102,7 @@
         h2hUserBId: state.h2hUserBId,
         h2hPrivacy: state.h2hPrivacy,
         clubFilter: state.clubFilter,
+        clubPage: state.clubPage,
         showProbs: state.showProbs,
         probs: state.probs,
         tvScene: state.tvScene,
@@ -5124,6 +5203,7 @@
           if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
           if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
           if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
+          if (msg.clubPage != null) state.clubPage = Number(msg.clubPage) || 1;
           if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
           if (msg.probs !== undefined) state.probs = msg.probs;
           if (msg.tvScale === "lg" || msg.tvScale === "normal") state.tvScale = msg.tvScale;
@@ -5488,6 +5568,7 @@
         posById,
         picks,
         clubFilter: state.clubFilter,
+        clubPage: state.clubPage,
         matchFilter: state.matchFilter,
         openDraftMatchId: openDraftMatch?.id || null,
       });
@@ -5550,6 +5631,7 @@
       state.standingsView = "all";
       state.zonePreset = comp.rules?.defaultZonePreset || null;
       state.clubFilter = null;
+      state.clubPage = 1;
       state.probs = null;
       state.userChangedRound = false;
       resetDraft();
@@ -6058,6 +6140,7 @@
       if (!row) return;
       const tid = row.dataset.teamId;
       state.clubFilter = state.clubFilter === tid ? null : tid;
+      state.clubPage = 1;
       renderStandings();
       renderRoundControls();
       renderMatches();
@@ -6066,6 +6149,7 @@
 
     document.getElementById("btn-clear-club").addEventListener("click", () => {
       state.clubFilter = null;
+      state.clubPage = 1;
       renderStandings();
       renderRoundControls();
       renderMatches();
@@ -6084,6 +6168,17 @@
       const btn = e.target.closest?.(".filter-pill[data-match-filter]");
       if (!btn) return;
       state.matchFilter = btn.dataset.matchFilter || "all";
+      state.clubPage = 1;
+      renderMatches();
+      broadcastLiveState();
+    });
+
+    document.getElementById("club-pagination").addEventListener("click", (e) => {
+      const btn = e.target.closest?.("[data-club-page]");
+      if (!btn || btn.disabled) return;
+      const nextPage = Number(btn.dataset.clubPage);
+      if (!Number.isInteger(nextPage) || nextPage < 1) return;
+      state.clubPage = nextPage;
       renderMatches();
       broadcastLiveState();
     });

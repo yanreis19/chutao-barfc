@@ -130,6 +130,7 @@ const state = {
   h2hUserBId: null,
   h2hPrivacy: false,
   clubFilter: null,
+  clubPage: 1,
   showProbs: false,
   probs: null,
   userChangedRound: false,
@@ -215,6 +216,7 @@ function buildLiveSnapshot(extra = {}) {
     h2hUserBId: state.h2hUserBId,
     h2hPrivacy: state.h2hPrivacy,
     clubFilter: state.clubFilter,
+    clubPage: state.clubPage,
     showProbs: state.showProbs,
     probs: state.probs,
     tvScene: state.tvScene,
@@ -315,6 +317,7 @@ function applyRemoteSnapshot(msg) {
       if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
       if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
       if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
+      if (msg.clubPage != null) state.clubPage = Number(msg.clubPage) || 1;
       if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
       if (msg.probs !== undefined) state.probs = msg.probs;
       if (msg.tvScale === "lg" || msg.tvScale === "normal") state.tvScale = msg.tvScale;
@@ -679,6 +682,7 @@ function renderMatches() {
     posById,
     picks,
     clubFilter: state.clubFilter,
+    clubPage: state.clubPage,
     matchFilter: state.matchFilter,
     openDraftMatchId: openDraftMatch?.id || null,
   });
@@ -741,6 +745,7 @@ function setActiveCompetition(compId) {
   state.standingsView = "all";
   state.zonePreset = comp.rules?.defaultZonePreset || null;
   state.clubFilter = null;
+  state.clubPage = 1;
   state.probs = null;
   state.userChangedRound = false;
   resetDraft();
@@ -1249,6 +1254,7 @@ document.getElementById("standings-body").addEventListener("click", (e) => {
   if (!row) return;
   const tid = row.dataset.teamId;
   state.clubFilter = state.clubFilter === tid ? null : tid;
+  state.clubPage = 1;
   renderStandings();
   renderRoundControls();
   renderMatches();
@@ -1257,6 +1263,7 @@ document.getElementById("standings-body").addEventListener("click", (e) => {
 
 document.getElementById("btn-clear-club").addEventListener("click", () => {
   state.clubFilter = null;
+  state.clubPage = 1;
   renderStandings();
   renderRoundControls();
   renderMatches();
@@ -1275,6 +1282,17 @@ document.getElementById("match-filters").addEventListener("click", (e) => {
   const btn = e.target.closest?.(".filter-pill[data-match-filter]");
   if (!btn) return;
   state.matchFilter = btn.dataset.matchFilter || "all";
+  state.clubPage = 1;
+  renderMatches();
+  broadcastLiveState();
+});
+
+document.getElementById("club-pagination").addEventListener("click", (e) => {
+  const btn = e.target.closest?.("[data-club-page]");
+  if (!btn || btn.disabled) return;
+  const nextPage = Number(btn.dataset.clubPage);
+  if (!Number.isInteger(nextPage) || nextPage < 1) return;
+  state.clubPage = nextPage;
   renderMatches();
   broadcastLiveState();
 });

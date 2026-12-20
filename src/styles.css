@@ -1239,6 +1239,48 @@ table.data-table.compact-probs tbody td {
   font-weight: 700;
 }
 
+/* Paginação da agenda do clube (máx. 10 jogos por página) */
+.club-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 1021px) {
+  html:not([data-tv="true"]) .layout {
+    align-items: stretch;
+  }
+  html:not([data-tv="true"]) #card-matches {
+    display: flex;
+    flex-direction: column;
+  }
+  html:not([data-tv="true"]) #card-matches .matches {
+    flex: 1 1 auto;
+  }
+  html:not([data-tv="true"]) #card-matches .club-pagination {
+    margin-top: auto;
+  }
+}
+.club-pagination[hidden] { display: none; }
+.club-page-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+.club-page-meta {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+html[data-tv="true"] .club-pagination .btn,
+html[data-tv="true"] .club-pagination .club-page-pills {
+  display: none;
+}
+
 /* Fase 1: Tipografia esportiva Broadcast (Barlow Condensed + Inter tabular-nums) */
 .title-block h1,
 .card-title,
