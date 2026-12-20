@@ -24,11 +24,29 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button class="btn" id="btn-tv-mode" title="Abrir barra de controle do Modo TV / Live (atalhos 1–5)">📺 Modo TV</button>
         <button class="btn" id="btnTheme" title="Alternar tema claro/escuro">🌗 Alternar Tema</button>
         <button class="btn" id="btnReload" title="Buscar atualizações em data/">🔄 Atualizar</button>
         <button class="btn btn-primary" id="btn-random">🎲 Simular Rodada</button>
       </div>
     </header>
+
+    <section class="tv-operator-bar" id="tv-operator-bar" hidden aria-label="Controle de transmissão Modo TV">
+      <span class="tv-op-label">📺 Cena TV:</span>
+      <div class="tv-scene-buttons" id="tv-scene-buttons" role="group" aria-label="Selecionar cena TV">
+        <button type="button" class="filter-pill" data-scene="1">1 Tabela</button>
+        <button type="button" class="filter-pill" data-scene="2">2 Jogos</button>
+        <button type="button" class="filter-pill" data-scene="3">3 Ranking</button>
+        <button type="button" class="filter-pill" data-scene="4">4 Evolução</button>
+        <button type="button" class="filter-pill" data-scene="5">5 H2H</button>
+        <button type="button" class="filter-pill active" data-scene="0">Completa</button>
+      </div>
+      <div class="tv-op-actions">
+        <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
+        <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
+      </div>
+      <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–5 • ←/→ rodada • Esc sair</span>
+    </section>
 
     <section class="controls-panel" aria-label="Controles da simulação">
       <div class="controls-row">
@@ -40,6 +58,7 @@
           <button class="btn btn-surface" id="btn-home">Mandantes (2×0)</button>
           <button class="btn btn-surface" id="btn-draw">Empates (1×1)</button>
           <button class="btn btn-surface" id="btn-reset">Limpar Rodada</button>
+          <button class="btn btn-surface" id="btn-undo" title="Desfazer a última ação em lote (até 5 passos)" disabled>↩️ Desfazer</button>
           <button class="btn btn-surface" id="btn-sim-season" title="Preenche todos os jogos abertos da temporada com modelo Poisson + mando de campo">🏆 Simular Temporada</button>
           <button class="btn btn-surface" id="btn-monte-carlo" title="Calcula probabilidades de título, Libertadores e Z-4 (1.000 simulações)">📊 Probabilidades</button>
         </div>
@@ -57,6 +76,10 @@
         <details class="more-menu" id="more-actions">
           <summary class="btn btn-surface" aria-label="Mais ações">⋮ Mais</summary>
           <div class="more-menu-panel">
+            <button type="button" class="more-menu-item" id="btn-menu-tv">📺 Abrir Tela TV (nova aba)</button>
+            <button type="button" class="more-menu-item" id="btn-menu-tv-transparent">◻️ TV Transparente (OBS)</button>
+            <button type="button" class="more-menu-item" id="btn-menu-tv-chroma">🟩 TV Chroma Key</button>
+            <hr class="menu-sep" />
             <button type="button" class="more-menu-item" id="btn-export-backup">💾 Exportar backup (.json)</button>
             <button type="button" class="more-menu-item" id="btn-import-backup">📂 Importar backup (.json)</button>
             <button type="button" class="more-menu-item danger" id="btn-del-user">🗑️ Remover participante</button>
@@ -69,7 +92,7 @@
     </section>
 
     <div class="layout">
-      <section class="card">
+      <section class="card" id="card-standings">
         <div class="card-header">
           <div class="table-title-wrap">
             <span class="barfc-logo-pill compact">
@@ -121,7 +144,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="card-matches">
         <div class="card-header">
           <div class="round-title-stack">
             <span class="card-title" id="round-title">1ª Rodada</span>
@@ -151,7 +174,7 @@
       </section>
     </div>
 
-    <section class="card ranking-card">
+    <section class="card ranking-card" id="card-bolao">
       <div class="card-header">
         <div class="ranking-title-group">
           <span class="card-title">Central do Bolão</span>

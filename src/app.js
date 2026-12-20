@@ -131,7 +131,171 @@ const state = {
   store: initialStore,
   restoredFromLink,
   draft: { enabled: false, matchIdx: 0, stepIdx: 0, completed: false },
+  tvMode: false,
+  tvScene: "0",
+  tvBarOpen: false,
+  bgMode: "default",
 };
+
+const undoStack = [];
+function updateUndoButton() {
+  const btn = document.getElementById("btn-undo");
+  if (btn) btn.disabled = undoStack.length === 0;
+}
+function pushUndoSnapshot() {
+  undoStack.push(JSON.stringify(state.store));
+  if (undoStack.length > 5) undoStack.shift();
+  updateUndoButton();
+}
+function restoreUndoSnapshot() {
+  if (!undoStack.length) return;
+  const raw = undoStack.pop();
+  const prev = normalizeFullStore(JSON.parse(raw), state.activeCompetitionId);
+  if (!prev) return;
+  state.store = prev;
+  state.probs = null;
+  persistStore(state.store);
+  updateUndoButton();
+  renderAll();
+  broadcastLiveState();
+  showToast("↩️ Última ação desfeita!");
+}
+
+const LIVE_CHANNEL_NAME = "barfc_live_v1";
+const liveChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel(LIVE_CHANNEL_NAME) : null;
+let applyingRemoteLive = false;
+
+function buildLiveSnapshot() {
+  const theme = document.documentElement?.getAttribute?.("data-theme") === "light" ? "light" : "dark";
+  return {
+    type: "barfc-live-state",
+    store: state.store,
+    activeCompetitionId: state.activeCompetitionId,
+    activeRound: state.activeRound,
+    standingsView: state.standingsView,
+    zonePreset: state.zonePreset,
+    rankingScope: state.rankingScope,
+    rankingTab: state.rankingTab,
+    matchFilter: state.matchFilter,
+    h2hUserAId: state.h2hUserAId,
+    h2hUserBId: state.h2hUserBId,
+    h2hPrivacy: state.h2hPrivacy,
+    clubFilter: state.clubFilter,
+    showProbs: state.showProbs,
+    probs: state.probs,
+    tvScene: state.tvScene,
+    theme,
+  };
+}
+
+function broadcastLiveState() {
+  if (!liveChannel || applyingRemoteLive || state.tvMode) return;
+  try {
+    liveChannel.postMessage(buildLiveSnapshot());
+  } catch {
+    // Ignora falha de serialização
+  }
+}
+
+function applyTvAttributes() {
+  const root = document.documentElement;
+  if (!root?.setAttribute || !root?.removeAttribute) return;
+  if (state.tvMode) {
+    root.setAttribute("data-tv", "true");
+    root.setAttribute("data-scene", String(state.tvScene || "0"));
+  } else {
+    root.removeAttribute("data-tv");
+    root.removeAttribute("data-scene");
+  }
+  if (state.bgMode === "transparent" || state.bgMode === "chroma") {
+    root.setAttribute("data-bg", state.bgMode);
+  } else {
+    root.removeAttribute("data-bg");
+  }
+  const bar = document.getElementById("tv-operator-bar");
+  if (bar) bar.hidden = state.tvMode || !state.tvBarOpen;
+  const tvBtn = document.getElementById("btn-tv-mode");
+  if (tvBtn) tvBtn.classList.toggle("btn-primary", state.tvBarOpen || state.tvMode);
+  const sceneBtns = document.getElementById("tv-scene-buttons");
+  if (sceneBtns?.querySelectorAll) {
+    sceneBtns.querySelectorAll(".filter-pill[data-scene]").forEach((p) => {
+      p.classList.toggle("active", p.dataset.scene === String(state.tvScene));
+    });
+  }
+}
+
+function setTvScene(scene, { broadcast = true } = {}) {
+  const s = String(scene);
+  if (!["0", "1", "2", "3", "4", "5"].includes(s)) return;
+  state.tvScene = s;
+  if (s === "3") state.rankingTab = "table";
+  else if (s === "4") state.rankingTab = "evolution";
+  else if (s === "5") state.rankingTab = "h2h";
+  applyTvAttributes();
+  renderAll();
+  if (broadcast) broadcastLiveState();
+}
+
+function openTvWindow(bg = "") {
+  if (typeof window === "undefined" || typeof location === "undefined") return;
+  const params = new URLSearchParams({ mode: "tv", scene: state.tvScene && state.tvScene !== "0" ? state.tvScene : "1" });
+  if (bg) params.set("bg", bg);
+  const url = `${location.pathname}?${params.toString()}`;
+  window.open(url, "_blank", "noopener");
+}
+
+function applyRemoteSnapshot(msg) {
+  if (!msg || msg.type !== "barfc-live-state" || !state.tvMode) return;
+  applyingRemoteLive = true;
+  try {
+    if (msg.store) state.store = normalizeFullStore(msg.store, msg.activeCompetitionId || state.activeCompetitionId) || state.store;
+    if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
+    if (msg.activeRound != null) state.activeRound = msg.activeRound;
+    if (msg.standingsView) state.standingsView = msg.standingsView;
+    if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
+    if (msg.rankingScope) state.rankingScope = msg.rankingScope;
+    if (msg.rankingTab) state.rankingTab = msg.rankingTab;
+    if (msg.matchFilter) state.matchFilter = msg.matchFilter;
+    if (msg.h2hUserAId !== undefined) state.h2hUserAId = msg.h2hUserAId;
+    if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
+    if (msg.h2hPrivacy !== undefined) state.h2hPrivacy = Boolean(msg.h2hPrivacy);
+    if (msg.clubFilter !== undefined) state.clubFilter = msg.clubFilter;
+    if (msg.showProbs !== undefined) state.showProbs = Boolean(msg.showProbs);
+    if (msg.probs !== undefined) state.probs = msg.probs;
+    if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
+    if (msg.theme && document.documentElement?.setAttribute) {
+      document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
+    }
+    applyTvAttributes();
+    renderAll();
+  } finally {
+    applyingRemoteLive = false;
+  }
+}
+
+if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("mode") === "tv") state.tvMode = true;
+  const sc = qs.get("scene");
+  if (sc && ["0", "1", "2", "3", "4", "5"].includes(sc)) {
+    state.tvScene = sc;
+    if (sc === "3") state.rankingTab = "table";
+    else if (sc === "4") state.rankingTab = "evolution";
+    else if (sc === "5") state.rankingTab = "h2h";
+  }
+  const bg = qs.get("bg");
+  if (bg === "transparent" || bg === "chroma") state.bgMode = bg;
+}
+
+if (liveChannel) {
+  liveChannel.addEventListener("message", (e) => {
+    if (e.data?.type === "barfc-live-request" && !state.tvMode) {
+      broadcastLiveState();
+      return;
+    }
+    applyRemoteSnapshot(e.data);
+  });
+}
 
 function getActiveCompetition() {
   return state.competitions.find((c) => c.id === state.activeCompetitionId) || state.competitions[0];
@@ -387,6 +551,7 @@ function renderAll() {
   renderDraftPanel();
   renderMatches();
   renderStandings();
+  broadcastLiveState();
 }
 
 function clampDraftInput(input) {
@@ -443,6 +608,7 @@ function fillActiveRound(fn) {
   renderDraftPanel();
   renderMatches();
   renderStandings();
+  broadcastLiveState();
   showToast(`✓ Rodada ${state.activeRound} atualizada`);
 }
 
@@ -456,6 +622,7 @@ function refreshMonteCarlo() {
     state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
     if (btn) btn.textContent = "📊 Probabilidades";
     renderStandings();
+    broadcastLiveState();
   }, 0);
 }
 
@@ -607,6 +774,7 @@ function applyMatchPickUpdate(matchId, side, rawVal) {
   renderUserBarAndRanking();
   renderDraftPanel();
   renderStandings();
+  broadcastLiveState();
 }
 
 document.getElementById("matches-list").addEventListener("input", (e) => {
@@ -631,15 +799,23 @@ document.getElementById("matches-list").addEventListener("click", (e) => {
 });
 
 document.getElementById("btn-random").addEventListener("click", () => {
+  pushUndoSnapshot();
   const comp = getActiveCompetition();
   const model = computeTeamRatings(comp, getUserPicks(getActiveUser()), { teamsById: state.teamsById });
   fillActiveRound((m) => simulateMatchScore(m.home, m.away, model).map(String));
 });
-document.getElementById("btn-home").addEventListener("click", () => fillActiveRound(() => ["2", "0"]));
-document.getElementById("btn-draw").addEventListener("click", () => fillActiveRound(() => ["1", "1"]));
-document.getElementById("btn-reset").addEventListener("click", () => fillActiveRound(() => ["", ""]));
+document.getElementById("btn-home").addEventListener("click", () => { pushUndoSnapshot(); fillActiveRound(() => ["2", "0"]); });
+document.getElementById("btn-draw").addEventListener("click", () => { pushUndoSnapshot(); fillActiveRound(() => ["1", "1"]); });
+document.getElementById("btn-reset").addEventListener("click", () => {
+  if (typeof window !== "undefined" && window.confirm && !window.confirm(`Limpar todos os palpites abertos da ${state.activeRound}ª rodada?`)) return;
+  pushUndoSnapshot();
+  fillActiveRound(() => ["", ""]);
+});
+document.getElementById("btn-undo").addEventListener("click", restoreUndoSnapshot);
 
 document.getElementById("btn-sim-season").addEventListener("click", () => {
+  if (typeof window !== "undefined" && window.confirm && !window.confirm("Simular TODOS os jogos abertos da temporada para o participante ativo?")) return;
+  pushUndoSnapshot();
   const comp = getActiveCompetition();
   const picks = getUserPicks(getActiveUser());
   const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById });
@@ -661,7 +837,10 @@ document.getElementById("btn-monte-carlo").addEventListener("click", () => {
   const btn = document.getElementById("btn-monte-carlo");
   if (btn) btn.classList.toggle("btn-primary", state.showProbs);
   if (state.showProbs) refreshMonteCarlo();
-  else renderStandings();
+  else {
+    renderStandings();
+    broadcastLiveState();
+  }
 });
 
 document.getElementById("btn-add-user").addEventListener("click", addUser);
@@ -673,6 +852,9 @@ document.getElementById("btn-del-user").addEventListener("click", () => {
   if (state.store.users.length <= 1) return;
   const idx = state.store.users.findIndex((u) => u.id === state.store.activeUserId);
   if (idx === -1) return;
+  const target = state.store.users[idx];
+  if (typeof window !== "undefined" && window.confirm && !window.confirm(`Remover o participante "${target.name}" e todos os seus palpites?`)) return;
+  pushUndoSnapshot();
   state.store.users.splice(idx, 1);
   state.store.activeUserId = state.store.users[0].id;
   state.draft.stepIdx = Math.min(state.draft.stepIdx, state.store.users.length - 1);
@@ -764,6 +946,7 @@ document.getElementById("btnTheme").addEventListener("click", () => {
   } catch {
     // Ignora armazenamento bloqueado
   }
+  broadcastLiveState();
 });
 
 async function loadExternalData() {
@@ -879,13 +1062,17 @@ document.getElementById("standings-filters").addEventListener("click", (e) => {
   if (viewBtn) {
     state.standingsView = viewBtn.dataset.view || "all";
     renderStandings();
+    broadcastLiveState();
     return;
   }
   const presetBtn = e.target.closest?.(".filter-pill[data-preset]");
   if (presetBtn) {
     state.zonePreset = presetBtn.dataset.preset;
     if (state.showProbs) refreshMonteCarlo();
-    else renderStandings();
+    else {
+      renderStandings();
+      broadcastLiveState();
+    }
   }
 });
 
@@ -897,6 +1084,7 @@ document.getElementById("standings-body").addEventListener("click", (e) => {
   renderStandings();
   renderRoundControls();
   renderMatches();
+  broadcastLiveState();
 });
 
 document.getElementById("btn-clear-club").addEventListener("click", () => {
@@ -904,6 +1092,7 @@ document.getElementById("btn-clear-club").addEventListener("click", () => {
   renderStandings();
   renderRoundControls();
   renderMatches();
+  broadcastLiveState();
 });
 
 document.getElementById("ranking-filters").addEventListener("click", (e) => {
@@ -911,6 +1100,7 @@ document.getElementById("ranking-filters").addEventListener("click", (e) => {
   if (!btn) return;
   state.rankingScope = btn.dataset.scope || "all";
   renderUserBarAndRanking();
+  broadcastLiveState();
 });
 
 document.getElementById("match-filters").addEventListener("click", (e) => {
@@ -918,6 +1108,7 @@ document.getElementById("match-filters").addEventListener("click", (e) => {
   if (!btn) return;
   state.matchFilter = btn.dataset.matchFilter || "all";
   renderMatches();
+  broadcastLiveState();
 });
 
 document.getElementById("ranking-tabs").addEventListener("click", (e) => {
@@ -925,6 +1116,7 @@ document.getElementById("ranking-tabs").addEventListener("click", (e) => {
   if (!btn) return;
   state.rankingTab = btn.dataset.tab || "table";
   renderUserBarAndRanking();
+  broadcastLiveState();
 });
 
 document.getElementById("h2h-panel").addEventListener("change", (e) => {
@@ -933,6 +1125,7 @@ document.getElementById("h2h-panel").addEventListener("change", (e) => {
   else if (e.target.id === "h2h-privacy-checkbox") state.h2hPrivacy = Boolean(e.target.checked);
   else return;
   renderUserBarAndRanking();
+  broadcastLiveState();
 });
 
 document.getElementById("btn-whatsapp").addEventListener("click", async () => {
@@ -958,10 +1151,58 @@ if (moreActionsEl) {
   });
 }
 
+document.getElementById("btn-tv-mode").addEventListener("click", () => {
+  state.tvBarOpen = !state.tvBarOpen;
+  applyTvAttributes();
+});
+document.getElementById("tv-scene-buttons").addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".filter-pill[data-scene]");
+  if (!btn) return;
+  setTvScene(btn.dataset.scene);
+});
+document.getElementById("btn-open-tv-tab").addEventListener("click", () => openTvWindow(""));
+document.getElementById("btn-open-tv-preview").addEventListener("click", () => {
+  state.tvMode = !state.tvMode;
+  applyTvAttributes();
+  renderAll();
+});
+document.getElementById("btn-menu-tv").addEventListener("click", () => openTvWindow(""));
+document.getElementById("btn-menu-tv-transparent").addEventListener("click", () => openTvWindow("transparent"));
+document.getElementById("btn-menu-tv-chroma").addEventListener("click", () => openTvWindow("chroma"));
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("keydown", (e) => {
+    const tag = e.target?.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
+    if (!state.tvMode && !state.tvBarOpen) return;
+    if (["0", "1", "2", "3", "4", "5"].includes(e.key)) {
+      setTvScene(e.key);
+    } else if (e.key === "ArrowLeft") {
+      const rounds = getRounds();
+      const idx = rounds.indexOf(state.activeRound);
+      if (idx > 0) setActiveRound(rounds[idx - 1]);
+    } else if (e.key === "ArrowRight") {
+      const rounds = getRounds();
+      const idx = rounds.indexOf(state.activeRound);
+      if (idx < rounds.length - 1) setActiveRound(rounds[idx + 1]);
+    } else if (e.key === "Escape" && state.tvMode) {
+      state.tvMode = false;
+      state.bgMode = "default";
+      applyTvAttributes();
+      renderAll();
+    }
+  });
+}
+
 if (state.restoredFromLink) {
   document.getElementById("ranking-meta").textContent = "✅ Palpites restaurados pelo link e salvos neste navegador";
   showToast("✅ Palpites restaurados pelo link!");
 }
 
+applyTvAttributes();
+updateUndoButton();
 renderAll();
 loadExternalData();
+if (state.tvMode && liveChannel) {
+  liveChannel.postMessage({ type: "barfc-live-request" });
+}

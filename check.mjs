@@ -333,4 +333,12 @@ const wppPre = formatWhatsappSummary({ competition: gComp, activeRound: 4, activ
 assert.ok(wppPre.includes("Palpites de Ana"));
 assert.ok(html.includes("h2hPrivacy: false"), "Sigilo no Head-to-Head deve vir desligado por padrão");
 
+// 13) Modo TV / Broadcast, BroadcastChannel, Chroma/Transparent e Undo
+assert.ok(html.includes('id="tv-operator-bar"'));
+assert.ok(html.includes('id="btn-undo"'));
+assert.ok(html.includes("BroadcastChannel") && html.includes("barfc_live_v1"));
+assert.ok(html.includes('data-tv="true"') && html.includes('data-bg="chroma"') && html.includes('data-bg="transparent"'));
+assert.ok(html.includes('data-scene="1"') && html.includes('data-scene="5"'));
+assert.ok(html.includes("undoStack") && html.includes("window.confirm"));
+
 console.log("OK: todas as verificações passaram.");
