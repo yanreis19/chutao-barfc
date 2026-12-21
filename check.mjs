@@ -527,6 +527,6 @@ const lbHtml = renderGroupLeaderboardView({
 assert.ok(lbHtml.includes("btn-group-lb-publish") && lbHtml.includes("&lt;script&gt;alert(1)&lt;/script&gt;") && !lbHtml.includes("<script>alert(1)</script>"));
 assert.ok(renderGroupLeaderboardView({ group: null }).includes("Nenhum grupo ativo"));
 assert.ok(html.includes('id="group-leaderboard-panel"') && html.includes('data-tab="groups"') && html.includes('id="tv-group-source"'));
-assert.ok(html.includes('id="active-mode-banner"') && html.includes("btn-mode-exit-group") && html.includes("MODO OFICIAL (LIVE)"));
+assert.ok(html.includes('id="active-mode-banner"') && html.includes("btn-mode-save-group") && html.includes("saveActiveGroupPicks") && html.includes("btn-mode-exit-group") && html.includes("MODO OFICIAL (LIVE)"));
 
 console.log("OK: todas as verificações passaram.");

@@ -144,7 +144,13 @@ function updateCloudUI() {
     if (groupState.activeGroup) {
       modeBanner.hidden = false;
       modeBanner.className = "active-mode-banner group";
-      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) — suas alterações não alteram o bolão oficial.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group">↩️ Voltar ao oficial</button>`;
+      const saveLabel = groupState.loading
+        ? "⏳ Salvando..."
+        : groupState.dirty
+          ? "💾 Salvar no grupo"
+          : "✓ Salvo no grupo";
+      const saveCls = groupState.dirty ? "btn-primary" : "btn-surface";
+      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) — não altera o bolão oficial.</span><div class="group-actions"><button type="button" class="btn ${saveCls} btn-icon" id="btn-mode-save-group" ${groupState.loading ? "disabled" : ""}>${saveLabel}</button><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group">↩️ Voltar ao oficial</button></div>`;
     } else if (cloudState.user) {
       modeBanner.hidden = false;
       modeBanner.className = "active-mode-banner official";
@@ -225,6 +231,11 @@ function persistStore(store, opts = {}) {
           },
         }
       );
+    } else if (groupState.activeGroup) {
+      if (!groupState.dirty) {
+        groupState.dirty = true;
+        updateCloudUI();
+      }
     } else if (cloudState.lastDoc) {
       cloudState.localOverride = true;
       updateCloudUI();
@@ -1664,6 +1675,7 @@ const groupState = {
   pendingInviteCode: typeof location !== "undefined" ? getInviteCodeFromSearch(location.search) : "",
   pendingInviteGroup: null,
   loading: false,
+  dirty: false,
   error: "",
   statusMsg: "",
 };
@@ -1682,6 +1694,7 @@ function saveGroupPrefs() {
 
 function setActiveGroup(group) {
   groupState.activeGroup = group || null;
+  groupState.dirty = false;
   if (!group || groupLbState.groupId !== group.id) {
     Object.assign(groupLbState, { groupId: null, rows: [], source: "empty", updatedAt: "", error: "", isAdmin: false });
   }
@@ -1756,8 +1769,27 @@ async function withGroupLoading(fn, { openModal = false, mapError = null } = {})
     groupState.error = mapError ? mapError(err) : (err?.message || "Não foi possível concluir a operação.");
   } finally {
     groupState.loading = false;
+    updateCloudUI();
     renderGroupsModal();
   }
+}
+
+async function saveActiveGroupPicks() {
+  const g = groupState.activeGroup;
+  if (!g) return;
+  if (!cloudState.user) {
+    openGroupsDialog();
+    groupState.error = "Entre com Google para salvar seus palpites no grupo.";
+    renderGroupsModal();
+    return;
+  }
+  await withGroupLoading(async () => {
+    await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {});
+    groupState.dirty = false;
+    groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
+    showToast(`☁️ Palpites salvos em ${g.name}!`);
+  });
+  if (groupState.error) showToast(groupState.error, "warn");
 }
 
 async function resolvePendingInvite(code, { openModal = false } = {}) {
@@ -1910,10 +1942,12 @@ document.getElementById("tv-group-source")?.addEventListener("change", async (e)
   broadcastLiveState();
 });
 
-document.getElementById("active-mode-banner")?.addEventListener("click", (e) => {
+document.getElementById("active-mode-banner")?.addEventListener("click", async (e) => {
   const btn = e.target.closest?.("button");
   if (!btn) return;
-  if (btn.id === "btn-mode-exit-group") {
+  if (btn.id === "btn-mode-save-group") {
+    await saveActiveGroupPicks();
+  } else if (btn.id === "btn-mode-exit-group") {
     setActiveGroup(null);
     showToast("🔴 Voltou ao modo oficial.");
   } else if (btn.id === "btn-mode-open-groups") {
@@ -2003,13 +2037,7 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   }
 
   if (btn.id === "btn-group-save-picks") {
-    const g = groupState.activeGroup;
-    if (!g) return;
-    await withGroupLoading(async () => {
-      await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {});
-      groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
-      showToast(`☁️ Palpites salvos em ${g.name}!`);
-    });
+    await saveActiveGroupPicks();
     return;
   }
 
