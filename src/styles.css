@@ -2148,6 +2148,17 @@ html[data-scale="lg"] #card-standings .pts {
   border-color: var(--bar-lime);
 }
 
+/* Em Modo Grupo, oculta controles de múltiplos participantes e Rodízio (exclusivos do estúdio) */
+html[data-in-group="true"] label[for="user-select"],
+html[data-in-group="true"] #user-select,
+html[data-in-group="true"] #new-user-name,
+html[data-in-group="true"] #btn-add-user,
+html[data-in-group="true"] #btn-draft-mode,
+html[data-in-group="true"] #btn-rename-user,
+html[data-in-group="true"] #btn-del-user {
+  display: none !important;
+}
+
 /* Ranking do Grupo (Etapa 3) e seletor TV */
 .group-lb-head {
   display: flex;

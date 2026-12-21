@@ -585,5 +585,6 @@ const lbMaskedHtml = renderGroupLeaderboardView({
   canViewOpenPicks: false,
 });
 assert.ok(lbMaskedHtml.includes("🔒 Oculto") && !lbMaskedHtml.includes("1×0"));
+assert.ok(html.includes('data-in-group') && html.includes('html[data-in-group="true"] #btn-draft-mode'));
 
 console.log("OK: todas as verificações passaram.");

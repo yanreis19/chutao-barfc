@@ -138,11 +138,16 @@ function updateCloudUI() {
   if (backBtn) {
     backBtn.hidden = Boolean(cloudState.user || !cloudState.lastDoc || !cloudState.localOverride);
   }
+  const inGroup = Boolean(cloudState.user && groupState.activeGroup);
+  if (document.documentElement?.setAttribute && document.documentElement?.removeAttribute) {
+    if (inGroup) document.documentElement.setAttribute("data-in-group", "true");
+    else document.documentElement.removeAttribute("data-in-group");
+  }
   if (!badge) return;
   badge.classList.remove("live", "producer", "group", "offline", "local");
   const modeBanner = document.getElementById("active-mode-banner");
   if (modeBanner) {
-    if (cloudState.user && groupState.activeGroup) {
+    if (inGroup) {
       modeBanner.hidden = false;
       modeBanner.className = "active-mode-banner group";
       const saveLabel = groupState.loading
@@ -637,6 +642,21 @@ function renderUserBarAndRanking() {
     highlights,
     formAndBadges,
   });
+  if (cloudState.user && groupState.activeGroup) {
+    const summaryEl = document.getElementById("user-summary");
+    if (summaryEl) {
+      const myName = (groupLbState.groupId === groupState.activeGroup.id && groupLbState.myGroupName)
+        || cloudState.user.displayName
+        || "Participante";
+      const myRow = rows.find((r) => r.id === user?.id) || { pts: 0, cravadas: 0, vencedores: 0, isoladas: 0 };
+      summaryEl.innerHTML =
+        `<span><strong>${esc(myName)}</strong>:</span>` +
+        `<span><strong>${myRow.pts}</strong> pts</span>` +
+        `<span>🎯 ${myRow.cravadas}</span>` +
+        `<span>✅ ${myRow.vencedores}</span>` +
+        `<span>❌ ${myRow.isoladas}</span>`;
+    }
+  }
 
   const tabsEl = document.getElementById("ranking-tabs");
   if (tabsEl?.querySelectorAll) {
@@ -1740,8 +1760,15 @@ function saveGroupPrefs() {
 }
 
 function setActiveGroup(group) {
+  const prevId = groupState.activeGroup?.id || null;
   groupState.activeGroup = group || null;
   groupState.dirty = false;
+  if (group) {
+    state.draft.enabled = false;
+    state.rankingTab = "groups";
+  } else if (prevId && state.rankingTab === "groups") {
+    state.rankingTab = "table";
+  }
   if (!group || groupLbState.groupId !== group.id) {
     Object.assign(groupLbState, {
       groupId: null,
@@ -1758,6 +1785,11 @@ function setActiveGroup(group) {
   saveGroupPrefs();
   renderTvGroupSelect();
   updateCloudUI();
+  renderUserBarAndRanking();
+  renderDraftPanel();
+  if (group && cloudState.user) {
+    refreshGroupLeaderboard(group);
+  }
 }
 
 function rememberGroup(group) {
@@ -2253,6 +2285,7 @@ if (state.tvMode && liveChannel) {
       cloudState.user = user;
       if (user) cloudState.localOverride = false;
       updateCloudUI();
+      renderUserBarAndRanking();
       if (document.getElementById("groups-dialog")?.open) renderGroupsModal();
     },
     onRemoteDoc: (docData) => {
