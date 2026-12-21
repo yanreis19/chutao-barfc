@@ -2261,6 +2261,7 @@
             <hr class="menu-sep" />
             <button type="button" class="more-menu-item" id="btn-export-backup">💾 Exportar backup (.json)</button>
             <button type="button" class="more-menu-item" id="btn-import-backup">📂 Importar backup (.json)</button>
+            <button type="button" class="more-menu-item" id="btn-rename-user">✏️ Renomear participante</button>
             <button type="button" class="more-menu-item danger" id="btn-del-user">🗑️ Remover participante</button>
           </div>
         </details>
@@ -4303,7 +4304,7 @@
       return { id: user.uid, ...memberData, alreadyMember: false };
     }
 
-    async function saveMemberPrediction(groupId, picksByCompetition = {}) {
+    async function saveMemberPrediction(groupId, picksByCompetition = {}, displayNameOverride = "") {
       const ctx = await getCloudContext();
       if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para salvar seus palpites no grupo.");
 
@@ -4311,11 +4312,31 @@
       const { doc, setDoc } = ctx.fsMod;
       const payload = {
         picksByCompetition,
-        displayName: String(user.displayName || "Participante").trim().slice(0, 48),
+        displayName: String(displayNameOverride || user.displayName || "Participante").trim().slice(0, 48),
         updatedAt: new Date().toISOString(),
       };
       await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid), payload);
       return payload;
+    }
+
+    async function updateOwnGroupDisplayName(groupId, newName) {
+      const ctx = await getCloudContext();
+      if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para editar seu nome no grupo.");
+      const cleanName = String(newName || "").trim().slice(0, 48);
+      if (cleanName.length < 1) throw new Error("Informe um nome válido.");
+
+      const uid = ctx.auth.currentUser.uid;
+      const { doc, updateDoc } = ctx.fsMod;
+      await updateDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "members", uid), { displayName: cleanName });
+      try {
+        await updateDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", uid), {
+          displayName: cleanName,
+          updatedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        if (err?.code !== "not-found") throw err;
+      }
+      return cleanName;
     }
 
     async function fetchGroupMembers(groupId) {
@@ -4478,6 +4499,7 @@
       recentGroups = [],
       pendingInviteGroup = null,
       pendingInviteCode = "",
+      myGroupName = "",
       loading = false,
       error = "",
       statusMsg = "",
@@ -4539,6 +4561,10 @@
               <button type="button" class="btn btn-primary" id="btn-group-save-picks" ${user ? "" : "disabled"}>💾 Salvar meus palpites no grupo</button>
               <button type="button" class="btn btn-surface" id="btn-group-copy-invite" data-code="${esc(activeGroup.inviteCode)}">🔗 Copiar convite</button>
             </div>
+            <form class="group-form-row" id="form-group-rename-self">
+              <input type="text" id="input-group-display-name" placeholder="Meu nome neste grupo" maxlength="48" value="${esc(myGroupName || user.displayName || "")}" required />
+              <button type="submit" class="btn btn-surface btn-icon">✏️ Salvar nome</button>
+            </form>
           </div>
         `
         : "";
@@ -4639,6 +4665,12 @@
       isAdmin = false,
       isTop10Only = false,
       tvMode = false,
+      selectedMemberId = null,
+      selectedMemberPicks = null,
+      competition = null,
+      activeRound = 1,
+      teamsById = {},
+      canViewOpenPicks = true,
     } = {}) {
       if (!group) {
         return `
@@ -4699,10 +4731,11 @@
       }
 
       const medals = ["🥇", "🥈", "🥉"];
+      const canInspect = !tvMode && source === "live" && Boolean(competition);
       const bodyHtml = shownRows.map((r, i) => `
-        <tr>
+        <tr class="${canInspect ? "clickable" : ""}${selectedMemberId === r.id ? " active-user" : ""}" ${canInspect ? `data-member-id="${esc(r.id)}" title="Clique para ver os palpites de ${esc(r.name)}"` : ""}>
           <td>${medals[i] || `${i + 1}º`}</td>
-          <td class="left"><strong>${esc(r.name)}</strong></td>
+          <td class="left"><strong>${esc(r.name)}</strong>${canInspect ? ` <small class="delta same">${selectedMemberId === r.id ? "▾" : "▸"}</small>` : ""}</td>
           <td class="pts">${Number(r.pts) || 0}</td>
           <td>${Number(r.cravadas) || 0}</td>
           <td>${Number(r.vencedores) || 0}</td>
@@ -4711,6 +4744,61 @@
           <td>${Number(r.totalPicks) || 0}</td>
         </tr>
       `).join("");
+
+      let detailHtml = "";
+      if (canInspect && selectedMemberId) {
+        const memberRow = shownRows.find((r) => r.id === selectedMemberId);
+        const compPicks = selectedMemberPicks?.[competition.id] || {};
+        const roundMatches = (competition.matches || []).filter((m) => m.round === activeRound);
+        const scoringRules = group.scoringRules || competition.rules?.scoring || DEFAULT_SCORING;
+        const multByStage = competition.rules?.scoringMultiplierByStage || {};
+        const pickRows = roundMatches.map((m) => {
+          const h = teamsById[m.home] || { id: m.home, name: m.home };
+          const a = teamsById[m.away] || { id: m.away, name: m.away };
+          const locked = isMatchLocked(m);
+          const masked = !canViewOpenPicks && !locked;
+          const p = compPicks[m.id];
+          const hasPick = p && p.home !== "" && p.away !== "";
+          const off = getMatchRegularGoals(m);
+          const offTxt = locked && off.home != null && off.away != null ? `${off.home}×${off.away}` : "—";
+          const ev = evaluatePick(p, m, scoringRules, multByStage[m.stageId] ?? 1);
+          const badge = ev
+            ? `<span class="status-pill status-${ev.type}">${ev.type === "cravada" ? "🎯" : ev.type === "vencedor" ? "✅" : "❌"} +${ev.points}</span>`
+            : masked
+              ? `<span class="delta same">🔒 Oculto</span>`
+              : `<span class="delta same">—</span>`;
+          const pickTxt = masked ? "🔒" : (hasPick ? `<strong>${esc(p.home)}×${esc(p.away)}</strong>` : "—");
+          return `
+            <tr>
+              <td class="left"><span class="h2h-match">${renderTeamLogo(h, "sm")} ${esc(h.id)} × ${esc(a.id)} ${renderTeamLogo(a, "sm")}</span></td>
+              <td>${pickTxt}</td>
+              <td>${esc(offTxt)}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join("");
+        detailHtml = memberRow ? `
+          <div class="group-section">
+            <div class="group-lb-head">
+              <div class="group-card-title">📋 Palpites de ${esc(memberRow.name)} • ${activeRound}ª Rodada</div>
+              <button type="button" class="btn btn-surface btn-icon" id="btn-group-lb-close-detail">✕ Fechar</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="left">Confronto</th>
+                    <th>Palpite</th>
+                    <th>Oficial</th>
+                    <th>Pts</th>
+                  </tr>
+                </thead>
+                <tbody>${pickRows || `<tr><td colspan="4" class="delta same">Sem jogos nesta rodada.</td></tr>`}</tbody>
+              </table>
+            </div>
+          </div>
+        ` : "";
+      }
 
       return `${headerHtml}${statusHtml}
         <div class="table-wrap">
@@ -4730,6 +4818,7 @@
             <tbody>${bodyHtml}</tbody>
           </table>
         </div>
+        ${detailHtml}
       `;
     }
 
@@ -6508,16 +6597,28 @@
       if (groupLbPanel) groupLbPanel.hidden = activeTabNow !== "groups";
       if (activeTabNow === "groups" && groupLbPanel) {
         const snap = showGroupInTv ? state.tvGroupSnapshot : null;
+        const isCurrent = !showGroupInTv && groupLbState.groupId === groupState.activeGroup?.id;
+        const selectedId = isCurrent ? groupLbState.selectedMemberId : null;
+        const selectedPicks = selectedId ? (groupLbState.predictionsById[selectedId] || {}) : null;
+        const canViewOpenPicks = !groupState.activeGroup?.hideOpenPicks
+          || groupLbState.isAdmin
+          || (cloudState.user && selectedId === cloudState.user.uid);
         groupLbPanel.innerHTML = renderGroupLeaderboardView({
           group: snap?.group || groupState.activeGroup,
-          rows: snap ? snap.rows : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.rows : []),
-          source: snap ? "snapshot" : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.source : "empty"),
-          updatedAt: snap ? snap.updatedAt : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.updatedAt : ""),
+          rows: snap ? snap.rows : (isCurrent ? groupLbState.rows : []),
+          source: snap ? "snapshot" : (isCurrent ? groupLbState.source : "empty"),
+          updatedAt: snap ? snap.updatedAt : (isCurrent ? groupLbState.updatedAt : ""),
           loading: showGroupInTv ? false : groupLbState.loading,
           error: showGroupInTv ? "" : groupLbState.error,
           isAdmin: showGroupInTv ? false : groupLbState.isAdmin,
           isTop10Only: showGroupInTv,
           tvMode: showGroupInTv,
+          selectedMemberId: selectedId,
+          selectedMemberPicks: selectedPicks,
+          competition: showGroupInTv ? null : getActiveCompetition(),
+          activeRound: state.activeRound,
+          teamsById: state.teamsById,
+          canViewOpenPicks,
         });
       }
 
@@ -7055,6 +7156,24 @@
       if (e.key === "Enter") addUser();
     });
     document.getElementById("user-select").addEventListener("change", (e) => selectUser(e.target.value));
+    document.getElementById("btn-rename-user")?.addEventListener("click", () => {
+      const user = getActiveUser();
+      if (!user || typeof window === "undefined" || !window.prompt) return;
+      const nextRaw = window.prompt("Novo nome do participante:", user.name);
+      if (nextRaw == null) return;
+      const nextName = nextRaw.trim().slice(0, 24);
+      if (!nextName) return;
+      const dup = state.store.users.some((u) => u.id !== user.id && u.name.toLowerCase() === nextName.toLowerCase());
+      if (dup) {
+        showToast("Já existe um participante com esse nome.", "warn");
+        return;
+      }
+      user.name = nextName;
+      persistStore(state.store);
+      renderAll();
+      showToast(`✏️ Renomeado para "${nextName}"`);
+    });
+
     document.getElementById("btn-del-user").addEventListener("click", () => {
       if (state.store.users.length <= 1) return;
       const idx = state.store.users.findIndex((u) => u.id === state.store.activeUserId);
@@ -7557,7 +7676,17 @@
       groupState.activeGroup = group || null;
       groupState.dirty = false;
       if (!group || groupLbState.groupId !== group.id) {
-        Object.assign(groupLbState, { groupId: null, rows: [], source: "empty", updatedAt: "", error: "", isAdmin: false });
+        Object.assign(groupLbState, {
+          groupId: null,
+          rows: [],
+          source: "empty",
+          updatedAt: "",
+          error: "",
+          isAdmin: false,
+          selectedMemberId: null,
+          predictionsById: {},
+          myGroupName: "",
+        });
       }
       saveGroupPrefs();
       renderTvGroupSelect();
@@ -7601,6 +7730,7 @@
         recentGroups: groupState.recentGroups,
         pendingInviteGroup: groupState.pendingInviteGroup,
         pendingInviteCode: groupState.pendingInviteCode,
+        myGroupName: groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.myGroupName : "",
         loading: groupState.loading,
         error: groupState.error,
         statusMsg: groupState.statusMsg,
@@ -7645,7 +7775,8 @@
         return;
       }
       await withGroupLoading(async () => {
-        await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {});
+        const customName = groupLbState.groupId === g.id ? groupLbState.myGroupName : "";
+        await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName);
         groupState.dirty = false;
         groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
         showToast(`☁️ Palpites salvos em ${g.name}!`);
@@ -7679,6 +7810,9 @@
       loading: false,
       error: "",
       isAdmin: false,
+      selectedMemberId: null,
+      predictionsById: {},
+      myGroupName: "",
     };
 
     function applyLbSnapshot(snap) {
@@ -7719,7 +7853,9 @@
         const myMember = cloudState.user ? members.find((m) => m.id === cloudState.user.uid) : null;
         const isAdmin = isLikelyOwner || myMember?.role === "owner" || myMember?.role === "admin";
         groupLbState.isAdmin = isAdmin;
+        groupLbState.myGroupName = myMember?.displayName || "";
         const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
+        groupLbState.predictionsById = Object.fromEntries(preds.map((p) => [p.id, p.picksByCompetition || {}]));
         if (preds.length || members.length) {
           groupLbState.rows = buildGroupLeaderboardRows({
             members,
@@ -7751,8 +7887,20 @@
     let lastLbRefreshMs = 0;
 
     document.getElementById("group-leaderboard-panel")?.addEventListener("click", async (e) => {
+      const row = e.target.closest?.("tr[data-member-id]");
+      if (row && groupState.activeGroup) {
+        const id = row.dataset.memberId;
+        groupLbState.selectedMemberId = groupLbState.selectedMemberId === id ? null : id;
+        renderUserBarAndRanking();
+        return;
+      }
       const btn = e.target.closest?.("button");
       if (!btn || !groupState.activeGroup) return;
+      if (btn.id === "btn-group-lb-close-detail") {
+        groupLbState.selectedMemberId = null;
+        renderUserBarAndRanking();
+        return;
+      }
       if (btn.id === "btn-group-lb-refresh") {
         const now = Date.now();
         if (now - lastLbRefreshMs < LB_REFRESH_COOLDOWN_MS) {
@@ -7939,6 +8087,24 @@
       e.preventDefault();
       groupState.error = "";
       groupState.statusMsg = "";
+
+      if (e.target.id === "form-group-rename-self") {
+        const g = groupState.activeGroup;
+        if (!g) return;
+        const nextName = (document.getElementById("input-group-display-name")?.value || "").trim();
+        await withGroupLoading(async () => {
+          const savedName = await updateOwnGroupDisplayName(g.id, nextName);
+          groupLbState.myGroupName = savedName;
+          if (cloudState.user && groupLbState.groupId === g.id) {
+            const row = groupLbState.rows.find((r) => r.id === cloudState.user.uid);
+            if (row) row.name = savedName;
+          }
+          groupState.statusMsg = `Seu nome no grupo foi atualizado para "${savedName}".`;
+          showToast(`✏️ Nome atualizado para "${savedName}"!`);
+          renderUserBarAndRanking();
+        });
+        return;
+      }
 
       if (e.target.id === "form-group-join") {
         const code = normalizeInviteCode(document.getElementById("input-group-code")?.value || "");

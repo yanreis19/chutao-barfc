@@ -32,6 +32,7 @@ export function renderGroupModalBody({
   recentGroups = [],
   pendingInviteGroup = null,
   pendingInviteCode = "",
+  myGroupName = "",
   loading = false,
   error = "",
   statusMsg = "",
@@ -93,6 +94,10 @@ export function renderGroupModalBody({
           <button type="button" class="btn btn-primary" id="btn-group-save-picks" ${user ? "" : "disabled"}>💾 Salvar meus palpites no grupo</button>
           <button type="button" class="btn btn-surface" id="btn-group-copy-invite" data-code="${esc(activeGroup.inviteCode)}">🔗 Copiar convite</button>
         </div>
+        <form class="group-form-row" id="form-group-rename-self">
+          <input type="text" id="input-group-display-name" placeholder="Meu nome neste grupo" maxlength="48" value="${esc(myGroupName || user.displayName || "")}" required />
+          <button type="submit" class="btn btn-surface btn-icon">✏️ Salvar nome</button>
+        </form>
       </div>
     `
     : "";

@@ -1,5 +1,7 @@
-import { DEFAULT_SCORING, esc } from "../domain/utils.js";
-import { computeUserScoreboard } from "../domain/scoring.js";
+import { DEFAULT_SCORING, esc, getMatchRegularGoals } from "../domain/utils.js";
+import { isMatchLocked } from "../domain/league.js";
+import { computeUserScoreboard, evaluatePick } from "../domain/scoring.js";
+import { renderTeamLogo } from "./team-logo.js";
 
 export function buildGroupLeaderboardRows({
   members = [],
@@ -37,6 +39,12 @@ export function renderGroupLeaderboardView({
   isAdmin = false,
   isTop10Only = false,
   tvMode = false,
+  selectedMemberId = null,
+  selectedMemberPicks = null,
+  competition = null,
+  activeRound = 1,
+  teamsById = {},
+  canViewOpenPicks = true,
 } = {}) {
   if (!group) {
     return `
@@ -97,10 +105,11 @@ export function renderGroupLeaderboardView({
   }
 
   const medals = ["🥇", "🥈", "🥉"];
+  const canInspect = !tvMode && source === "live" && Boolean(competition);
   const bodyHtml = shownRows.map((r, i) => `
-    <tr>
+    <tr class="${canInspect ? "clickable" : ""}${selectedMemberId === r.id ? " active-user" : ""}" ${canInspect ? `data-member-id="${esc(r.id)}" title="Clique para ver os palpites de ${esc(r.name)}"` : ""}>
       <td>${medals[i] || `${i + 1}º`}</td>
-      <td class="left"><strong>${esc(r.name)}</strong></td>
+      <td class="left"><strong>${esc(r.name)}</strong>${canInspect ? ` <small class="delta same">${selectedMemberId === r.id ? "▾" : "▸"}</small>` : ""}</td>
       <td class="pts">${Number(r.pts) || 0}</td>
       <td>${Number(r.cravadas) || 0}</td>
       <td>${Number(r.vencedores) || 0}</td>
@@ -109,6 +118,61 @@ export function renderGroupLeaderboardView({
       <td>${Number(r.totalPicks) || 0}</td>
     </tr>
   `).join("");
+
+  let detailHtml = "";
+  if (canInspect && selectedMemberId) {
+    const memberRow = shownRows.find((r) => r.id === selectedMemberId);
+    const compPicks = selectedMemberPicks?.[competition.id] || {};
+    const roundMatches = (competition.matches || []).filter((m) => m.round === activeRound);
+    const scoringRules = group.scoringRules || competition.rules?.scoring || DEFAULT_SCORING;
+    const multByStage = competition.rules?.scoringMultiplierByStage || {};
+    const pickRows = roundMatches.map((m) => {
+      const h = teamsById[m.home] || { id: m.home, name: m.home };
+      const a = teamsById[m.away] || { id: m.away, name: m.away };
+      const locked = isMatchLocked(m);
+      const masked = !canViewOpenPicks && !locked;
+      const p = compPicks[m.id];
+      const hasPick = p && p.home !== "" && p.away !== "";
+      const off = getMatchRegularGoals(m);
+      const offTxt = locked && off.home != null && off.away != null ? `${off.home}×${off.away}` : "—";
+      const ev = evaluatePick(p, m, scoringRules, multByStage[m.stageId] ?? 1);
+      const badge = ev
+        ? `<span class="status-pill status-${ev.type}">${ev.type === "cravada" ? "🎯" : ev.type === "vencedor" ? "✅" : "❌"} +${ev.points}</span>`
+        : masked
+          ? `<span class="delta same">🔒 Oculto</span>`
+          : `<span class="delta same">—</span>`;
+      const pickTxt = masked ? "🔒" : (hasPick ? `<strong>${esc(p.home)}×${esc(p.away)}</strong>` : "—");
+      return `
+        <tr>
+          <td class="left"><span class="h2h-match">${renderTeamLogo(h, "sm")} ${esc(h.id)} × ${esc(a.id)} ${renderTeamLogo(a, "sm")}</span></td>
+          <td>${pickTxt}</td>
+          <td>${esc(offTxt)}</td>
+          <td>${badge}</td>
+        </tr>
+      `;
+    }).join("");
+    detailHtml = memberRow ? `
+      <div class="group-section">
+        <div class="group-lb-head">
+          <div class="group-card-title">📋 Palpites de ${esc(memberRow.name)} • ${activeRound}ª Rodada</div>
+          <button type="button" class="btn btn-surface btn-icon" id="btn-group-lb-close-detail">✕ Fechar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="left">Confronto</th>
+                <th>Palpite</th>
+                <th>Oficial</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>${pickRows || `<tr><td colspan="4" class="delta same">Sem jogos nesta rodada.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    ` : "";
+  }
 
   return `${headerHtml}${statusHtml}
     <div class="table-wrap">
@@ -128,5 +192,6 @@ export function renderGroupLeaderboardView({
         <tbody>${bodyHtml}</tbody>
       </table>
     </div>
+    ${detailHtml}
   `;
 }

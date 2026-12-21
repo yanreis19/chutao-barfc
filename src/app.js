@@ -45,6 +45,7 @@ import {
   findGroupByCode,
   joinGroup,
   saveMemberPrediction,
+  updateOwnGroupDisplayName,
   fetchGroupMembers,
   fetchGroupPredictions,
   fetchGroupLeaderboardSnapshot,
@@ -663,16 +664,28 @@ function renderUserBarAndRanking() {
   if (groupLbPanel) groupLbPanel.hidden = activeTabNow !== "groups";
   if (activeTabNow === "groups" && groupLbPanel) {
     const snap = showGroupInTv ? state.tvGroupSnapshot : null;
+    const isCurrent = !showGroupInTv && groupLbState.groupId === groupState.activeGroup?.id;
+    const selectedId = isCurrent ? groupLbState.selectedMemberId : null;
+    const selectedPicks = selectedId ? (groupLbState.predictionsById[selectedId] || {}) : null;
+    const canViewOpenPicks = !groupState.activeGroup?.hideOpenPicks
+      || groupLbState.isAdmin
+      || (cloudState.user && selectedId === cloudState.user.uid);
     groupLbPanel.innerHTML = renderGroupLeaderboardView({
       group: snap?.group || groupState.activeGroup,
-      rows: snap ? snap.rows : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.rows : []),
-      source: snap ? "snapshot" : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.source : "empty"),
-      updatedAt: snap ? snap.updatedAt : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.updatedAt : ""),
+      rows: snap ? snap.rows : (isCurrent ? groupLbState.rows : []),
+      source: snap ? "snapshot" : (isCurrent ? groupLbState.source : "empty"),
+      updatedAt: snap ? snap.updatedAt : (isCurrent ? groupLbState.updatedAt : ""),
       loading: showGroupInTv ? false : groupLbState.loading,
       error: showGroupInTv ? "" : groupLbState.error,
       isAdmin: showGroupInTv ? false : groupLbState.isAdmin,
       isTop10Only: showGroupInTv,
       tvMode: showGroupInTv,
+      selectedMemberId: selectedId,
+      selectedMemberPicks: selectedPicks,
+      competition: showGroupInTv ? null : getActiveCompetition(),
+      activeRound: state.activeRound,
+      teamsById: state.teamsById,
+      canViewOpenPicks,
     });
   }
 
@@ -1210,6 +1223,24 @@ document.getElementById("new-user-name").addEventListener("keydown", (e) => {
   if (e.key === "Enter") addUser();
 });
 document.getElementById("user-select").addEventListener("change", (e) => selectUser(e.target.value));
+document.getElementById("btn-rename-user")?.addEventListener("click", () => {
+  const user = getActiveUser();
+  if (!user || typeof window === "undefined" || !window.prompt) return;
+  const nextRaw = window.prompt("Novo nome do participante:", user.name);
+  if (nextRaw == null) return;
+  const nextName = nextRaw.trim().slice(0, 24);
+  if (!nextName) return;
+  const dup = state.store.users.some((u) => u.id !== user.id && u.name.toLowerCase() === nextName.toLowerCase());
+  if (dup) {
+    showToast("Já existe um participante com esse nome.", "warn");
+    return;
+  }
+  user.name = nextName;
+  persistStore(state.store);
+  renderAll();
+  showToast(`✏️ Renomeado para "${nextName}"`);
+});
+
 document.getElementById("btn-del-user").addEventListener("click", () => {
   if (state.store.users.length <= 1) return;
   const idx = state.store.users.findIndex((u) => u.id === state.store.activeUserId);
@@ -1712,7 +1743,17 @@ function setActiveGroup(group) {
   groupState.activeGroup = group || null;
   groupState.dirty = false;
   if (!group || groupLbState.groupId !== group.id) {
-    Object.assign(groupLbState, { groupId: null, rows: [], source: "empty", updatedAt: "", error: "", isAdmin: false });
+    Object.assign(groupLbState, {
+      groupId: null,
+      rows: [],
+      source: "empty",
+      updatedAt: "",
+      error: "",
+      isAdmin: false,
+      selectedMemberId: null,
+      predictionsById: {},
+      myGroupName: "",
+    });
   }
   saveGroupPrefs();
   renderTvGroupSelect();
@@ -1756,6 +1797,7 @@ function renderGroupsModal() {
     recentGroups: groupState.recentGroups,
     pendingInviteGroup: groupState.pendingInviteGroup,
     pendingInviteCode: groupState.pendingInviteCode,
+    myGroupName: groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.myGroupName : "",
     loading: groupState.loading,
     error: groupState.error,
     statusMsg: groupState.statusMsg,
@@ -1800,7 +1842,8 @@ async function saveActiveGroupPicks() {
     return;
   }
   await withGroupLoading(async () => {
-    await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {});
+    const customName = groupLbState.groupId === g.id ? groupLbState.myGroupName : "";
+    await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName);
     groupState.dirty = false;
     groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
     showToast(`☁️ Palpites salvos em ${g.name}!`);
@@ -1834,6 +1877,9 @@ const groupLbState = {
   loading: false,
   error: "",
   isAdmin: false,
+  selectedMemberId: null,
+  predictionsById: {},
+  myGroupName: "",
 };
 
 function applyLbSnapshot(snap) {
@@ -1874,7 +1920,9 @@ async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferS
     const myMember = cloudState.user ? members.find((m) => m.id === cloudState.user.uid) : null;
     const isAdmin = isLikelyOwner || myMember?.role === "owner" || myMember?.role === "admin";
     groupLbState.isAdmin = isAdmin;
+    groupLbState.myGroupName = myMember?.displayName || "";
     const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
+    groupLbState.predictionsById = Object.fromEntries(preds.map((p) => [p.id, p.picksByCompetition || {}]));
     if (preds.length || members.length) {
       groupLbState.rows = buildGroupLeaderboardRows({
         members,
@@ -1906,8 +1954,20 @@ const LB_REFRESH_COOLDOWN_MS = 15_000;
 let lastLbRefreshMs = 0;
 
 document.getElementById("group-leaderboard-panel")?.addEventListener("click", async (e) => {
+  const row = e.target.closest?.("tr[data-member-id]");
+  if (row && groupState.activeGroup) {
+    const id = row.dataset.memberId;
+    groupLbState.selectedMemberId = groupLbState.selectedMemberId === id ? null : id;
+    renderUserBarAndRanking();
+    return;
+  }
   const btn = e.target.closest?.("button");
   if (!btn || !groupState.activeGroup) return;
+  if (btn.id === "btn-group-lb-close-detail") {
+    groupLbState.selectedMemberId = null;
+    renderUserBarAndRanking();
+    return;
+  }
   if (btn.id === "btn-group-lb-refresh") {
     const now = Date.now();
     if (now - lastLbRefreshMs < LB_REFRESH_COOLDOWN_MS) {
@@ -2094,6 +2154,24 @@ document.getElementById("groups-dialog-body")?.addEventListener("submit", async 
   e.preventDefault();
   groupState.error = "";
   groupState.statusMsg = "";
+
+  if (e.target.id === "form-group-rename-self") {
+    const g = groupState.activeGroup;
+    if (!g) return;
+    const nextName = (document.getElementById("input-group-display-name")?.value || "").trim();
+    await withGroupLoading(async () => {
+      const savedName = await updateOwnGroupDisplayName(g.id, nextName);
+      groupLbState.myGroupName = savedName;
+      if (cloudState.user && groupLbState.groupId === g.id) {
+        const row = groupLbState.rows.find((r) => r.id === cloudState.user.uid);
+        if (row) row.name = savedName;
+      }
+      groupState.statusMsg = `Seu nome no grupo foi atualizado para "${savedName}".`;
+      showToast(`✏️ Nome atualizado para "${savedName}"!`);
+      renderUserBarAndRanking();
+    });
+    return;
+  }
 
   if (e.target.id === "form-group-join") {
     const code = normalizeInviteCode(document.getElementById("input-group-code")?.value || "");

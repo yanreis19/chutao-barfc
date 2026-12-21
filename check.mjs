@@ -559,4 +559,31 @@ assert.ok(html.includes("LB_REFRESH_COOLDOWN_MS") && html.includes("pagehide"));
 
 assert.ok(html.includes('data-mode="official"') && html.includes('data-mode="simulated"') && html.includes("Classificação oficial (sem palpites)"));
 
+// 24) Edição de participantes (oficial + grupo) e visualização de palpites dos membros
+assert.ok(html.includes('id="btn-rename-user"') && html.includes("form-group-rename-self") && html.includes("updateOwnGroupDisplayName"));
+const lbDetailHtml = renderGroupLeaderboardView({
+  group: { id: "resenha26", name: "Resenha", inviteCode: "RESENHA26", hideOpenPicks: false },
+  rows: lbRows,
+  source: "live",
+  selectedMemberId: "m1",
+  selectedMemberPicks: { "gami-2027": { "1-A-B": { home: "2", away: "1" } } },
+  competition: gComp,
+  activeRound: 1,
+  teamsById: { A: { id: "A", name: "Time A" }, B: { id: "B", name: "Time B" } },
+  canViewOpenPicks: true,
+});
+assert.ok(lbDetailHtml.includes("Palpites de Ana") && lbDetailHtml.includes("2×1") && lbDetailHtml.includes("+3"));
+const lbMaskedHtml = renderGroupLeaderboardView({
+  group: { id: "resenha26", name: "Resenha", inviteCode: "RESENHA26", hideOpenPicks: true },
+  rows: lbRows,
+  source: "live",
+  selectedMemberId: "m1",
+  selectedMemberPicks: { "gami-2027": { "4-B-A": { home: "1", away: "0" } } },
+  competition: gComp,
+  activeRound: 4,
+  teamsById: { A: { id: "A", name: "Time A" }, B: { id: "B", name: "Time B" } },
+  canViewOpenPicks: false,
+});
+assert.ok(lbMaskedHtml.includes("🔒 Oculto") && !lbMaskedHtml.includes("1×0"));
+
 console.log("OK: todas as verificações passaram.");

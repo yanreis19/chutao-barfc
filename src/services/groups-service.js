@@ -118,7 +118,7 @@ export async function joinGroup(groupId, displayNameOverride = "") {
   return { id: user.uid, ...memberData, alreadyMember: false };
 }
 
-export async function saveMemberPrediction(groupId, picksByCompetition = {}) {
+export async function saveMemberPrediction(groupId, picksByCompetition = {}, displayNameOverride = "") {
   const ctx = await getCloudContext();
   if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para salvar seus palpites no grupo.");
 
@@ -126,11 +126,31 @@ export async function saveMemberPrediction(groupId, picksByCompetition = {}) {
   const { doc, setDoc } = ctx.fsMod;
   const payload = {
     picksByCompetition,
-    displayName: String(user.displayName || "Participante").trim().slice(0, 48),
+    displayName: String(displayNameOverride || user.displayName || "Participante").trim().slice(0, 48),
     updatedAt: new Date().toISOString(),
   };
   await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid), payload);
   return payload;
+}
+
+export async function updateOwnGroupDisplayName(groupId, newName) {
+  const ctx = await getCloudContext();
+  if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para editar seu nome no grupo.");
+  const cleanName = String(newName || "").trim().slice(0, 48);
+  if (cleanName.length < 1) throw new Error("Informe um nome válido.");
+
+  const uid = ctx.auth.currentUser.uid;
+  const { doc, updateDoc } = ctx.fsMod;
+  await updateDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "members", uid), { displayName: cleanName });
+  try {
+    await updateDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", uid), {
+      displayName: cleanName,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    if (err?.code !== "not-found") throw err;
+  }
+  return cleanName;
 }
 
 export async function fetchGroupMembers(groupId) {
