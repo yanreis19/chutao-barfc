@@ -529,4 +529,15 @@ assert.ok(renderGroupLeaderboardView({ group: null }).includes("Nenhum grupo ati
 assert.ok(html.includes('id="group-leaderboard-panel"') && html.includes('data-tab="groups"') && html.includes('id="tv-group-source"'));
 assert.ok(html.includes('id="active-mode-banner"') && html.includes("btn-mode-save-group") && html.includes("saveActiveGroupPicks") && html.includes("btn-mode-exit-group") && html.includes("MODO OFICIAL (LIVE)"));
 
+// 22) Blindagem AppSec Pacote 1 (ECharts XSS, sem e-mail público, regras endurecidas)
+const bumpSrc = fs.readFileSync(new URL("./src/charts/bump-chart.js", import.meta.url), "utf8");
+const radarSrc = fs.readFileSync(new URL("./src/charts/radar-chart.js", import.meta.url), "utf8");
+const probsSrc = fs.readFileSync(new URL("./src/charts/probs-bar-chart.js", import.meta.url), "utf8");
+assert.ok(bumpSrc.includes('renderMode: "richText"') && radarSrc.includes('renderMode: "richText"') && probsSrc.includes('renderMode: "richText"'));
+const cloudSrc = fs.readFileSync(new URL("./src/services/cloud-sync.js", import.meta.url), "utf8");
+assert.ok(!cloudSrc.includes("currentUser.email") && !cloudSrc.includes("user.email"));
+assert.ok(rulesText.includes("allow list: if resource.data.visibility == \"public\""));
+assert.ok(rulesText.includes("request.resource.data.inviteCode == resource.data.inviteCode"));
+assert.ok(rulesText.includes("rules.cravada <= 20") && rulesText.includes('size() <= 450'));
+
 console.log("OK: todas as verificações passaram.");

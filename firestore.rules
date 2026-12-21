@@ -24,7 +24,7 @@ rules_version = '2';
 //   - ownerId: string (obrigatório, 1..64, imutável)
 //   - adminIds: list (obrigatório, 1..10, deve conter ownerId)
 //   - competitionIds: list (obrigatório, 1..20)
-//   - scoringRules: map (obrigatório, <= 15 chaves; campos conhecidos numéricos)
+//   - scoringRules: map (obrigatório, <= 15 chaves; campos conhecidos numéricos 0..20)
 //   - hideOpenPicks: bool (obrigatório)
 //   - createdAt: string (obrigatório, 1..40, imutável)
 //   - updatedAt: string (opcional, 1..40)
@@ -36,7 +36,7 @@ rules_version = '2';
 //   - joinedAt: string (obrigatório, 1..40, imutável)
 //
 // Subcoleção: /groups/{groupId}/predictions/{predId} (predId == uid)
-//   - picksByCompetition: map (obrigatório, <= 20 chaves)
+//   - picksByCompetition: map (obrigatório, <= 20 chaves; "brasileirao-serie-a-2027" <= 450 entradas)
 //   - updatedAt: string (obrigatório, 1..40)
 //   - displayName: string (opcional, 1..48)
 //
@@ -147,10 +147,10 @@ service cloud.firestore {
     function isValidScoringRules(rules) {
       return rules is map
         && rules.size() <= 15
-        && (!("cravada" in rules) || rules.cravada is number)
-        && (!("vencedor" in rules) || rules.vencedor is number)
-        && (!("isolada" in rules) || rules.isolada is number)
-        && (!("bonusQualifier" in rules) || rules.bonusQualifier is number);
+        && (!("cravada" in rules) || (rules.cravada is number && rules.cravada >= 0 && rules.cravada <= 20))
+        && (!("vencedor" in rules) || (rules.vencedor is number && rules.vencedor >= 0 && rules.vencedor <= 20))
+        && (!("isolada" in rules) || (rules.isolada is number && rules.isolada >= 0 && rules.isolada <= 20))
+        && (!("bonusQualifier" in rules) || (rules.bonusQualifier is number && rules.bonusQualifier >= 0 && rules.bonusQualifier <= 20));
     }
 
     // Valida o schema e os limites de um grupo/bolão.
@@ -219,6 +219,13 @@ service cloud.firestore {
         && data.keys().hasOnly(["picksByCompetition", "updatedAt", "displayName"])
         && data.picksByCompetition is map
         && data.picksByCompetition.size() <= 20
+        && (
+          !("brasileirao-serie-a-2027" in data.picksByCompetition)
+          || (
+            data.picksByCompetition["brasileirao-serie-a-2027"] is map
+            && data.picksByCompetition["brasileirao-serie-a-2027"].size() <= 450
+          )
+        )
         && isValidIsoString(data.updatedAt)
         && (!("displayName" in data) || (
           data.displayName is string
@@ -263,8 +270,15 @@ service cloud.firestore {
 
     // Múltiplos grupos/bolões.
     match /groups/{groupId} {
-      // Grupos públicos podem ser lidos sem login; grupos por convite exigem conta verificada.
-      allow read: if resource.data.visibility == "public" || isSignedIn();
+      // Lookup direto (get) permite grupos públicos sem login e convite por ID para conta verificada.
+      // Checar isSignedIn() primeiro evita erro de desreferência em resource == null (doc inexistente).
+      allow get: if isSignedIn()
+        || (resource != null && resource.data.visibility == "public");
+
+      // Listagem (list) impede enumeração de grupos privados ("invite") por usuários comuns.
+      allow list: if resource.data.visibility == "public"
+        || isProducer()
+        || (isSignedIn() && request.auth.uid in resource.data.adminIds);
 
       // Criação exige usuário autenticado como dono e presente em adminIds.
       allow create: if isSignedIn()
@@ -272,10 +286,11 @@ service cloud.firestore {
         && request.auth.uid in request.resource.data.adminIds
         && isValidGroupData(request.resource.data);
 
-      // Atualização restrita a admins do grupo, mantendo ownerId e createdAt imutáveis.
+      // Atualização restrita a admins do grupo, mantendo ownerId, inviteCode e createdAt imutáveis.
       allow update: if isGroupAdmin(groupId)
         && isValidGroupData(request.resource.data)
         && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.inviteCode == resource.data.inviteCode
         && request.resource.data.createdAt == resource.data.createdAt;
 
       // Exclusão restrita a admins do grupo.
@@ -283,7 +298,26 @@ service cloud.firestore {
 
       // Membros do grupo.
       match /members/{userId} {
-        allow read: if isSignedIn();
+        // get permite checar o próprio doc (ex.: joinGroup antes de entrar), admins, membros ou grupo público.
+        allow get: if isSignedIn() && (
+          request.auth.uid == userId
+          || isGroupAdmin(groupId)
+          || exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid))
+          || (
+            exists(/databases/$(database)/documents/groups/$(groupId))
+            && get(/databases/$(database)/documents/groups/$(groupId)).data.visibility == "public"
+          )
+        );
+
+        // list restringe a lista completa de membros a admins, membros existentes ou grupos públicos.
+        allow list: if isSignedIn() && (
+          isGroupAdmin(groupId)
+          || exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid))
+          || (
+            exists(/databases/$(database)/documents/groups/$(groupId))
+            && get(/databases/$(database)/documents/groups/$(groupId)).data.visibility == "public"
+          )
+        );
 
         // getAfter/existsAfter suporta tanto escrita sequencial quanto batch atômico
         // na criação do grupo + primeiro registro do owner.
@@ -324,8 +358,14 @@ service cloud.firestore {
       }
 
       // Palpites individuais por usuário.
-      // Nota: a trava estrita por horário no banco pode ser adicionada quando
-      // /competitions/{compId} com mapa `kickoffs` estiver populado pelo CI.
+      // Nota de segurança (trava por horário / kickoff):
+      // A trava estrita `request.time < kickoff` por partida exige timestamps
+      // verificados no servidor em /competitions/{compId} (populado por admin/CI).
+      // Além disso, a CEL das Firestore Security Rules não permite iterar chaves
+      // dinâmicas arbitrárias de um mapa (ex.: `picksByCompetition[compId][matchId]`);
+      // portanto, validar cada palpite contra seu respectivo kickoff exige uma
+      // Cloud Function ou migração para documentos individuais por partida
+      // (ex.: /groups/{groupId}/predictions/{uid}/matches/{matchId}).
       match /predictions/{predId} {
         allow read: if isSignedIn() && (
           predId == request.auth.uid

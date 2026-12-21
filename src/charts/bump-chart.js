@@ -44,6 +44,7 @@ export function renderEvolutionSmartView({ evolution, mode = "points" }) {
     textStyle: { fontFamily: tokens.fontBody, color: tokens.textPrimary },
     tooltip: {
       trigger: "axis",
+      renderMode: "richText",
       backgroundColor: tokens.tooltipBg,
       borderColor: tokens.tooltipBorder,
       textStyle: { color: tokens.textPrimary, fontSize: 12 },

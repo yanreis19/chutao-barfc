@@ -4098,8 +4098,7 @@
       const unsubAuth = ctx.authMod.onAuthStateChanged(ctx.auth, (user) => {
         onAuthChange?.(user ? {
           uid: user.uid,
-          email: user.email || "",
-          displayName: user.displayName || user.email || "Produção",
+          displayName: user.displayName || "Produção",
         } : null);
       });
 
@@ -4151,7 +4150,7 @@
             activeCompetitionId: String(payload.activeCompetitionId || "brasileirao-serie-a-2027").slice(0, 80),
             activeRound: Math.max(1, Math.min(100, Math.floor(Number(payload.activeRound) || 1))),
             updatedAt: new Date().toISOString(),
-            updatedBy: String(ctx.auth.currentUser.displayName || ctx.auth.currentUser.email || "Produção").slice(0, 80),
+            updatedBy: String(ctx.auth.currentUser.displayName || "Produção").slice(0, 80),
           };
           await ctx.fsMod.setDoc(ctx.docRef, cleanPayload);
           onSaved?.(cleanPayload);
@@ -4243,9 +4242,12 @@
       const directSnap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, code.toLowerCase()));
       if (directSnap.exists()) return { id: directSnap.id, ...directSnap.data() };
 
-      const constraints = [where("inviteCode", "==", code)];
-      if (!ctx.auth?.currentUser) constraints.push(where("visibility", "==", "public"));
-      const q = query(collection(ctx.db, GROUPS_COLLECTION), ...constraints);
+      // Query secundária restrita a grupos públicos (evita enumeração / permission-denied em grupos por convite).
+      const q = query(
+        collection(ctx.db, GROUPS_COLLECTION),
+        where("inviteCode", "==", code),
+        where("visibility", "==", "public")
+      );
       const snap = await getDocs(q);
       if (snap.empty) return null;
       const first = snap.docs[0];
@@ -5594,6 +5596,7 @@
         textStyle: { fontFamily: tokens.fontBody, color: tokens.textPrimary },
         tooltip: {
           trigger: "axis",
+          renderMode: "richText",
           backgroundColor: tokens.tooltipBg,
           borderColor: tokens.tooltipBorder,
           textStyle: { color: tokens.textPrimary, fontSize: 12 },
@@ -5667,6 +5670,7 @@
         },
         tooltip: {
           trigger: "item",
+          renderMode: "richText",
           backgroundColor: tokens.tooltipBg,
           borderColor: tokens.tooltipBorder,
           textStyle: { color: tokens.textPrimary, fontSize: 12 },
@@ -5721,6 +5725,7 @@
         backgroundColor: "transparent",
         tooltip: {
           trigger: "axis",
+          renderMode: "richText",
           axisPointer: { type: "shadow" },
           backgroundColor: tokens.tooltipBg,
           borderColor: tokens.tooltipBorder,
@@ -5968,7 +5973,7 @@
         badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "🔴 Modo Oficial";
         badge.title = groupState.activeGroup
           ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode}) — não altera o bolão oficial`
-          : `Conectado como ${cloudState.user.email} (publicação no bolão oficial se autorizado)`;
+          : `Conectado como ${cloudState.user.displayName || "conta Google"} (publicação no bolão oficial se autorizado)`;
       } else if (cloudState.status === "live" && cloudState.localOverride) {
         badge.classList.add("local");
         badge.textContent = "✏️ Simulação local";

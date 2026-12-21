@@ -25,6 +25,7 @@ export function renderRadarChartView(containerEl, radarData) {
     },
     tooltip: {
       trigger: "item",
+      renderMode: "richText",
       backgroundColor: tokens.tooltipBg,
       borderColor: tokens.tooltipBorder,
       textStyle: { color: tokens.textPrimary, fontSize: 12 },

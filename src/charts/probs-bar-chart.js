@@ -17,6 +17,7 @@ export function renderProbsBarChartView(containerEl, bars = [], mode = "title") 
     backgroundColor: "transparent",
     tooltip: {
       trigger: "axis",
+      renderMode: "richText",
       axisPointer: { type: "shadow" },
       backgroundColor: tokens.tooltipBg,
       borderColor: tokens.tooltipBorder,

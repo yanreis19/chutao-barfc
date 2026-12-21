@@ -83,9 +83,12 @@ export async function findGroupByCode(rawCode) {
   const directSnap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, code.toLowerCase()));
   if (directSnap.exists()) return { id: directSnap.id, ...directSnap.data() };
 
-  const constraints = [where("inviteCode", "==", code)];
-  if (!ctx.auth?.currentUser) constraints.push(where("visibility", "==", "public"));
-  const q = query(collection(ctx.db, GROUPS_COLLECTION), ...constraints);
+  // Query secundária restrita a grupos públicos (evita enumeração / permission-denied em grupos por convite).
+  const q = query(
+    collection(ctx.db, GROUPS_COLLECTION),
+    where("inviteCode", "==", code),
+    where("visibility", "==", "public")
+  );
   const snap = await getDocs(q);
   if (snap.empty) return null;
   const first = snap.docs[0];

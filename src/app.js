@@ -165,7 +165,7 @@ function updateCloudUI() {
     badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "🔴 Modo Oficial";
     badge.title = groupState.activeGroup
       ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode}) — não altera o bolão oficial`
-      : `Conectado como ${cloudState.user.email} (publicação no bolão oficial se autorizado)`;
+      : `Conectado como ${cloudState.user.displayName || "conta Google"} (publicação no bolão oficial se autorizado)`;
   } else if (cloudState.status === "live" && cloudState.localOverride) {
     badge.classList.add("local");
     badge.textContent = "✏️ Simulação local";

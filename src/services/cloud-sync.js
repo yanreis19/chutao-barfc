@@ -63,8 +63,7 @@ export async function initCloudSync({ onAuthChange, onRemoteDoc, onStatusChange 
   const unsubAuth = ctx.authMod.onAuthStateChanged(ctx.auth, (user) => {
     onAuthChange?.(user ? {
       uid: user.uid,
-      email: user.email || "",
-      displayName: user.displayName || user.email || "Produção",
+      displayName: user.displayName || "Produção",
     } : null);
   });
 
@@ -116,7 +115,7 @@ export function publishCloudStore(payload, { debounceMs = 800, onSaved, onError 
         activeCompetitionId: String(payload.activeCompetitionId || "brasileirao-serie-a-2027").slice(0, 80),
         activeRound: Math.max(1, Math.min(100, Math.floor(Number(payload.activeRound) || 1))),
         updatedAt: new Date().toISOString(),
-        updatedBy: String(ctx.auth.currentUser.displayName || ctx.auth.currentUser.email || "Produção").slice(0, 80),
+        updatedBy: String(ctx.auth.currentUser.displayName || "Produção").slice(0, 80),
       };
       await ctx.fsMod.setDoc(ctx.docRef, cleanPayload);
       onSaved?.(cleanPayload);
