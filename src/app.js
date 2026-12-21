@@ -772,6 +772,11 @@ function renderAnalyticsPanel(comp, picks) {
   const heroChips = [];
   if (fH2h?.total) {
     heroChips.push(`H2H: ${fH2h.wins[fHome.id] || 0}V / ${fH2h.draws || 0}E / ${fH2h.wins[fAway.id] || 0}V`);
+    const last = fH2h.last?.[fH2h.last.length - 1];
+    if (last) heroChips.push(`Últ.: ${last.home} ${last.hg}×${last.ag} ${last.away}`);
+  }
+  if (fHomeStats?.played && fAwayStats?.played) {
+    heroChips.push(`CS: ${fHomeStats.cleanSheets || 0} × ${fAwayStats.cleanSheets || 0}`);
   }
   if (typeof fHomeStats?.possessionPct === "number" && typeof fAwayStats?.possessionPct === "number") {
     heroChips.push(`Posse: ${fHomeStats.possessionPct}% × ${fAwayStats.possessionPct}%`);
@@ -1899,7 +1904,15 @@ async function saveActiveGroupPicks() {
   }
   await withGroupLoading(async () => {
     const customName = groupLbState.groupId === g.id ? groupLbState.myGroupName : "";
-    await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName);
+    const lockedIds = new Set(
+      (state.stats?.lockedMatchIds || []).concat(
+        (getActiveCompetition()?.matches || []).filter((m) => isMatchLocked(m)).map((m) => m.id)
+      )
+    );
+    await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName, {
+      competitionId: state.activeCompetitionId,
+      lockedMatchIds: lockedIds,
+    });
     groupState.dirty = false;
     groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
     showToast(`☁️ Palpites salvos em ${g.name}!`);

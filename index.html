@@ -4323,18 +4323,41 @@
       return { id: user.uid, ...memberData, alreadyMember: false };
     }
 
-    async function saveMemberPrediction(groupId, picksByCompetition = {}, displayNameOverride = "") {
+    function mergePreservingLockedPicks(nextPicksByComp = {}, existingPicksByComp = {}, competitionId = "", lockedMatchIds = new Set()) {
+      if (!lockedMatchIds || !lockedMatchIds.size || !competitionId) return nextPicksByComp;
+      const merged = { ...nextPicksByComp };
+      const nextComp = { ...(nextPicksByComp?.[competitionId] || {}) };
+      const prevComp = existingPicksByComp?.[competitionId] || {};
+      for (const mid of lockedMatchIds) {
+        if (Object.prototype.hasOwnProperty.call(prevComp, mid)) {
+          nextComp[mid] = prevComp[mid];
+        } else {
+          delete nextComp[mid];
+        }
+      }
+      merged[competitionId] = nextComp;
+      return merged;
+    }
+
+    async function saveMemberPrediction(groupId, picksByCompetition = {}, displayNameOverride = "", { competitionId = "", lockedMatchIds = null } = {}) {
       const ctx = await getCloudContext();
       if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para salvar seus palpites no grupo.");
 
       const user = ctx.auth.currentUser;
-      const { doc, setDoc } = ctx.fsMod;
+      const { doc, getDoc, setDoc } = ctx.fsMod;
+      const predRef = doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid);
+      let safePicks = picksByCompetition;
+      if (lockedMatchIds?.size && competitionId) {
+        const existing = await getDoc(predRef);
+        const prevPicks = existing.exists() ? (existing.data()?.picksByCompetition || {}) : {};
+        safePicks = mergePreservingLockedPicks(picksByCompetition, prevPicks, competitionId, lockedMatchIds);
+      }
       const payload = {
-        picksByCompetition,
+        picksByCompetition: safePicks,
         displayName: String(displayNameOverride || user.displayName || "Participante").trim().slice(0, 48),
         updatedAt: new Date().toISOString(),
       };
-      await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid), payload);
+      await setDoc(predRef, payload);
       return payload;
     }
 
@@ -5096,9 +5119,19 @@
         return;
       }
 
-      let pageMatches = filteredMatches;
-      if (clubFilter && filteredMatches.length > CLUB_PAGE_SIZE) {
-        const totalPages = Math.ceil(filteredMatches.length / CLUB_PAGE_SIZE);
+      const sortedMatches = clubFilter
+        ? filteredMatches
+        : [...filteredMatches].sort((a, b) => {
+            const ta = a.date ? Date.parse(a.date) : NaN;
+            const tb = b.date ? Date.parse(b.date) : NaN;
+            if (!Number.isNaN(ta) && !Number.isNaN(tb)) return ta - tb;
+            if (!Number.isNaN(ta)) return -1;
+            if (!Number.isNaN(tb)) return 1;
+            return 0;
+          });
+      let pageMatches = sortedMatches;
+      if (clubFilter && sortedMatches.length > CLUB_PAGE_SIZE) {
+        const totalPages = Math.ceil(sortedMatches.length / CLUB_PAGE_SIZE);
         const curPage = Math.max(1, Math.min(totalPages, Number(clubPage) || 1));
         const start = (curPage - 1) * CLUB_PAGE_SIZE;
         const end = Math.min(start + CLUB_PAGE_SIZE, filteredMatches.length);
@@ -6736,6 +6769,11 @@
       const heroChips = [];
       if (fH2h?.total) {
         heroChips.push(`H2H: ${fH2h.wins[fHome.id] || 0}V / ${fH2h.draws || 0}E / ${fH2h.wins[fAway.id] || 0}V`);
+        const last = fH2h.last?.[fH2h.last.length - 1];
+        if (last) heroChips.push(`Últ.: ${last.home} ${last.hg}×${last.ag} ${last.away}`);
+      }
+      if (fHomeStats?.played && fAwayStats?.played) {
+        heroChips.push(`CS: ${fHomeStats.cleanSheets || 0} × ${fAwayStats.cleanSheets || 0}`);
       }
       if (typeof fHomeStats?.possessionPct === "number" && typeof fAwayStats?.possessionPct === "number") {
         heroChips.push(`Posse: ${fHomeStats.possessionPct}% × ${fAwayStats.possessionPct}%`);
@@ -7863,7 +7901,15 @@
       }
       await withGroupLoading(async () => {
         const customName = groupLbState.groupId === g.id ? groupLbState.myGroupName : "";
-        await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName);
+        const lockedIds = new Set(
+          (state.stats?.lockedMatchIds || []).concat(
+            (getActiveCompetition()?.matches || []).filter((m) => isMatchLocked(m)).map((m) => m.id)
+          )
+        );
+        await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName, {
+          competitionId: state.activeCompetitionId,
+          lockedMatchIds: lockedIds,
+        });
         groupState.dirty = false;
         groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
         showToast(`☁️ Palpites salvos em ${g.name}!`);

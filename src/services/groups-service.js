@@ -118,18 +118,41 @@ export async function joinGroup(groupId, displayNameOverride = "") {
   return { id: user.uid, ...memberData, alreadyMember: false };
 }
 
-export async function saveMemberPrediction(groupId, picksByCompetition = {}, displayNameOverride = "") {
+export function mergePreservingLockedPicks(nextPicksByComp = {}, existingPicksByComp = {}, competitionId = "", lockedMatchIds = new Set()) {
+  if (!lockedMatchIds || !lockedMatchIds.size || !competitionId) return nextPicksByComp;
+  const merged = { ...nextPicksByComp };
+  const nextComp = { ...(nextPicksByComp?.[competitionId] || {}) };
+  const prevComp = existingPicksByComp?.[competitionId] || {};
+  for (const mid of lockedMatchIds) {
+    if (Object.prototype.hasOwnProperty.call(prevComp, mid)) {
+      nextComp[mid] = prevComp[mid];
+    } else {
+      delete nextComp[mid];
+    }
+  }
+  merged[competitionId] = nextComp;
+  return merged;
+}
+
+export async function saveMemberPrediction(groupId, picksByCompetition = {}, displayNameOverride = "", { competitionId = "", lockedMatchIds = null } = {}) {
   const ctx = await getCloudContext();
   if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para salvar seus palpites no grupo.");
 
   const user = ctx.auth.currentUser;
-  const { doc, setDoc } = ctx.fsMod;
+  const { doc, getDoc, setDoc } = ctx.fsMod;
+  const predRef = doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid);
+  let safePicks = picksByCompetition;
+  if (lockedMatchIds?.size && competitionId) {
+    const existing = await getDoc(predRef);
+    const prevPicks = existing.exists() ? (existing.data()?.picksByCompetition || {}) : {};
+    safePicks = mergePreservingLockedPicks(picksByCompetition, prevPicks, competitionId, lockedMatchIds);
+  }
   const payload = {
-    picksByCompetition,
+    picksByCompetition: safePicks,
     displayName: String(displayNameOverride || user.displayName || "Participante").trim().slice(0, 48),
     updatedAt: new Date().toISOString(),
   };
-  await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid), payload);
+  await setDoc(predRef, payload);
   return payload;
 }
 

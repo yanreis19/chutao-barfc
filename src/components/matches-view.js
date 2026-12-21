@@ -117,9 +117,19 @@ export function renderMatchesView({
     return;
   }
 
-  let pageMatches = filteredMatches;
-  if (clubFilter && filteredMatches.length > CLUB_PAGE_SIZE) {
-    const totalPages = Math.ceil(filteredMatches.length / CLUB_PAGE_SIZE);
+  const sortedMatches = clubFilter
+    ? filteredMatches
+    : [...filteredMatches].sort((a, b) => {
+        const ta = a.date ? Date.parse(a.date) : NaN;
+        const tb = b.date ? Date.parse(b.date) : NaN;
+        if (!Number.isNaN(ta) && !Number.isNaN(tb)) return ta - tb;
+        if (!Number.isNaN(ta)) return -1;
+        if (!Number.isNaN(tb)) return 1;
+        return 0;
+      });
+  let pageMatches = sortedMatches;
+  if (clubFilter && sortedMatches.length > CLUB_PAGE_SIZE) {
+    const totalPages = Math.ceil(sortedMatches.length / CLUB_PAGE_SIZE);
     const curPage = Math.max(1, Math.min(totalPages, Number(clubPage) || 1));
     const start = (curPage - 1) * CLUB_PAGE_SIZE;
     const end = Math.min(start + CLUB_PAGE_SIZE, filteredMatches.length);

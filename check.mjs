@@ -52,6 +52,7 @@ import {
   normalizeInviteCode,
   generateInviteCode,
   isValidInviteCode,
+  mergePreservingLockedPicks,
 } from "./src/services/groups-service.js";
 import {
   getInviteCodeFromSearch,
@@ -64,6 +65,7 @@ import {
 } from "./src/components/group-leaderboard-view.js";
 import {
   computeDerivedStats,
+  computeLockedMatchIds,
   buildStatsPayload,
   h2hKey,
 } from "./scripts/sync-stats.mjs";
@@ -618,5 +620,21 @@ assert.equal(simPayload.source, "derived-local+espn");
 assert.equal(computeClubRadarMetrics("FLA", "PAL", comp, {}, teamsById).mode, "simulated");
 assert.equal(computeClubRadarMetrics("FLA", "PAL", comp, {}, teamsById, simPayload).mode, "real");
 assert.ok(fs.existsSync(new URL("./data/stats.json", import.meta.url)));
+
+// 26) Itens 1, 3 e 5: ordenação cronológica, H2H/CS no Hero Duel e preservação de palpites travados
+assert.deepEqual(computeLockedMatchIds(statsComp), ["1-FLA-PAL", "2-PAL-FLA"]);
+assert.deepEqual(
+  computeLockedMatchIds({ matches: [{ id: "m-past", status: "SCHEDULED", date: "2020-01-01T00:00:00Z" }, { id: "m-future", status: "SCHEDULED", date: "2099-01-01T00:00:00Z" }] }, Date.parse("2027-01-01T00:00:00Z")),
+  ["m-past"]
+);
+const guarded = mergePreservingLockedPicks(
+  { "gami-2027": { "1-A-B": { home: "9", away: "9" }, "4-B-A": { home: "1", away: "0" } } },
+  { "gami-2027": { "1-A-B": { home: "2", away: "1" } } },
+  "gami-2027",
+  new Set(["1-A-B"])
+);
+assert.deepEqual(guarded["gami-2027"]["1-A-B"], { home: "2", away: "1" });
+assert.deepEqual(guarded["gami-2027"]["4-B-A"], { home: "1", away: "0" });
+assert.ok(html.includes("Date.parse(a.date)") && html.includes("Últ.:") && html.includes("CS: "));
 
 console.log("OK: todas as verificações passaram.");

@@ -125,9 +125,23 @@ export async function fetchEspnClubStats(expectedSeason, knownIds = new Set()) {
   return out;
 }
 
-export function buildStatsPayload({ competition, teams = [], espnClubStats = {}, prevStats = null }) {
+export function computeLockedMatchIds(competition, nowMs = Date.now()) {
+  return (competition?.matches || [])
+    .filter((m) => {
+      if (m.status === "LIVE" || m.status === "FINISHED") return true;
+      if (m.status === "SCHEDULED" && m.date) {
+        const ts = Date.parse(m.date);
+        return !Number.isNaN(ts) && nowMs >= ts;
+      }
+      return false;
+    })
+    .map((m) => m.id);
+}
+
+export function buildStatsPayload({ competition, teams = [], espnClubStats = {}, prevStats = null, nowMs = Date.now() }) {
   const teamIds = teams.map((t) => t.id);
   const { clubs, h2h } = computeDerivedStats(competition, teamIds);
+  const lockedMatchIds = computeLockedMatchIds(competition, nowMs);
   let hasEspn = false;
   for (const [id, club] of Object.entries(clubs)) {
     const ext = espnClubStats[id] || prevStats?.clubs?.[id];
@@ -142,6 +156,7 @@ export function buildStatsPayload({ competition, teams = [], espnClubStats = {},
   return {
     season: competition?.season || 2027,
     source: hasEspn ? "derived-local+espn" : "derived-local",
+    lockedMatchIds,
     clubs,
     h2h,
   };
@@ -154,7 +169,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const espnClubStats = await fetchEspnClubStats(comp.season || 2027, new Set(teams.map((t) => t.id)));
   const payload = buildStatsPayload({ competition: comp, teams, espnClubStats, prevStats: prev });
   const compareNext = JSON.stringify(payload);
-  const comparePrev = prev ? JSON.stringify({ season: prev.season, source: prev.source, clubs: prev.clubs, h2h: prev.h2h }) : null;
+  const comparePrev = prev ? JSON.stringify({ season: prev.season, source: prev.source, lockedMatchIds: prev.lockedMatchIds || [], clubs: prev.clubs, h2h: prev.h2h }) : null;
   if (compareNext === comparePrev) {
     console.log("[sync-stats] Sem alterações em data/stats.json.");
   } else {
