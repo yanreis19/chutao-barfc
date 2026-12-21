@@ -78,6 +78,7 @@
         <details class="more-menu" id="more-actions">
           <summary class="btn btn-surface" aria-label="Mais ações">⋮ Mais</summary>
           <div class="more-menu-panel">
+            <button type="button" class="more-menu-item" id="btn-menu-groups">👥 Meus Grupos</button>
             <button type="button" class="more-menu-item" id="btn-menu-auth">🔐 Área da Produção (Login)</button>
             <hr class="menu-sep" />
             <button type="button" class="more-menu-item" id="btn-menu-tv">📺 Abrir Tela TV (nova aba)</button>
@@ -246,6 +247,14 @@
       <button type="button" class="btn btn-surface btn-icon" id="btn-close-legal" aria-label="Fechar">✕</button>
     </div>
     <div class="legal-dialog-body" id="legal-dialog-body"></div>
+  </dialog>
+
+  <dialog class="legal-dialog groups-dialog" id="groups-dialog" aria-labelledby="groups-dialog-title">
+    <div class="legal-dialog-head">
+      <h2 id="groups-dialog-title">👥 Meus Grupos do Bolão</h2>
+      <button type="button" class="btn btn-surface btn-icon" id="btn-close-groups" aria-label="Fechar">✕</button>
+    </div>
+    <div class="legal-dialog-body" id="groups-dialog-body"></div>
   </dialog>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>

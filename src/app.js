@@ -39,6 +39,18 @@ import {
   signOutProducer,
   publishCloudStore,
 } from "./services/cloud-sync.js";
+import {
+  normalizeInviteCode,
+  createGroup,
+  findGroupByCode,
+  joinGroup,
+  saveMemberPrediction,
+} from "./services/groups-service.js";
+import {
+  getInviteCodeFromSearch,
+  buildGroupInviteUrl,
+  renderGroupModalBody,
+} from "./components/group-modal.js";
 import { runViewTransition, animateStandingsReorder } from "./animations/broadcast-motion.js";
 import { renderTeamLogo } from "./components/team-logo.js";
 import { renderStandingsView } from "./components/standings-view.js";
@@ -111,7 +123,7 @@ function updateCloudUI() {
   const backBtn = document.getElementById("btn-back-to-cloud");
   if (authBtn) {
     authBtn.textContent = cloudState.user
-      ? `🚪 Sair da Produção (${cloudState.user.displayName})`
+      ? `🚪 Sair (${cloudState.user.displayName})`
       : "🔐 Área da Produção (Login)";
   }
   if (backBtn) {
@@ -121,8 +133,10 @@ function updateCloudUI() {
   badge.classList.remove("live", "producer", "offline", "local");
   if (cloudState.user) {
     badge.classList.add("producer");
-    badge.textContent = "🔓 Produção";
-    badge.title = `Editando e publicando na nuvem como ${cloudState.user.email}`;
+    badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "👤 Conectado";
+    badge.title = groupState.activeGroup
+      ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode})`
+      : `Conectado como ${cloudState.user.email} (grupos e edição oficial se autorizado)`;
   } else if (cloudState.status === "live" && cloudState.localOverride) {
     badge.classList.add("local");
     badge.textContent = "✏️ Simulação local";
@@ -165,7 +179,7 @@ function applyCloudDoc(docData, { force = false } = {}) {
 function persistStore(store, opts = {}) {
   const ok = saveStore(store, { ...opts, onFeedback: showSaveFeedback });
   if (!opts.fromCloud && !opts.silent) {
-    if (cloudState.user) {
+    if (cloudState.user && !groupState.activeGroup) {
       publishCloudStore(
         {
           users: store.users,
@@ -1575,6 +1589,296 @@ document.getElementById("btn-back-to-cloud")?.addEventListener("click", () => {
   showToast("↩️ Dados oficiais da nuvem restaurados!");
 });
 
+const GROUPS_PREFS_KEY = "barfc_groups_v1";
+function loadGroupPrefs() {
+  try {
+    if (typeof localStorage === "undefined") return { activeGroupId: null, recentGroups: [] };
+    const raw = JSON.parse(localStorage.getItem(GROUPS_PREFS_KEY) || "null");
+    if (!raw || typeof raw !== "object") return { activeGroupId: null, recentGroups: [] };
+    return {
+      activeGroupId: typeof raw.activeGroupId === "string" ? raw.activeGroupId : null,
+      recentGroups: Array.isArray(raw.recentGroups) ? raw.recentGroups.filter((g) => g?.id && g?.name && g?.inviteCode).slice(0, 12) : [],
+    };
+  } catch {
+    return { activeGroupId: null, recentGroups: [] };
+  }
+}
+const savedGroupPrefs = loadGroupPrefs();
+const groupState = {
+  recentGroups: savedGroupPrefs.recentGroups,
+  activeGroup: savedGroupPrefs.recentGroups.find((g) => g.id === savedGroupPrefs.activeGroupId) || null,
+  pendingInviteCode: typeof location !== "undefined" ? getInviteCodeFromSearch(location.search) : "",
+  pendingInviteGroup: null,
+  loading: false,
+  error: "",
+  statusMsg: "",
+};
+
+function saveGroupPrefs() {
+  try {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(GROUPS_PREFS_KEY, JSON.stringify({
+      activeGroupId: groupState.activeGroup?.id || null,
+      recentGroups: groupState.recentGroups.slice(0, 12),
+    }));
+  } catch {
+    // Ignora armazenamento bloqueado
+  }
+}
+
+function rememberGroup(group) {
+  if (!group?.id) return;
+  const entry = {
+    id: group.id,
+    name: String(group.name || group.id).slice(0, 48),
+    inviteCode: String(group.inviteCode || group.id).toUpperCase().slice(0, 16),
+    visibility: group.visibility === "public" ? "public" : "invite",
+    hideOpenPicks: Boolean(group.hideOpenPicks),
+  };
+  groupState.recentGroups = [entry, ...groupState.recentGroups.filter((g) => g.id !== entry.id)].slice(0, 12);
+  groupState.activeGroup = entry;
+  saveGroupPrefs();
+  updateCloudUI();
+}
+
+function clearInviteQueryParam() {
+  if (typeof location === "undefined" || typeof history === "undefined" || !history.replaceState) return;
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("grupo");
+    u.searchParams.delete("group");
+    history.replaceState(null, "", `${u.pathname}${u.search}${u.hash}`);
+  } catch {
+    // Ignora URL inválida (ex.: file://)
+  }
+}
+
+function renderGroupsModal() {
+  const bodyEl = document.getElementById("groups-dialog-body");
+  if (!bodyEl) return;
+  const cloudAvailable = typeof location !== "undefined" && (location.protocol === "https:" || location.protocol === "http:");
+  bodyEl.innerHTML = renderGroupModalBody({
+    user: cloudState.user,
+    activeGroup: groupState.activeGroup,
+    recentGroups: groupState.recentGroups,
+    pendingInviteGroup: groupState.pendingInviteGroup,
+    pendingInviteCode: groupState.pendingInviteCode,
+    loading: groupState.loading,
+    error: groupState.error,
+    statusMsg: groupState.statusMsg,
+    cloudAvailable,
+  });
+}
+
+function openGroupsDialog() {
+  const dlg = document.getElementById("groups-dialog");
+  if (!dlg) return;
+  renderGroupsModal();
+  if (!dlg.open) {
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
+  }
+}
+
+async function resolvePendingInvite(code, { openModal = false } = {}) {
+  const clean = normalizeInviteCode(code);
+  if (!clean) return;
+  groupState.pendingInviteCode = clean;
+  groupState.pendingInviteGroup = null;
+  groupState.error = "";
+  groupState.statusMsg = "";
+  groupState.loading = true;
+  if (openModal) openGroupsDialog();
+  else renderGroupsModal();
+  try {
+    const found = await findGroupByCode(clean);
+    groupState.pendingInviteGroup = found;
+  } catch (err) {
+    groupState.error = err?.code === "permission-denied"
+      ? "Faça login com Google para acessar grupos por convite."
+      : (err?.message || "Não foi possível buscar este grupo agora.");
+  } finally {
+    groupState.loading = false;
+    renderGroupsModal();
+  }
+}
+
+document.getElementById("btn-menu-groups")?.addEventListener("click", () => {
+  groupState.error = "";
+  groupState.statusMsg = "";
+  openGroupsDialog();
+});
+document.getElementById("btn-close-groups")?.addEventListener("click", () => {
+  const dlg = document.getElementById("groups-dialog");
+  if (dlg?.close) dlg.close();
+  else dlg?.removeAttribute("open");
+});
+
+document.getElementById("groups-dialog-body")?.addEventListener("click", async (e) => {
+  const btn = e.target.closest?.("button");
+  if (!btn) return;
+  groupState.error = "";
+  groupState.statusMsg = "";
+
+  if (btn.id === "btn-group-signin") {
+    try {
+      const user = await signInProducer();
+      showToast(`👤 Conectado como ${user.displayName || "Participante"}`);
+      groupState.statusMsg = "Login realizado com sucesso!";
+      if (groupState.pendingInviteCode && !groupState.pendingInviteGroup) {
+        await resolvePendingInvite(groupState.pendingInviteCode);
+        return;
+      }
+    } catch (err) {
+      if (err?.code !== "auth/popup-closed-by-user") {
+        groupState.error = "Não foi possível concluir o login Google.";
+      }
+    }
+    renderGroupsModal();
+    return;
+  }
+
+  if (btn.id === "btn-group-signout") {
+    await signOutProducer();
+    groupState.statusMsg = "Sessão encerrada.";
+    renderGroupsModal();
+    return;
+  }
+
+  if (btn.id === "btn-group-accept-invite") {
+    const g = groupState.pendingInviteGroup;
+    if (!g) return;
+    groupState.loading = true;
+    renderGroupsModal();
+    try {
+      await joinGroup(g.id, getActiveUser()?.name || "");
+      rememberGroup(g);
+      groupState.pendingInviteGroup = null;
+      groupState.pendingInviteCode = "";
+      clearInviteQueryParam();
+      groupState.statusMsg = `Você entrou no grupo "${g.name}"!`;
+      showToast(`👥 Entrou em ${g.name}!`);
+    } catch (err) {
+      groupState.error = err?.message || "Erro ao entrar no grupo.";
+    } finally {
+      groupState.loading = false;
+      renderGroupsModal();
+    }
+    return;
+  }
+
+  if (btn.id === "btn-group-dismiss-invite") {
+    groupState.pendingInviteGroup = null;
+    groupState.pendingInviteCode = "";
+    clearInviteQueryParam();
+    renderGroupsModal();
+    return;
+  }
+
+  if (btn.id === "btn-group-deactivate") {
+    groupState.activeGroup = null;
+    saveGroupPrefs();
+    updateCloudUI();
+    groupState.statusMsg = "Voltando ao bolão principal.";
+    renderGroupsModal();
+    return;
+  }
+
+  if (btn.id === "btn-group-copy-invite") {
+    const code = btn.dataset.code || groupState.activeGroup?.inviteCode || "";
+    const url = buildGroupInviteUrl(typeof location !== "undefined" ? location.href : "", code);
+    await copyTextWithFeedback(url, "🔗 Link de convite copiado!", "Copie o link de convite do grupo:");
+    return;
+  }
+
+  if (btn.id === "btn-group-save-picks") {
+    const g = groupState.activeGroup;
+    if (!g) return;
+    groupState.loading = true;
+    renderGroupsModal();
+    try {
+      const picksByCompetition = getActiveUser()?.picksByCompetition || {};
+      await saveMemberPrediction(g.id, picksByCompetition);
+      groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
+      showToast(`☁️ Palpites salvos em ${g.name}!`);
+    } catch (err) {
+      groupState.error = err?.message || "Erro ao salvar palpites no grupo.";
+    } finally {
+      groupState.loading = false;
+      renderGroupsModal();
+    }
+    return;
+  }
+
+  if (btn.dataset.groupActivate) {
+    const found = groupState.recentGroups.find((g) => g.id === btn.dataset.groupActivate);
+    if (found) {
+      groupState.activeGroup = found;
+      saveGroupPrefs();
+      updateCloudUI();
+      groupState.statusMsg = `Grupo "${found.name}" ativado.`;
+      renderGroupsModal();
+    }
+    return;
+  }
+
+  if (btn.dataset.groupRemove) {
+    const id = btn.dataset.groupRemove;
+    groupState.recentGroups = groupState.recentGroups.filter((g) => g.id !== id);
+    if (groupState.activeGroup?.id === id) groupState.activeGroup = null;
+    saveGroupPrefs();
+    updateCloudUI();
+    renderGroupsModal();
+  }
+});
+
+document.getElementById("groups-dialog-body")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  groupState.error = "";
+  groupState.statusMsg = "";
+
+  if (e.target.id === "form-group-join") {
+    const code = normalizeInviteCode(document.getElementById("input-group-code")?.value || "");
+    if (code.length < 4) {
+      groupState.error = "Informe um código com pelo menos 4 caracteres.";
+      renderGroupsModal();
+      return;
+    }
+    await resolvePendingInvite(code);
+    return;
+  }
+
+  if (e.target.id === "form-group-create") {
+    const name = (document.getElementById("input-group-name")?.value || "").trim();
+    const inviteCode = document.getElementById("input-group-custom-code")?.value || "";
+    const visibility = document.getElementById("select-group-visibility")?.value || "invite";
+    const hideOpenPicks = Boolean(document.getElementById("check-group-hide-picks")?.checked);
+    groupState.loading = true;
+    renderGroupsModal();
+    try {
+      const created = await createGroup({
+        name,
+        inviteCode,
+        visibility,
+        competitionIds: [state.activeCompetitionId],
+        hideOpenPicks,
+      });
+      rememberGroup(created);
+      groupState.pendingInviteCode = "";
+      groupState.pendingInviteGroup = null;
+      groupState.statusMsg = `Grupo "${created.name}" criado! Código: ${created.inviteCode}`;
+      showToast(`🎉 Grupo ${created.name} criado!`);
+    } catch (err) {
+      groupState.error = err?.code === "permission-denied"
+        ? "Não foi possível criar (código já em uso ou sem permissão)."
+        : (err?.message || "Erro ao criar grupo.");
+    } finally {
+      groupState.loading = false;
+      renderGroupsModal();
+    }
+  }
+});
+
 document.getElementById("btn-menu-auth")?.addEventListener("click", async () => {
   try {
     if (cloudState.user) {
@@ -1613,6 +1917,7 @@ if (state.tvMode && liveChannel) {
       cloudState.user = user;
       if (user) cloudState.localOverride = false;
       updateCloudUI();
+      if (document.getElementById("groups-dialog")?.open) renderGroupsModal();
     },
     onRemoteDoc: (docData) => {
       cloudState.lastDoc = docData;
@@ -1620,4 +1925,7 @@ if (state.tvMode && liveChannel) {
       updateCloudUI();
     },
   });
+  if (groupState.pendingInviteCode) {
+    resolvePendingInvite(groupState.pendingInviteCode, { openModal: true });
+  }
 }

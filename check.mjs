@@ -54,6 +54,11 @@ import {
   isValidInviteCode,
 } from "./src/services/groups-service.js";
 import {
+  getInviteCodeFromSearch,
+  buildGroupInviteUrl,
+  renderGroupModalBody,
+} from "./src/components/group-modal.js";
+import {
   normalizeFootballData,
   normalizeApiFootball,
   normalizeEspnScoreboard,
@@ -482,5 +487,15 @@ assert.equal(isValidInviteCode("AB"), false);
 assert.equal(isValidInviteCode(generateInviteCode("BAR FC")), true);
 assert.ok(rulesText.includes("match /groups/{groupId}") && rulesText.includes("match /members/{userId}") && rulesText.includes("match /predictions/{predId}") && rulesText.includes("match /snapshots/leaderboard"));
 assert.ok(html.includes("findGroupByCode") && html.includes("saveMemberPrediction"));
+
+// 20) Etapa 2 Multi-Grupo: modal, convite via URL e escape XSS
+assert.equal(getInviteCodeFromSearch("?grupo=Resenha%2026!"), "RESENHA26");
+assert.equal(getInviteCodeFromSearch("?foo=bar"), "");
+assert.equal(buildGroupInviteUrl("https://yanreis19.github.io/chutao-barfc/#abc", "resenha 26"), "https://yanreis19.github.io/chutao-barfc/?grupo=RESENHA26");
+const modalOut = renderGroupModalBody({ user: null, pendingInviteCode: "RESENHA26", pendingInviteGroup: { id: "resenha26", name: "<img src=x>", inviteCode: "RESENHA26", hideOpenPicks: false } });
+assert.ok(modalOut.includes("Entrar com Google") && modalOut.includes("&lt;img src=x&gt;") && !modalOut.includes("<img src=x>"));
+const modalActive = renderGroupModalBody({ user: { uid: "u1", displayName: "Yan" }, activeGroup: { id: "resenha26", name: "Resenha", inviteCode: "RESENHA26", visibility: "invite", hideOpenPicks: true }, recentGroups: [{ id: "resenha26", name: "Resenha", inviteCode: "RESENHA26" }] });
+assert.ok(modalActive.includes("btn-group-save-picks") && modalActive.includes("btn-group-copy-invite") && modalActive.includes("RESENHA26"));
+assert.ok(html.includes('id="groups-dialog"') && html.includes('id="btn-menu-groups"') && html.includes("resolvePendingInvite"));
 
 console.log("OK: todas as verificações passaram.");
