@@ -1665,6 +1665,16 @@ function saveGroupPrefs() {
   }
 }
 
+function setActiveGroup(group) {
+  groupState.activeGroup = group || null;
+  if (!group || groupLbState.groupId !== group.id) {
+    Object.assign(groupLbState, { groupId: null, rows: [], source: "empty", updatedAt: "", error: "", isAdmin: false });
+  }
+  saveGroupPrefs();
+  renderTvGroupSelect();
+  updateCloudUI();
+}
+
 function rememberGroup(group) {
   if (!group?.id) return;
   const entry = {
@@ -1673,12 +1683,11 @@ function rememberGroup(group) {
     inviteCode: String(group.inviteCode || group.id).toUpperCase().slice(0, 16),
     visibility: group.visibility === "public" ? "public" : "invite",
     hideOpenPicks: Boolean(group.hideOpenPicks),
+    ownerId: typeof group.ownerId === "string" ? group.ownerId : "",
+    scoringRules: group.scoringRules && typeof group.scoringRules === "object" ? group.scoringRules : null,
   };
   groupState.recentGroups = [entry, ...groupState.recentGroups.filter((g) => g.id !== entry.id)].slice(0, 12);
-  groupState.activeGroup = entry;
-  saveGroupPrefs();
-  renderTvGroupSelect();
-  updateCloudUI();
+  setActiveGroup(entry);
 }
 
 function clearInviteQueryParam() {
@@ -1720,38 +1729,55 @@ function openGroupsDialog() {
   }
 }
 
-async function resolvePendingInvite(code, { openModal = false } = {}) {
-  const clean = normalizeInviteCode(code);
-  if (!clean) return;
-  groupState.pendingInviteCode = clean;
-  groupState.pendingInviteGroup = null;
+async function withGroupLoading(fn, { openModal = false, mapError = null } = {}) {
   groupState.error = "";
   groupState.statusMsg = "";
   groupState.loading = true;
   if (openModal) openGroupsDialog();
   else renderGroupsModal();
   try {
-    const found = await findGroupByCode(clean);
-    groupState.pendingInviteGroup = found;
+    await fn();
   } catch (err) {
-    groupState.error = err?.code === "permission-denied"
-      ? "Faça login com Google para acessar grupos por convite."
-      : (err?.message || "Não foi possível buscar este grupo agora.");
+    groupState.error = mapError ? mapError(err) : (err?.message || "Não foi possível concluir a operação.");
   } finally {
     groupState.loading = false;
     renderGroupsModal();
   }
 }
 
-  const groupLbState = {
-    groupId: null,
-    rows: [],
-    source: "empty",
-    updatedAt: "",
-    loading: false,
-    error: "",
-    isAdmin: false,
-  };
+async function resolvePendingInvite(code, { openModal = false } = {}) {
+  const clean = normalizeInviteCode(code);
+  if (!clean) return;
+  groupState.pendingInviteCode = clean;
+  groupState.pendingInviteGroup = null;
+  await withGroupLoading(
+    async () => {
+      groupState.pendingInviteGroup = await findGroupByCode(clean);
+    },
+    {
+      openModal,
+      mapError: (err) => (err?.code === "permission-denied"
+        ? "Faça login com Google para acessar grupos por convite."
+        : (err?.message || "Não foi possível buscar este grupo agora.")),
+    }
+  );
+}
+
+const groupLbState = {
+  groupId: null,
+  rows: [],
+  source: "empty",
+  updatedAt: "",
+  loading: false,
+  error: "",
+  isAdmin: false,
+};
+
+function applyLbSnapshot(snap) {
+  groupLbState.rows = Array.isArray(snap?.rows) ? snap.rows : [];
+  groupLbState.updatedAt = snap?.updatedAt || "";
+  groupLbState.source = snap ? "snapshot" : "empty";
+}
 
 function renderTvGroupSelect() {
   const sel = document.getElementById("tv-group-source");
@@ -1769,13 +1795,15 @@ async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferS
   groupLbState.loading = true;
   groupLbState.error = "";
   renderUserBarAndRanking();
-  try {
-    const isLikelyOwner = Boolean(cloudState.user && group.ownerId && group.ownerId === cloudState.user.uid);
+  const isLikelyOwner = Boolean(cloudState.user && group.ownerId && group.ownerId === cloudState.user.uid);
+  const loadFallbackSnapshot = async () => {
     const snap = await fetchGroupLeaderboardSnapshot(group.id);
+    applyLbSnapshot(snap);
+    return Boolean(snap);
+  };
+  try {
     if (preferSnapshot || (group.hideOpenPicks && !cloudState.user)) {
-      groupLbState.rows = Array.isArray(snap?.rows) ? snap.rows : [];
-      groupLbState.updatedAt = snap?.updatedAt || "";
-      groupLbState.source = snap ? "snapshot" : "empty";
+      await loadFallbackSnapshot();
       groupLbState.isAdmin = isLikelyOwner || Boolean(cloudState.user && Array.isArray(group.adminIds) && group.adminIds.includes(cloudState.user.uid));
       return;
     }
@@ -1785,33 +1813,20 @@ async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferS
     groupLbState.isAdmin = isAdmin;
     const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
     if (preds.length || members.length) {
-      const comp = getActiveCompetition();
       groupLbState.rows = buildGroupLeaderboardRows({
         members,
         predictions: preds,
-        competition: comp,
+        competition: getActiveCompetition(),
         scoringRules: group.scoringRules || null,
       });
       groupLbState.source = "live";
       groupLbState.updatedAt = new Date().toISOString();
-    } else if (snap) {
-      groupLbState.rows = Array.isArray(snap.rows) ? snap.rows : [];
-      groupLbState.updatedAt = snap.updatedAt || "";
-      groupLbState.source = "snapshot";
     } else {
-      groupLbState.rows = [];
-      groupLbState.source = "empty";
-      groupLbState.updatedAt = "";
+      await loadFallbackSnapshot();
     }
   } catch (err) {
     try {
-      const snap = await fetchGroupLeaderboardSnapshot(group.id);
-      if (snap) {
-        groupLbState.rows = Array.isArray(snap.rows) ? snap.rows : [];
-        groupLbState.updatedAt = snap.updatedAt || "";
-        groupLbState.source = "snapshot";
-        return;
-      }
+      if (await loadFallbackSnapshot()) return;
     } catch {
       // ignora fallback secundário
     }
@@ -1925,9 +1940,7 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   if (btn.id === "btn-group-accept-invite") {
     const g = groupState.pendingInviteGroup;
     if (!g) return;
-    groupState.loading = true;
-    renderGroupsModal();
-    try {
+    await withGroupLoading(async () => {
       await joinGroup(g.id, getActiveUser()?.name || "");
       rememberGroup(g);
       groupState.pendingInviteGroup = null;
@@ -1935,12 +1948,7 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
       clearInviteQueryParam();
       groupState.statusMsg = `Você entrou no grupo "${g.name}"!`;
       showToast(`👥 Entrou em ${g.name}!`);
-    } catch (err) {
-      groupState.error = err?.message || "Erro ao entrar no grupo.";
-    } finally {
-      groupState.loading = false;
-      renderGroupsModal();
-    }
+    });
     return;
   }
 
@@ -1953,9 +1961,7 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   }
 
   if (btn.id === "btn-group-deactivate") {
-    groupState.activeGroup = null;
-    saveGroupPrefs();
-    updateCloudUI();
+    setActiveGroup(null);
     groupState.statusMsg = "Voltando ao bolão principal.";
     renderGroupsModal();
     return;
@@ -1971,28 +1977,18 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   if (btn.id === "btn-group-save-picks") {
     const g = groupState.activeGroup;
     if (!g) return;
-    groupState.loading = true;
-    renderGroupsModal();
-    try {
-      const picksByCompetition = getActiveUser()?.picksByCompetition || {};
-      await saveMemberPrediction(g.id, picksByCompetition);
+    await withGroupLoading(async () => {
+      await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {});
       groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
       showToast(`☁️ Palpites salvos em ${g.name}!`);
-    } catch (err) {
-      groupState.error = err?.message || "Erro ao salvar palpites no grupo.";
-    } finally {
-      groupState.loading = false;
-      renderGroupsModal();
-    }
+    });
     return;
   }
 
   if (btn.dataset.groupActivate) {
     const found = groupState.recentGroups.find((g) => g.id === btn.dataset.groupActivate);
     if (found) {
-      groupState.activeGroup = found;
-      saveGroupPrefs();
-      updateCloudUI();
+      setActiveGroup(found);
       groupState.statusMsg = `Grupo "${found.name}" ativado.`;
       renderGroupsModal();
     }
@@ -2002,9 +1998,11 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   if (btn.dataset.groupRemove) {
     const id = btn.dataset.groupRemove;
     groupState.recentGroups = groupState.recentGroups.filter((g) => g.id !== id);
-    if (groupState.activeGroup?.id === id) groupState.activeGroup = null;
-    saveGroupPrefs();
-    updateCloudUI();
+    if (state.tvGroupSource === id) {
+      state.tvGroupSource = "studio";
+      state.tvGroupSnapshot = null;
+    }
+    setActiveGroup(groupState.activeGroup?.id === id ? null : groupState.activeGroup);
     renderGroupsModal();
   }
 });
@@ -2030,29 +2028,27 @@ document.getElementById("groups-dialog-body")?.addEventListener("submit", async 
     const inviteCode = document.getElementById("input-group-custom-code")?.value || "";
     const visibility = document.getElementById("select-group-visibility")?.value || "invite";
     const hideOpenPicks = Boolean(document.getElementById("check-group-hide-picks")?.checked);
-    groupState.loading = true;
-    renderGroupsModal();
-    try {
-      const created = await createGroup({
-        name,
-        inviteCode,
-        visibility,
-        competitionIds: [state.activeCompetitionId],
-        hideOpenPicks,
-      });
-      rememberGroup(created);
-      groupState.pendingInviteCode = "";
-      groupState.pendingInviteGroup = null;
-      groupState.statusMsg = `Grupo "${created.name}" criado! Código: ${created.inviteCode}`;
-      showToast(`🎉 Grupo ${created.name} criado!`);
-    } catch (err) {
-      groupState.error = err?.code === "permission-denied"
-        ? "Não foi possível criar (código já em uso ou sem permissão)."
-        : (err?.message || "Erro ao criar grupo.");
-    } finally {
-      groupState.loading = false;
-      renderGroupsModal();
-    }
+    await withGroupLoading(
+      async () => {
+        const created = await createGroup({
+          name,
+          inviteCode,
+          visibility,
+          competitionIds: [state.activeCompetitionId],
+          hideOpenPicks,
+        });
+        rememberGroup(created);
+        groupState.pendingInviteCode = "";
+        groupState.pendingInviteGroup = null;
+        groupState.statusMsg = `Grupo "${created.name}" criado! Código: ${created.inviteCode}`;
+        showToast(`🎉 Grupo ${created.name} criado!`);
+      },
+      {
+        mapError: (err) => (err?.code === "permission-denied"
+          ? "Não foi possível criar (código já em uso ou sem permissão)."
+          : (err?.message || "Erro ao criar grupo.")),
+      }
+    );
   }
 });
 

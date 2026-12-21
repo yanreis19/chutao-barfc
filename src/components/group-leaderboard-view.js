@@ -24,16 +24,7 @@ export function buildGroupLeaderboardRows({
 
   return computeUserScoreboard(users, compWithRules, null)
     .slice(0, 100)
-    .map((row) => ({
-      id: row.id,
-      name: row.name,
-      pts: row.pts,
-      cravadas: row.cravadas,
-      vencedores: row.vencedores,
-      isoladas: row.isoladas,
-      totalPicks: row.totalPicks,
-      mediaPts: row.mediaPts,
-    }));
+    .map(({ totalMatches, ...rest }) => rest);
 }
 
 export function renderGroupLeaderboardView({
