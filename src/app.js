@@ -156,7 +156,7 @@ function updateCloudUI() {
           ? "💾 Salvar no grupo"
           : "✓ Salvo no grupo";
       const saveCls = groupState.dirty ? "btn-primary" : "btn-surface";
-      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) • seus palpites vão para o grupo ao salvar.</span><div class="group-actions"><button type="button" class="btn ${saveCls} btn-icon" id="btn-mode-save-group" ${groupState.loading ? "disabled" : ""}>${saveLabel}</button><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group">Sair do grupo</button></div>`;
+      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) • seus palpites vão para o grupo ao salvar.</span><div class="group-actions"><button type="button" class="btn ${saveCls} btn-icon" id="btn-mode-save-group" ${groupState.loading ? "disabled" : ""}>${saveLabel}</button><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group" title="Alterna para o bolão principal mantendo seus dados salvos no grupo">⇄ Alternar modo</button></div>`;
     } else if (cloudState.user) {
       modeBanner.hidden = false;
       modeBanner.className = "active-mode-banner official";
@@ -2060,14 +2060,23 @@ document.getElementById("tv-group-source")?.addEventListener("change", async (e)
   broadcastLiveState();
 });
 
+function switchOutOfGroupMode() {
+  if (groupState.dirty && typeof window !== "undefined" && window.confirm) {
+    if (!window.confirm("Você tem palpites não salvos neste grupo. Alternar de modo mesmo assim?")) return false;
+  }
+  setActiveGroup(null);
+  return true;
+}
+
 document.getElementById("active-mode-banner")?.addEventListener("click", async (e) => {
   const btn = e.target.closest?.("button");
   if (!btn) return;
   if (btn.id === "btn-mode-save-group") {
     await saveActiveGroupPicks();
   } else if (btn.id === "btn-mode-exit-group") {
-    setActiveGroup(null);
-    showToast("Saiu do grupo ativo.");
+    if (switchOutOfGroupMode()) {
+      showToast("⇄ Bolão principal ativo (seus dados do grupo foram mantidos).");
+    }
   } else if (btn.id === "btn-mode-open-groups") {
     groupState.error = "";
     groupState.statusMsg = "";
@@ -2121,14 +2130,21 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   if (btn.id === "btn-group-accept-invite") {
     const g = groupState.pendingInviteGroup;
     if (!g) return;
+    const chosenName = (document.getElementById("input-group-join-name")?.value || "").trim();
+    if (!chosenName && !cloudState.user?.displayName) {
+      groupState.error = "Informe como você quer aparecer no ranking antes de entrar.";
+      renderGroupsModal();
+      return;
+    }
     await withGroupLoading(async () => {
-      await joinGroup(g.id, getActiveUser()?.name || "");
+      const joined = await joinGroup(g.id, chosenName || cloudState.user?.displayName || "");
       rememberGroup(g);
+      groupLbState.myGroupName = joined.displayName || chosenName || cloudState.user?.displayName || "";
       groupState.pendingInviteGroup = null;
       groupState.pendingInviteCode = "";
       clearInviteQueryParam();
-      groupState.statusMsg = `Você entrou no grupo "${g.name}"!`;
-      showToast(`👥 Entrou em ${g.name}!`);
+      groupState.statusMsg = `🎉 Bem-vindo(a) ao grupo "${g.name}", ${groupLbState.myGroupName}!`;
+      showToast(`🎉 Bem-vindo(a) a ${g.name}!`);
     });
     return;
   }
@@ -2142,9 +2158,10 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
   }
 
   if (btn.id === "btn-group-deactivate") {
-    setActiveGroup(null);
-    groupState.statusMsg = "Voltando ao bolão principal.";
-    renderGroupsModal();
+    if (switchOutOfGroupMode()) {
+      groupState.statusMsg = "Bolão principal ativo (seus dados do grupo foram mantidos).";
+      renderGroupsModal();
+    }
     return;
   }
 
@@ -2172,6 +2189,11 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
 
   if (btn.dataset.groupRemove) {
     const id = btn.dataset.groupRemove;
+    const target = groupState.recentGroups.find((g) => g.id === id);
+    if (typeof window !== "undefined" && window.confirm) {
+      const msg = `Remover "${target?.name || "este grupo"}" da sua lista? Se você tiver palpites não salvos na nuvem, eles serão perdidos.`;
+      if (!window.confirm(msg)) return;
+    }
     groupState.recentGroups = groupState.recentGroups.filter((g) => g.id !== id);
     if (state.tvGroupSource === id) {
       state.tvGroupSource = "studio";

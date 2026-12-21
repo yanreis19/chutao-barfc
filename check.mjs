@@ -585,6 +585,7 @@ const lbMaskedHtml = renderGroupLeaderboardView({
   canViewOpenPicks: false,
 });
 assert.ok(lbMaskedHtml.includes("🔒 Oculto") && !lbMaskedHtml.includes("1×0"));
-assert.ok(html.includes('data-in-group') && html.includes('html[data-in-group="true"] #btn-draft-mode'));
+assert.ok(html.includes('data-in-group') && html.includes('html[data-in-group="true"] #btn-draft-mode') && html.includes('html[data-in-group="true"] #btn-tv-mode'));
+assert.ok(html.includes("input-group-join-name") && html.includes("switchOutOfGroupMode") && html.includes("Alternar modo"));
 
 console.log("OK: todas as verificações passaram.");

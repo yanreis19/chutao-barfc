@@ -63,11 +63,12 @@ export function renderGroupModalBody({
     ? `
       <div class="group-invite-banner">
         <div>
-          <div class="group-kicker">Convite recebido</div>
+          <div class="group-kicker">🎉 Bem-vindo ao convite!</div>
           <div class="group-card-title">${esc(pendingInviteGroup.name)} <span class="group-chip">${esc(pendingInviteGroup.inviteCode)}</span></div>
-          <div class="group-card-meta">${pendingInviteGroup.hideOpenPicks ? "🔒 Palpites ocultos até o jogo" : "👁️ Palpites abertos"}</div>
+          <div class="group-card-meta">${pendingInviteGroup.hideOpenPicks ? "🔒 Palpites ocultos até o jogo" : "👁️ Palpites abertos"} • Escolha como quer aparecer no ranking:</div>
         </div>
-        <div class="group-actions">
+        <div class="group-form-row">
+          ${user ? `<input type="text" id="input-group-join-name" placeholder="Seu nome no ranking..." maxlength="48" value="${esc(user.displayName || "")}" autocomplete="off" />` : ""}
           <button type="button" class="btn btn-primary" id="btn-group-accept-invite" data-group-id="${esc(pendingInviteGroup.id)}" ${user ? "" : "disabled"}>
             ${user ? "Entrar no grupo" : "Faça login acima"}
           </button>
@@ -88,7 +89,7 @@ export function renderGroupModalBody({
             <div class="group-card-title">${esc(activeGroup.name)} <span class="group-chip">${esc(activeGroup.inviteCode)}</span></div>
             <div class="group-card-meta">${activeGroup.visibility === "public" ? "🌐 Público" : "🔑 Por convite"} • ${activeGroup.hideOpenPicks ? "Palpites sigilosos" : "Palpites abertos"}</div>
           </div>
-          <button type="button" class="btn btn-surface btn-icon" id="btn-group-deactivate" title="Voltar ao bolão principal">Sair do grupo ativo</button>
+          <button type="button" class="btn btn-surface btn-icon" id="btn-group-deactivate" title="Alternar para o bolão principal sem apagar seus dados no grupo">⇄ Bolão principal</button>
         </div>
         <div class="group-actions">
           <button type="button" class="btn btn-primary" id="btn-group-save-picks" ${user ? "" : "disabled"}>💾 Salvar meus palpites no grupo</button>
