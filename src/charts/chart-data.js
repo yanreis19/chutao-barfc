@@ -29,14 +29,18 @@ function scoreFormPct(form = []) {
   return Math.round((pts / (form.length * 3)) * 100);
 }
 
-export function computeClubRadarMetrics(homeId, awayId, competition, picks = {}, teamsById = {}) {
+export function computeClubRadarMetrics(homeId, awayId, competition, picks = {}, teamsById = {}, stats = null) {
   const { table } = computeStandings(competition, picks, "all", { teamsById });
-  const model = computeTeamRatings(competition, picks, { teamsById });
+  const model = computeTeamRatings(competition, picks, { teamsById, externalStats: stats });
   const rowById = Object.fromEntries(table.map((t) => [t.id, t]));
+  const extClubs = stats?.clubs || {};
+  const hasReal = (id) => typeof extClubs[id]?.possessionPct === "number" || typeof extClubs[id]?.shotsPerGame === "number";
+  const isRealMode = hasReal(homeId) && hasReal(awayId);
 
   const buildFor = (id, isHome) => {
     const row = rowById[id] || { id, name: teamsById[id]?.name || id, aprov: 50, form: [], j: 0 };
     const r = model.ratings[id] || { att: 1, def: 1 };
+    const ext = extClubs[id] || {};
     const attack = Math.round(clamp(((r.att - 0.55) / 1.1) * 100, 10, 100));
     // Menor taxa de gols sofridos = melhor defesa
     const defense = Math.round(clamp(((1.65 - r.def) / 1.1) * 100, 10, 100));
@@ -44,22 +48,33 @@ export function computeClubRadarMetrics(homeId, awayId, competition, picks = {},
     const form = scoreFormPct(row.form);
     const powerRaw = (r.att / r.def) * (isHome ? 1.12 : 0.96);
     const power = Math.round(clamp(((powerRaw - 0.45) / 1.6) * 100, 12, 100));
+    const poss = typeof ext.possessionPct === "number" ? Math.round(clamp(ext.possessionPct, 0, 100)) : aprov;
+    const shots = typeof ext.shotsPerGame === "number" ? Math.round(clamp((ext.shotsPerGame / 20) * 100, 0, 100)) : power;
     return {
       id,
       name: row.name || teamsById[id]?.name || id,
       color: teamsById[id]?.color || (isHome ? "#bbce00" : "#38bdf8"),
-      values: [attack, defense, aprov, power, form],
+      values: isRealMode ? [attack, defense, poss, shots, form] : [attack, defense, aprov, power, form],
     };
   };
 
   return {
-    indicators: [
-      { name: "Ataque", max: 100 },
-      { name: "Defesa", max: 100 },
-      { name: "Aprov. %", max: 100 },
-      { name: "Força/Mando", max: 100 },
-      { name: "Forma Ú5", max: 100 },
-    ],
+    mode: isRealMode ? "real" : "simulated",
+    indicators: isRealMode
+      ? [
+          { name: "Ataque", max: 100 },
+          { name: "Defesa", max: 100 },
+          { name: "Posse %", max: 100 },
+          { name: "Chutes/Jogo", max: 100 },
+          { name: "Forma Ú5", max: 100 },
+        ]
+      : [
+          { name: "Ataque", max: 100 },
+          { name: "Defesa", max: 100 },
+          { name: "Aprov. %", max: 100 },
+          { name: "Força/Mando", max: 100 },
+          { name: "Forma Ú5", max: 100 },
+        ],
     home: buildFor(homeId, true),
     away: buildFor(awayId, false),
   };

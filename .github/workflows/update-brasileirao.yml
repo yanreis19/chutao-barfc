@@ -33,6 +33,9 @@ jobs:
           SEASON: ${{ github.event.inputs.season || vars.BRASILEIRAO_SEASON }}
         run: node scripts/sync-brasileirao.mjs
 
+      - name: Atualizar estatísticas (data/stats.json)
+        run: node scripts/sync-stats.mjs
+
       - name: Validar dados e simulador
         run: npm run check
 

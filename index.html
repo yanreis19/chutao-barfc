@@ -3244,10 +3244,14 @@
       const priorGames = options.priorGames ?? 6;
       const { table } = computeStandings(competition, picks, "all", options);
       const ratings = {};
+      const extClubs = options.externalStats?.clubs || {};
       table.forEach((t) => {
         const j = t.j || 0;
-        const att = clamp(((t.gp || 0) + priorGames * avg) / (j + priorGames) / avg, 0.55, 1.65);
-        const def = clamp(((t.gc || 0) + priorGames * avg) / (j + priorGames) / avg, 0.55, 1.65);
+        const ext = extClubs[t.id];
+        const pAtt = typeof ext?.priorAtt === "number" ? ext.priorAtt : 1;
+        const pDef = typeof ext?.priorDef === "number" ? ext.priorDef : 1;
+        const att = clamp(((t.gp || 0) + priorGames * avg * pAtt) / (j + priorGames) / avg, 0.55, 1.65);
+        const def = clamp(((t.gc || 0) + priorGames * avg * pDef) / (j + priorGames) / avg, 0.55, 1.65);
         ratings[t.id] = { att, def };
       });
       return { homeAvg, awayAvg, ratings };
@@ -5583,14 +5587,18 @@
       return Math.round((pts / (form.length * 3)) * 100);
     }
 
-    function computeClubRadarMetrics(homeId, awayId, competition, picks = {}, teamsById = {}) {
+    function computeClubRadarMetrics(homeId, awayId, competition, picks = {}, teamsById = {}, stats = null) {
       const { table } = computeStandings(competition, picks, "all", { teamsById });
-      const model = computeTeamRatings(competition, picks, { teamsById });
+      const model = computeTeamRatings(competition, picks, { teamsById, externalStats: stats });
       const rowById = Object.fromEntries(table.map((t) => [t.id, t]));
+      const extClubs = stats?.clubs || {};
+      const hasReal = (id) => typeof extClubs[id]?.possessionPct === "number" || typeof extClubs[id]?.shotsPerGame === "number";
+      const isRealMode = hasReal(homeId) && hasReal(awayId);
 
       const buildFor = (id, isHome) => {
         const row = rowById[id] || { id, name: teamsById[id]?.name || id, aprov: 50, form: [], j: 0 };
         const r = model.ratings[id] || { att: 1, def: 1 };
+        const ext = extClubs[id] || {};
         const attack = Math.round(clamp(((r.att - 0.55) / 1.1) * 100, 10, 100));
         // Menor taxa de gols sofridos = melhor defesa
         const defense = Math.round(clamp(((1.65 - r.def) / 1.1) * 100, 10, 100));
@@ -5598,22 +5606,33 @@
         const form = scoreFormPct(row.form);
         const powerRaw = (r.att / r.def) * (isHome ? 1.12 : 0.96);
         const power = Math.round(clamp(((powerRaw - 0.45) / 1.6) * 100, 12, 100));
+        const poss = typeof ext.possessionPct === "number" ? Math.round(clamp(ext.possessionPct, 0, 100)) : aprov;
+        const shots = typeof ext.shotsPerGame === "number" ? Math.round(clamp((ext.shotsPerGame / 20) * 100, 0, 100)) : power;
         return {
           id,
           name: row.name || teamsById[id]?.name || id,
           color: teamsById[id]?.color || (isHome ? "#bbce00" : "#38bdf8"),
-          values: [attack, defense, aprov, power, form],
+          values: isRealMode ? [attack, defense, poss, shots, form] : [attack, defense, aprov, power, form],
         };
       };
 
       return {
-        indicators: [
-          { name: "Ataque", max: 100 },
-          { name: "Defesa", max: 100 },
-          { name: "Aprov. %", max: 100 },
-          { name: "Força/Mando", max: 100 },
-          { name: "Forma Ú5", max: 100 },
-        ],
+        mode: isRealMode ? "real" : "simulated",
+        indicators: isRealMode
+          ? [
+              { name: "Ataque", max: 100 },
+              { name: "Defesa", max: 100 },
+              { name: "Posse %", max: 100 },
+              { name: "Chutes/Jogo", max: 100 },
+              { name: "Forma Ú5", max: 100 },
+            ]
+          : [
+              { name: "Ataque", max: 100 },
+              { name: "Defesa", max: 100 },
+              { name: "Aprov. %", max: 100 },
+              { name: "Força/Mando", max: 100 },
+              { name: "Forma Ú5", max: 100 },
+            ],
         home: buildFor(homeId, true),
         away: buildFor(awayId, false),
       };
@@ -6241,6 +6260,7 @@
       clubPage: 1,
       showProbs: false,
       probs: null,
+      stats: null,
       userChangedRound: false,
       store: initialStore,
       restoredFromLink,
@@ -6709,6 +6729,18 @@
       const isDark = getChartThemeTokens().isDark;
       const fHome = featured ? (state.teamsById[featured.home] || { id: featured.home, name: featured.home }) : null;
       const fAway = featured ? (state.teamsById[featured.away] || { id: featured.away, name: featured.away }) : null;
+      const fH2hKey = featured ? [String(featured.home), String(featured.away)].sort().join("_") : "";
+      const fH2h = fH2hKey ? state.stats?.h2h?.[fH2hKey] : null;
+      const fHomeStats = fHome ? state.stats?.clubs?.[fHome.id] : null;
+      const fAwayStats = fAway ? state.stats?.clubs?.[fAway.id] : null;
+      const heroChips = [];
+      if (fH2h?.total) {
+        heroChips.push(`H2H: ${fH2h.wins[fHome.id] || 0}V / ${fH2h.draws || 0}E / ${fH2h.wins[fAway.id] || 0}V`);
+      }
+      if (typeof fHomeStats?.possessionPct === "number" && typeof fAwayStats?.possessionPct === "number") {
+        heroChips.push(`Posse: ${fHomeStats.possessionPct}% × ${fAwayStats.possessionPct}%`);
+      }
+      const heroExtraHtml = heroChips.length ? `<span>${esc(heroChips.join(" • "))}</span>` : "";
       const heroHtml = featured && fHome && fAway ? `
         <div class="hero-duel" style="--home-color:${resolveBroadcastClubColor(fHome.color, isDark)};--away-color:${resolveBroadcastClubColor(fAway.color, isDark, "#38bdf8")}">
           <span class="hero-kicker">🔥 Duelo da ${state.activeRound}ª Rodada</span>
@@ -6719,6 +6751,7 @@
           </div>
           <div class="hero-meta">
             <span>${esc(featured.dateLabel || "")}</span>
+            ${heroExtraHtml}
             <button type="button" class="filter-pill hero-btn" id="btn-hero-radar" data-home="${esc(fHome.id)}" data-away="${esc(fAway.id)}">🎯 Comparar no Radar</button>
           </div>
         </div>
@@ -6759,7 +6792,7 @@
         </div>
       `;
 
-      const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById);
+      const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById, state.stats);
       renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
 
       const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
@@ -7315,10 +7348,18 @@
       if (typeof fetch !== "function") return;
       try {
         const ts = Date.now();
-        const [teamsRes, idxRes] = await Promise.all([
+        const [teamsRes, idxRes, statsRes] = await Promise.all([
           fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
           fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
+          fetch(`./data/stats.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
         ]);
+        if (statsRes?.ok) {
+          try {
+            state.stats = await statsRes.json();
+          } catch {
+            state.stats = null;
+          }
+        }
         if (!teamsRes.ok || !idxRes.ok) return;
         const teamsJson = await teamsRes.json();
         const indexJson = await idxRes.json();

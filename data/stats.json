@@ -1,0 +1,328 @@
+{
+  "updatedAt": "2026-12-21T23:42:07.178Z",
+  "season": 2027,
+  "source": "derived-local",
+  "clubs": {
+    "CAP": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "CAM": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "BAH": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "COR": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "CFC": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "CRU": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "FLA": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "FLU": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "FOR": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "GRE": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "JUV": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "MIR": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "NOV": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "PAL": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "RBB": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "SAN": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "SAO": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "VAS": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "VNO": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "VIT": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    }
+  },
+  "h2h": {}
+}

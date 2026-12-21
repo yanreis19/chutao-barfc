@@ -296,6 +296,7 @@ const state = {
   clubPage: 1,
   showProbs: false,
   probs: null,
+  stats: null,
   userChangedRound: false,
   store: initialStore,
   restoredFromLink,
@@ -764,6 +765,18 @@ function renderAnalyticsPanel(comp, picks) {
   const isDark = getChartThemeTokens().isDark;
   const fHome = featured ? (state.teamsById[featured.home] || { id: featured.home, name: featured.home }) : null;
   const fAway = featured ? (state.teamsById[featured.away] || { id: featured.away, name: featured.away }) : null;
+  const fH2hKey = featured ? [String(featured.home), String(featured.away)].sort().join("_") : "";
+  const fH2h = fH2hKey ? state.stats?.h2h?.[fH2hKey] : null;
+  const fHomeStats = fHome ? state.stats?.clubs?.[fHome.id] : null;
+  const fAwayStats = fAway ? state.stats?.clubs?.[fAway.id] : null;
+  const heroChips = [];
+  if (fH2h?.total) {
+    heroChips.push(`H2H: ${fH2h.wins[fHome.id] || 0}V / ${fH2h.draws || 0}E / ${fH2h.wins[fAway.id] || 0}V`);
+  }
+  if (typeof fHomeStats?.possessionPct === "number" && typeof fAwayStats?.possessionPct === "number") {
+    heroChips.push(`Posse: ${fHomeStats.possessionPct}% × ${fAwayStats.possessionPct}%`);
+  }
+  const heroExtraHtml = heroChips.length ? `<span>${esc(heroChips.join(" • "))}</span>` : "";
   const heroHtml = featured && fHome && fAway ? `
     <div class="hero-duel" style="--home-color:${resolveBroadcastClubColor(fHome.color, isDark)};--away-color:${resolveBroadcastClubColor(fAway.color, isDark, "#38bdf8")}">
       <span class="hero-kicker">🔥 Duelo da ${state.activeRound}ª Rodada</span>
@@ -774,6 +787,7 @@ function renderAnalyticsPanel(comp, picks) {
       </div>
       <div class="hero-meta">
         <span>${esc(featured.dateLabel || "")}</span>
+        ${heroExtraHtml}
         <button type="button" class="filter-pill hero-btn" id="btn-hero-radar" data-home="${esc(fHome.id)}" data-away="${esc(fAway.id)}">🎯 Comparar no Radar</button>
       </div>
     </div>
@@ -814,7 +828,7 @@ function renderAnalyticsPanel(comp, picks) {
     </div>
   `;
 
-  const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById);
+  const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById, state.stats);
   renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
 
   const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
@@ -1370,10 +1384,18 @@ async function loadExternalData() {
   if (typeof fetch !== "function") return;
   try {
     const ts = Date.now();
-    const [teamsRes, idxRes] = await Promise.all([
+    const [teamsRes, idxRes, statsRes] = await Promise.all([
       fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
       fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
+      fetch(`./data/stats.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
     ]);
+    if (statsRes?.ok) {
+      try {
+        state.stats = await statsRes.json();
+      } catch {
+        state.stats = null;
+      }
+    }
     if (!teamsRes.ok || !idxRes.ok) return;
     const teamsJson = await teamsRes.json();
     const indexJson = await idxRes.json();

@@ -19,10 +19,14 @@ export function computeTeamRatings(competition, picks = {}, options = {}) {
   const priorGames = options.priorGames ?? 6;
   const { table } = computeStandings(competition, picks, "all", options);
   const ratings = {};
+  const extClubs = options.externalStats?.clubs || {};
   table.forEach((t) => {
     const j = t.j || 0;
-    const att = clamp(((t.gp || 0) + priorGames * avg) / (j + priorGames) / avg, 0.55, 1.65);
-    const def = clamp(((t.gc || 0) + priorGames * avg) / (j + priorGames) / avg, 0.55, 1.65);
+    const ext = extClubs[t.id];
+    const pAtt = typeof ext?.priorAtt === "number" ? ext.priorAtt : 1;
+    const pDef = typeof ext?.priorDef === "number" ? ext.priorDef : 1;
+    const att = clamp(((t.gp || 0) + priorGames * avg * pAtt) / (j + priorGames) / avg, 0.55, 1.65);
+    const def = clamp(((t.gc || 0) + priorGames * avg * pDef) / (j + priorGames) / avg, 0.55, 1.65);
     ratings[t.id] = { att, def };
   });
   return { homeAvg, awayAvg, ratings };

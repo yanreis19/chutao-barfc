@@ -63,6 +63,11 @@ import {
   renderGroupLeaderboardView,
 } from "./src/components/group-leaderboard-view.js";
 import {
+  computeDerivedStats,
+  buildStatsPayload,
+  h2hKey,
+} from "./scripts/sync-stats.mjs";
+import {
   normalizeFootballData,
   normalizeApiFootball,
   normalizeEspnScoreboard,
@@ -587,5 +592,31 @@ const lbMaskedHtml = renderGroupLeaderboardView({
 assert.ok(lbMaskedHtml.includes("🔒 Oculto") && !lbMaskedHtml.includes("1×0"));
 assert.ok(html.includes('data-in-group') && html.includes('html[data-in-group="true"] #btn-draft-mode') && html.includes('html[data-in-group="true"] #btn-tv-mode'));
 assert.ok(html.includes("input-group-join-name") && html.includes("switchOutOfGroupMode") && html.includes("Ver Apresentadores") && html.includes("👥 Participantes"));
+
+// 25) Estatísticas reais (Estratégia A): data/stats.json derivado + fallback Radar/Poisson
+const statsComp = {
+  season: 2027,
+  matches: [
+    { id: "1-FLA-PAL", round: 1, home: "FLA", away: "PAL", status: "FINISHED", score: { regular: { home: 2, away: 0 } } },
+    { id: "2-PAL-FLA", round: 2, home: "PAL", away: "FLA", status: "FINISHED", score: { regular: { home: 1, away: 1 } } },
+  ],
+};
+const derived = computeDerivedStats(statsComp, ["FLA", "PAL"]);
+assert.equal(derived.clubs.FLA.cleanSheets, 1);
+assert.equal(derived.clubs.FLA.home.gf, 2);
+assert.equal(derived.clubs.PAL.away.ga, 2);
+assert.equal(derived.clubs.FLA.btts, 1);
+assert.equal(derived.h2h[h2hKey("PAL", "FLA")].total, 2);
+assert.equal(derived.h2h[h2hKey("PAL", "FLA")].wins.FLA, 1);
+assert.equal(derived.h2h[h2hKey("PAL", "FLA")].draws, 1);
+const simPayload = buildStatsPayload({
+  competition: statsComp,
+  teams: [{ id: "FLA" }, { id: "PAL" }],
+  espnClubStats: { FLA: { possessionPct: 60, shotsPerGame: 15 }, PAL: { possessionPct: 52, shotsPerGame: 12 } },
+});
+assert.equal(simPayload.source, "derived-local+espn");
+assert.equal(computeClubRadarMetrics("FLA", "PAL", comp, {}, teamsById).mode, "simulated");
+assert.equal(computeClubRadarMetrics("FLA", "PAL", comp, {}, teamsById, simPayload).mode, "real");
+assert.ok(fs.existsSync(new URL("./data/stats.json", import.meta.url)));
 
 console.log("OK: todas as verificações passaram.");

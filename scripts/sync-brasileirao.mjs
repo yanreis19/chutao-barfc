@@ -52,7 +52,7 @@ function normalizeTeamKey(raw) {
     .trim();
 }
 
-function makeTeamCode(team) {
+export function makeTeamCode(team) {
   for (const candidate of [team.shortName, team.name]) {
     const key = normalizeTeamKey(candidate);
     if (!key) continue;
