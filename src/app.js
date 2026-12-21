@@ -156,11 +156,14 @@ function updateCloudUI() {
           ? "💾 Salvar no grupo"
           : "✓ Salvo no grupo";
       const saveCls = groupState.dirty ? "btn-primary" : "btn-surface";
-      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) • seus palpites vão para o grupo ao salvar.</span><div class="group-actions"><button type="button" class="btn ${saveCls} btn-icon" id="btn-mode-save-group" ${groupState.loading ? "disabled" : ""}>${saveLabel}</button><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group" title="Alterna para o bolão principal mantendo seus dados salvos no grupo">⇄ Alternar modo</button></div>`;
+      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) • seus palpites vão para o grupo ao salvar.</span><div class="group-actions"><button type="button" class="btn ${saveCls} btn-icon" id="btn-mode-save-group" ${groupState.loading ? "disabled" : ""}>${saveLabel}</button><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group" title="Alternar para ver os palpites e ranking dos apresentadores (seus dados do grupo são mantidos)">⇄ Ver Apresentadores</button></div>`;
     } else if (cloudState.user) {
       modeBanner.hidden = false;
       modeBanner.className = "active-mode-banner official";
-      modeBanner.innerHTML = `<span>👤 <strong>Conta Google conectada</strong> • alterações no bolão oficial exigem permissão da produção.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-open-groups">👥 Ir para Meus Grupos</button>`;
+      const backLabel = groupState.recentGroups.length === 1
+        ? `⇄ Voltar para ${esc(groupState.recentGroups[0].name.slice(0, 18))}`
+        : "👥 Meus Grupos";
+      modeBanner.innerHTML = `<span>🎙️ <strong>Visualizando Apresentadores</strong> • edições oficiais exigem permissão da produção.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-open-groups">${backLabel}</button>`;
     } else {
       modeBanner.hidden = true;
       modeBanner.innerHTML = "";
@@ -2078,9 +2081,14 @@ document.getElementById("active-mode-banner")?.addEventListener("click", async (
       showToast("⇄ Bolão principal ativo (seus dados do grupo foram mantidos).");
     }
   } else if (btn.id === "btn-mode-open-groups") {
-    groupState.error = "";
-    groupState.statusMsg = "";
-    openGroupsDialog();
+    if (groupState.recentGroups.length === 1) {
+      setActiveGroup(groupState.recentGroups[0]);
+      showToast(`👥 Grupo ${groupState.recentGroups[0].name} ativo.`);
+    } else {
+      groupState.error = "";
+      groupState.statusMsg = "";
+      openGroupsDialog();
+    }
   }
 });
 

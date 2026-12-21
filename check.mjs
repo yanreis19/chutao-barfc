@@ -529,7 +529,7 @@ const lbHtml = renderGroupLeaderboardView({
 assert.ok(lbHtml.includes("btn-group-lb-publish") && lbHtml.includes("&lt;script&gt;alert(1)&lt;/script&gt;") && !lbHtml.includes("<script>alert(1)</script>"));
 assert.ok(renderGroupLeaderboardView({ group: null }).includes("Nenhum grupo ativo"));
 assert.ok(html.includes('id="group-leaderboard-panel"') && html.includes('data-tab="groups"') && html.includes('id="tv-group-source"'));
-assert.ok(html.includes('id="active-mode-banner"') && html.includes("btn-mode-save-group") && html.includes("saveActiveGroupPicks") && html.includes("btn-mode-exit-group") && html.includes("Conta Google conectada"));
+assert.ok(html.includes('id="active-mode-banner"') && html.includes("btn-mode-save-group") && html.includes("saveActiveGroupPicks") && html.includes("btn-mode-exit-group") && html.includes("Visualizando Apresentadores"));
 
 // 22) Blindagem AppSec Pacote 1 (ECharts XSS, sem e-mail público, regras endurecidas)
 const bumpSrc = fs.readFileSync(new URL("./src/charts/bump-chart.js", import.meta.url), "utf8");
@@ -586,6 +586,6 @@ const lbMaskedHtml = renderGroupLeaderboardView({
 });
 assert.ok(lbMaskedHtml.includes("🔒 Oculto") && !lbMaskedHtml.includes("1×0"));
 assert.ok(html.includes('data-in-group') && html.includes('html[data-in-group="true"] #btn-draft-mode') && html.includes('html[data-in-group="true"] #btn-tv-mode'));
-assert.ok(html.includes("input-group-join-name") && html.includes("switchOutOfGroupMode") && html.includes("Alternar modo"));
+assert.ok(html.includes("input-group-join-name") && html.includes("switchOutOfGroupMode") && html.includes("Ver Apresentadores") && html.includes("👥 Participantes"));
 
 console.log("OK: todas as verificações passaram.");
