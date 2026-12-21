@@ -49,6 +49,11 @@ import {
 import { renderEvolutionSmartView } from "./src/charts/bump-chart.js";
 import { isCloudConfigured } from "./src/services/cloud-sync.js";
 import {
+  normalizeInviteCode,
+  generateInviteCode,
+  isValidInviteCode,
+} from "./src/services/groups-service.js";
+import {
   normalizeFootballData,
   normalizeApiFootball,
   normalizeEspnScoreboard,
@@ -469,5 +474,13 @@ assert.ok(rulesText.includes("allow read: if true;") && rulesText.includes("isPr
 assert.ok(!rulesText.includes("yanreis19@gmail.com"), "firestore.rules público não deve expor e-mail pessoal");
 assert.ok(html.includes('id="btn-menu-auth"') && html.includes('id="cloud-status-badge"') && html.includes('id="legal-dialog"'));
 assert.ok(html.includes("Termos de Uso") && html.includes("LGPD"));
+
+// 19) Etapa 1 Multi-Grupo: service + regras Firestore
+assert.equal(normalizeInviteCode("Resenha 26!"), "RESENHA26");
+assert.equal(isValidInviteCode(normalizeInviteCode("Resenha 26!")), true);
+assert.equal(isValidInviteCode("AB"), false);
+assert.equal(isValidInviteCode(generateInviteCode("BAR FC")), true);
+assert.ok(rulesText.includes("match /groups/{groupId}") && rulesText.includes("match /members/{userId}") && rulesText.includes("match /predictions/{predId}") && rulesText.includes("match /snapshots/leaderboard"));
+assert.ok(html.includes("findGroupByCode") && html.includes("saveMemberPrediction"));
 
 console.log("OK: todas as verificações passaram.");

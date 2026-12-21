@@ -1,7 +1,63 @@
 rules_version = '2';
 
+// ===============================================================
+// Modelo de Dados Assumido (Firestore Security Rules v2)
+// ===============================================================
+//
+// Coleção: /bolao/{docId} (documento único "live")
+//   - version: int (obrigatório, == 2)
+//   - users: list (obrigatório, 1..50)
+//   - updatedAt: string (obrigatório, 1..40)
+//   - activeUserId: string (opcional, <= 64)
+//   - activeCompetitionId: string (opcional, <= 80)
+//   - activeRound: int (opcional, 1..100)
+//   - updatedBy: string (opcional, <= 80)
+//
+// Coleção: /competitions/{compId}
+//   - Mapa leve opcional (ex.: kickoffs) escrito apenas por admin/CI (isProducer).
+//   - Leitura pública para sincronização de calendário/horários.
+//
+// Coleção: /groups/{groupId}
+//   - name: string (obrigatório, 2..48)
+//   - inviteCode: string (obrigatório, ^[A-Z0-9]{4,16}$)
+//   - visibility: string (obrigatório, "public" | "invite")
+//   - ownerId: string (obrigatório, 1..64, imutável)
+//   - adminIds: list (obrigatório, 1..10, deve conter ownerId)
+//   - competitionIds: list (obrigatório, 1..20)
+//   - scoringRules: map (obrigatório, <= 15 chaves; campos conhecidos numéricos)
+//   - hideOpenPicks: bool (obrigatório)
+//   - createdAt: string (obrigatório, 1..40, imutável)
+//   - updatedAt: string (opcional, 1..40)
+//
+// Subcoleção: /groups/{groupId}/members/{userId}
+//   - displayName: string (obrigatório, 1..48)
+//   - photoURL: string (opcional, <= 500, vazio ou http(s)://)
+//   - role: string (obrigatório, "owner" | "admin" | "member")
+//   - joinedAt: string (obrigatório, 1..40, imutável)
+//
+// Subcoleção: /groups/{groupId}/predictions/{predId} (predId == uid)
+//   - picksByCompetition: map (obrigatório, <= 20 chaves)
+//   - updatedAt: string (obrigatório, 1..40)
+//   - displayName: string (opcional, 1..48)
+//
+// Documento: /groups/{groupId}/snapshots/leaderboard
+//   - rows: list (obrigatório, <= 100)
+//   - updatedAt: string (obrigatório, 1..40)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Helpers de Autenticação e Autorização
+    // ---------------------------------------------------------------
+
+    // Verifica se há usuário autenticado com e-mail verificado.
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
 
     // Verifica se o usuário autenticado pertence à produção autorizada.
     // IMPORTANTE: Como este repositório é PÚBLICO no GitHub, mantenha APENAS
@@ -15,6 +71,36 @@ service cloud.firestore {
           "EMAIL_DA_PRODUCAO@gmail.com"
         ];
     }
+
+    // Verifica se o usuário é admin da produção ou admin listado no grupo.
+    function isGroupAdmin(groupId) {
+      return isProducer()
+        || (
+          isSignedIn()
+          && exists(/databases/$(database)/documents/groups/$(groupId))
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.adminIds
+        );
+    }
+
+    // ---------------------------------------------------------------
+    // Helpers de Validação Genérica
+    // ---------------------------------------------------------------
+
+    function isValidIsoString(val) {
+      return val is string
+        && val.size() > 0
+        && val.size() <= 40;
+    }
+
+    function isValidPhotoUrl(url) {
+      return url is string
+        && url.size() <= 500
+        && (url.size() == 0 || url.matches("^https?://.*"));
+    }
+
+    // ---------------------------------------------------------------
+    // Validadores de Domínio (aplicados em create e update)
+    // ---------------------------------------------------------------
 
     // Valida o schema e os limites de tamanho do documento do bolão.
     function isValidBolaoData(data) {
@@ -57,7 +143,104 @@ service cloud.firestore {
         ));
     }
 
-    // Coleção pública do bolão ao vivo.
+    // Valida o mapa de regras de pontuação do grupo.
+    function isValidScoringRules(rules) {
+      return rules is map
+        && rules.size() <= 15
+        && (!("cravada" in rules) || rules.cravada is number)
+        && (!("vencedor" in rules) || rules.vencedor is number)
+        && (!("isolada" in rules) || rules.isolada is number)
+        && (!("bonusQualifier" in rules) || rules.bonusQualifier is number);
+    }
+
+    // Valida o schema e os limites de um grupo/bolão.
+    function isValidGroupData(data) {
+      return data.keys().hasAll([
+          "name",
+          "inviteCode",
+          "visibility",
+          "ownerId",
+          "adminIds",
+          "competitionIds",
+          "scoringRules",
+          "hideOpenPicks",
+          "createdAt"
+        ])
+        && data.keys().hasOnly([
+          "name",
+          "inviteCode",
+          "visibility",
+          "ownerId",
+          "adminIds",
+          "competitionIds",
+          "scoringRules",
+          "hideOpenPicks",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 48
+        && data.inviteCode is string
+        && data.inviteCode.matches("^[A-Z0-9]{4,16}$")
+        && data.visibility in ["public", "invite"]
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 64
+        && data.adminIds is list
+        && data.adminIds.size() >= 1
+        && data.adminIds.size() <= 10
+        && data.ownerId in data.adminIds
+        && data.competitionIds is list
+        && data.competitionIds.size() >= 1
+        && data.competitionIds.size() <= 20
+        && isValidScoringRules(data.scoringRules)
+        && data.hideOpenPicks is bool
+        && isValidIsoString(data.createdAt)
+        && (!("updatedAt" in data) || isValidIsoString(data.updatedAt));
+    }
+
+    // Valida o schema de um membro do grupo.
+    // photoURL é opcional para compatibilidade com o cliente atual.
+    function isValidMemberData(data) {
+      return data.keys().hasAll(["displayName", "role", "joinedAt"])
+        && data.keys().hasOnly(["displayName", "photoURL", "role", "joinedAt"])
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 48
+        && data.role in ["owner", "admin", "member"]
+        && isValidIsoString(data.joinedAt)
+        && (!("photoURL" in data) || isValidPhotoUrl(data.photoURL));
+    }
+
+    // Valida o schema de palpites de um participante.
+    function isValidPredictionData(data) {
+      return data.keys().hasAll(["picksByCompetition", "updatedAt"])
+        && data.keys().hasOnly(["picksByCompetition", "updatedAt", "displayName"])
+        && data.picksByCompetition is map
+        && data.picksByCompetition.size() <= 20
+        && isValidIsoString(data.updatedAt)
+        && (!("displayName" in data) || (
+          data.displayName is string
+          && data.displayName.size() >= 1
+          && data.displayName.size() <= 48
+        ));
+    }
+
+    // Valida o snapshot público do ranking do grupo.
+    function isValidLeaderboardSnapshot(data) {
+      return data.keys().hasAll(["rows", "updatedAt"])
+        && data.keys().hasOnly(["rows", "updatedAt"])
+        && data.rows is list
+        && data.rows.size() <= 100
+        && isValidIsoString(data.updatedAt);
+    }
+
+    // ---------------------------------------------------------------
+    // Regras de Coleções
+    // ---------------------------------------------------------------
+
+    // Coleção pública do bolão ao vivo (legado / modo broadcast único).
     match /bolao/{docId} {
       // Leitura pública para a audiência acompanhar o bolão sem login.
       allow read: if true;
@@ -70,6 +253,106 @@ service cloud.firestore {
 
       // Exclusão bloqueada via cliente.
       allow delete: if false;
+    }
+
+    // Metadados de competições (mapa leve opcional kickoffs escrito só por admin/CI).
+    match /competitions/{compId} {
+      allow read: if true;
+      allow write: if isProducer();
+    }
+
+    // Múltiplos grupos/bolões.
+    match /groups/{groupId} {
+      // Grupos públicos podem ser lidos sem login; grupos por convite exigem conta verificada.
+      allow read: if resource.data.visibility == "public" || isSignedIn();
+
+      // Criação exige usuário autenticado como dono e presente em adminIds.
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.auth.uid in request.resource.data.adminIds
+        && isValidGroupData(request.resource.data);
+
+      // Atualização restrita a admins do grupo, mantendo ownerId e createdAt imutáveis.
+      allow update: if isGroupAdmin(groupId)
+        && isValidGroupData(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Exclusão restrita a admins do grupo.
+      allow delete: if isGroupAdmin(groupId);
+
+      // Membros do grupo.
+      match /members/{userId} {
+        allow read: if isSignedIn();
+
+        // getAfter/existsAfter suporta tanto escrita sequencial quanto batch atômico
+        // na criação do grupo + primeiro registro do owner.
+        allow create: if isSignedIn()
+          && request.auth.uid == userId
+          && existsAfter(/databases/$(database)/documents/groups/$(groupId))
+          && isValidMemberData(request.resource.data)
+          && (
+            request.resource.data.role == "member"
+            || (
+              request.resource.data.role == "owner"
+              && getAfter(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid
+            )
+          );
+
+        // Admins podem gerenciar membros (sem promover/rebaixar "owner" via outro admin);
+        // o próprio membro só pode atualizar displayName/photoURL sem escalar role nem alterar joinedAt.
+        allow update: if isValidMemberData(request.resource.data)
+          && request.resource.data.joinedAt == resource.data.joinedAt
+          && (
+            (
+              isGroupAdmin(groupId)
+              && (
+                request.resource.data.role == resource.data.role
+                || (request.resource.data.role != "owner" && resource.data.role != "owner")
+                || isProducer()
+              )
+            )
+            || (
+              isSignedIn()
+              && request.auth.uid == userId
+              && request.resource.data.role == resource.data.role
+            )
+          );
+
+        allow delete: if isGroupAdmin(groupId)
+          || (isSignedIn() && request.auth.uid == userId);
+      }
+
+      // Palpites individuais por usuário.
+      // Nota: a trava estrita por horário no banco pode ser adicionada quando
+      // /competitions/{compId} com mapa `kickoffs` estiver populado pelo CI.
+      match /predictions/{predId} {
+        allow read: if isSignedIn() && (
+          predId == request.auth.uid
+          || isGroupAdmin(groupId)
+          || (
+            exists(/databases/$(database)/documents/groups/$(groupId))
+            && get(/databases/$(database)/documents/groups/$(groupId)).data.hideOpenPicks == false
+          )
+        );
+
+        allow create, update: if isSignedIn()
+          && predId == request.auth.uid
+          && exists(/databases/$(database)/documents/groups/$(groupId))
+          && isValidPredictionData(request.resource.data);
+
+        allow delete: if false;
+      }
+
+      // Snapshot público do ranking do grupo.
+      match /snapshots/leaderboard {
+        allow read: if true;
+
+        allow create, update: if isGroupAdmin(groupId)
+          && isValidLeaderboardSnapshot(request.resource.data);
+
+        allow delete: if isGroupAdmin(groupId);
+      }
     }
 
     // Negação padrão para qualquer outra coleção ou documento.

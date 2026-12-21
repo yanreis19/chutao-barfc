@@ -1,0 +1,169 @@
+import { getCloudContext } from "./cloud-sync.js";
+import { DEFAULT_SCORING } from "../domain/utils.js";
+
+const GROUPS_COLLECTION = "groups";
+
+export function normalizeInviteCode(raw) {
+  return String(raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 16);
+}
+
+export function generateInviteCode(name = "BARFC") {
+  const prefix = normalizeInviteCode(name).slice(0, 5) || "BARFC";
+  const suffix = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "7");
+  return normalizeInviteCode(`${prefix}${suffix}`).slice(0, 12);
+}
+
+export function isValidInviteCode(code) {
+  return /^[A-Z0-9]{4,16}$/.test(String(code || ""));
+}
+
+export async function createGroup({
+  name,
+  inviteCode,
+  visibility = "invite",
+  competitionIds = ["brasileirao-serie-a-2027"],
+  scoringRules = DEFAULT_SCORING,
+  hideOpenPicks = false,
+} = {}) {
+  const ctx = await getCloudContext();
+  if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para criar um grupo.");
+
+  const user = ctx.auth.currentUser;
+  const cleanName = String(name || "").trim().slice(0, 48);
+  if (cleanName.length < 2) throw new Error("Informe um nome com pelo menos 2 caracteres.");
+
+  const code = normalizeInviteCode(inviteCode) || generateInviteCode(cleanName);
+  if (!isValidInviteCode(code)) throw new Error("Código de convite deve ter entre 4 e 16 letras/números.");
+
+  const { collection, doc, setDoc } = ctx.fsMod;
+  const groupId = code.toLowerCase();
+  const groupRef = doc(collection(ctx.db, GROUPS_COLLECTION), groupId);
+  const now = new Date().toISOString();
+
+  const groupData = {
+    name: cleanName,
+    inviteCode: code,
+    visibility: visibility === "public" ? "public" : "invite",
+    ownerId: user.uid,
+    adminIds: [user.uid],
+    competitionIds: Array.isArray(competitionIds) && competitionIds.length ? competitionIds.slice(0, 20) : ["brasileirao-serie-a-2027"],
+    scoringRules: {
+      cravada: Number(scoringRules?.cravada ?? DEFAULT_SCORING.cravada),
+      vencedor: Number(scoringRules?.vencedor ?? DEFAULT_SCORING.vencedor),
+      isolada: Number(scoringRules?.isolada ?? DEFAULT_SCORING.isolada),
+    },
+    hideOpenPicks: Boolean(hideOpenPicks),
+    createdAt: now,
+  };
+
+  await setDoc(groupRef, groupData);
+  await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "members", user.uid), {
+    displayName: String(user.displayName || "Admin").trim().slice(0, 48),
+    photoURL: String(user.photoURL || ""),
+    role: "owner",
+    joinedAt: now,
+  });
+
+  return { id: groupId, ...groupData };
+}
+
+export async function findGroupByCode(rawCode) {
+  const ctx = await getCloudContext();
+  if (!ctx) throw new Error("Nuvem indisponível neste ambiente.");
+  const code = normalizeInviteCode(rawCode);
+  if (!isValidInviteCode(code)) return null;
+
+  const { collection, query, where, getDocs, doc, getDoc } = ctx.fsMod;
+  // Tenta lookup direto pelo ID padronizado (1 leitura) antes de rodar query por inviteCode.
+  const directSnap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, code.toLowerCase()));
+  if (directSnap.exists()) return { id: directSnap.id, ...directSnap.data() };
+
+  const constraints = [where("inviteCode", "==", code)];
+  if (!ctx.auth?.currentUser) constraints.push(where("visibility", "==", "public"));
+  const q = query(collection(ctx.db, GROUPS_COLLECTION), ...constraints);
+  const snap = await getDocs(q);
+  if (snap.empty) return null;
+  const first = snap.docs[0];
+  return { id: first.id, ...first.data() };
+}
+
+export async function joinGroup(groupId, displayNameOverride = "") {
+  const ctx = await getCloudContext();
+  if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para entrar no grupo.");
+
+  const user = ctx.auth.currentUser;
+  const { doc, getDoc, setDoc } = ctx.fsMod;
+  const memberRef = doc(ctx.db, GROUPS_COLLECTION, groupId, "members", user.uid);
+  const existing = await getDoc(memberRef);
+  if (existing.exists()) return { id: user.uid, ...existing.data(), alreadyMember: true };
+
+  const memberData = {
+    displayName: String(displayNameOverride || user.displayName || "Participante").trim().slice(0, 48),
+    photoURL: String(user.photoURL || ""),
+    role: "member",
+    joinedAt: new Date().toISOString(),
+  };
+  await setDoc(memberRef, memberData);
+  return { id: user.uid, ...memberData, alreadyMember: false };
+}
+
+export async function saveMemberPrediction(groupId, picksByCompetition = {}) {
+  const ctx = await getCloudContext();
+  if (!ctx?.auth?.currentUser) throw new Error("Faça login com Google para salvar seus palpites no grupo.");
+
+  const user = ctx.auth.currentUser;
+  const { doc, setDoc } = ctx.fsMod;
+  const payload = {
+    picksByCompetition,
+    displayName: String(user.displayName || "Participante").trim().slice(0, 48),
+    updatedAt: new Date().toISOString(),
+  };
+  await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", user.uid), payload);
+  return payload;
+}
+
+export async function fetchGroupMembers(groupId) {
+  const ctx = await getCloudContext();
+  if (!ctx) return [];
+  const { collection, getDocs } = ctx.fsMod;
+  const snap = await getDocs(collection(ctx.db, GROUPS_COLLECTION, groupId, "members"));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function fetchGroupPredictions(groupId, { onlySelf = false } = {}) {
+  const ctx = await getCloudContext();
+  if (!ctx) return [];
+  const { collection, doc, getDoc, getDocs } = ctx.fsMod;
+  if (onlySelf) {
+    if (!ctx.auth?.currentUser) return [];
+    const snap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", ctx.auth.currentUser.uid));
+    return snap.exists() ? [{ id: snap.id, ...snap.data() }] : [];
+  }
+  const snap = await getDocs(collection(ctx.db, GROUPS_COLLECTION, groupId, "predictions"));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function fetchGroupLeaderboardSnapshot(groupId) {
+  const ctx = await getCloudContext();
+  if (!ctx) return null;
+  const { doc, getDoc } = ctx.fsMod;
+  const snap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "snapshots", "leaderboard"));
+  return snap.exists() ? snap.data() : null;
+}
+
+export async function publishGroupLeaderboardSnapshot(groupId, rows = []) {
+  const ctx = await getCloudContext();
+  if (!ctx?.auth?.currentUser) throw new Error("Apenas admins autenticados podem publicar o ranking.");
+  const { doc, setDoc } = ctx.fsMod;
+  const payload = {
+    rows: rows.slice(0, 100),
+    updatedAt: new Date().toISOString(),
+  };
+  await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "snapshots", "leaderboard"), payload);
+  return payload;
+}

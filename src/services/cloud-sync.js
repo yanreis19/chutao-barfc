@@ -44,6 +44,10 @@ async function ensureCloudCtx() {
   return initPromise;
 }
 
+export async function getCloudContext() {
+  return ensureCloudCtx();
+}
+
 export async function initCloudSync({ onAuthChange, onRemoteDoc, onStatusChange } = {}) {
   if (!isCloudConfigured() || !canLoadRemoteSdk()) {
     onStatusChange?.("local");
