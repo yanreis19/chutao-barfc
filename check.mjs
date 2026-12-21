@@ -557,4 +557,6 @@ const storageSrc = fs.readFileSync(new URL("./src/domain/storage.js", import.met
 assert.ok(storageSrc.includes("MAX_DECOMPRESSED_BYTES"));
 assert.ok(html.includes("LB_REFRESH_COOLDOWN_MS") && html.includes("pagehide"));
 
+assert.ok(html.includes('data-mode="official"') && html.includes('data-mode="simulated"') && html.includes("Classificação oficial (sem palpites)"));
+
 console.log("OK: todas as verificações passaram.");

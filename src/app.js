@@ -275,6 +275,7 @@ const state = {
   activeCompetitionId: activeCompId,
   activeRound: initialComp?.currentRound || 1,
   standingsView: "all",
+  standingsMode: "simulated",
   zonePreset: initialComp?.rules?.defaultZonePreset || null,
   rankingScope: "all",
   rankingTab: "table",
@@ -363,6 +364,7 @@ function buildLiveSnapshot(extra = {}) {
     activeCompetitionId: state.activeCompetitionId,
     activeRound: state.activeRound,
     standingsView: state.standingsView,
+    standingsMode: state.standingsMode,
     zonePreset: state.zonePreset,
     rankingScope: state.rankingScope,
     rankingTab: state.rankingTab,
@@ -468,6 +470,7 @@ function applyRemoteSnapshot(msg) {
       if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
       if (msg.activeRound != null) state.activeRound = msg.activeRound;
       if (msg.standingsView) state.standingsView = msg.standingsView;
+      if (msg.standingsMode === "official" || msg.standingsMode === "simulated") state.standingsMode = msg.standingsMode;
       if (msg.tvGroupSource !== undefined) state.tvGroupSource = msg.tvGroupSource;
       if (msg.tvGroupSnapshot !== undefined) state.tvGroupSnapshot = msg.tvGroupSnapshot;
       if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
@@ -789,13 +792,17 @@ function renderStandings() {
   const official = getOfficialStandings(view);
   const officialPosById = Object.fromEntries(official.table.map((t, i) => [t.id, i + 1]));
 
-  const picks = getUserPicks(getActiveUser());
-  const { table, simulatedRoundMatches } = computeStandings(comp, picks, view, { teamsById: state.teamsById });
+  const isOfficialMode = state.standingsMode === "official";
+  const picks = isOfficialMode ? {} : getUserPicks(getActiveUser());
+  const { table, simulatedRoundMatches } = isOfficialMode
+    ? { table: official.table, simulatedRoundMatches: 0 }
+    : computeStandings(comp, picks, view, { teamsById: state.teamsById });
   const roundMatches = comp.matches.filter((m) => m.round === state.activeRound);
   const simCount = roundMatches.filter((m) => {
     const off = m.score?.regular;
     const locked = isMatchLocked(m) && off?.home != null && off?.away != null;
     if (locked) return true;
+    if (isOfficialMode) return false;
     const p = picks[m.id];
     return p && p.home !== "" && p.away !== "";
   }).length;
@@ -808,12 +815,13 @@ function renderStandings() {
       view,
       zonePreset: state.zonePreset,
       clubFilter: state.clubFilter,
-      showProbs: state.showProbs,
+      showProbs: !isOfficialMode && state.showProbs,
       probs: state.probs,
       simCount,
       roundMatchesCount: roundMatches.length,
       activeRound: state.activeRound,
       simulatedRoundMatches,
+      standingsMode: state.standingsMode,
     });
   });
 }
@@ -1412,6 +1420,13 @@ const brandLogoCompact = document.getElementById("brand-logo-compact");
 if (brandLogoSrc?.src && brandLogoCompact) brandLogoCompact.src = brandLogoSrc.src;
 
 document.getElementById("standings-filters").addEventListener("click", (e) => {
+  const modeBtn = e.target.closest?.(".filter-pill[data-mode]");
+  if (modeBtn) {
+    state.standingsMode = modeBtn.dataset.mode === "official" ? "official" : "simulated";
+    renderStandings();
+    broadcastLiveState();
+    return;
+  }
   const viewBtn = e.target.closest?.(".filter-pill[data-view]");
   if (viewBtn) {
     state.standingsView = viewBtn.dataset.view || "all";

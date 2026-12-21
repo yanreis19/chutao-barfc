@@ -4748,6 +4748,7 @@
       roundMatchesCount,
       activeRound,
       simulatedRoundMatches,
+      standingsMode = "simulated",
     }) {
       const rules = competition.rules || {};
       const hasTurnSplit = Boolean(rules.turnSplitRound);
@@ -4766,12 +4767,18 @@
           .map(([k, label]) => `<button type="button" class="filter-pill ${view === k ? "active" : ""}" data-view="${k}">${label}</button>`)
           .join("");
 
+        const modeButtons =
+          `<span style="display:inline-flex;gap:4px;" role="group" aria-label="Modo da classificação">` +
+          `<button type="button" class="filter-pill ${standingsMode === "simulated" ? "active" : ""}" data-mode="simulated" title="Resultados oficiais somados aos palpites do participante ativo">🧮 Simulada</button>` +
+          `<button type="button" class="filter-pill ${standingsMode === "official" ? "active" : ""}" data-mode="official" title="Apenas resultados reais/oficiais (ignora palpites)">📋 Oficial</button>` +
+          `</span>`;
+
         const presetButtons = presetKeys.length
           ? `<span style="margin-left:auto;display:inline-flex;gap:4px;" id="slot-filters" role="group" aria-label="Faixas de classificação">` +
             presetKeys.map((pk) => `<button type="button" class="filter-pill ${pk === zonePreset ? "active" : ""}" data-preset="${esc(pk)}">${esc(pk)}</button>`).join("") +
             `</span>`
           : "";
-        filtersEl.innerHTML = viewButtons + presetButtons;
+        filtersEl.innerHTML = viewButtons + modeButtons + presetButtons;
       }
 
       const legendEl = document.getElementById("standings-legend");
@@ -4800,9 +4807,10 @@
       if (tableEl?.classList) tableEl.classList.toggle("compact-probs", Boolean(showProbs));
 
       const palpiteLabel = simulatedRoundMatches === 1 ? "1 palpite" : `${simulatedRoundMatches} palpites`;
-      document.getElementById("sim-status").textContent =
-        `${simCount} de ${roundMatchesCount} jogos na ${activeRound}ª rodada (${palpiteLabel})` +
-        (showProbs && probs ? ` • Monte Carlo (${probs.iterations}×)` : "");
+      document.getElementById("sim-status").textContent = standingsMode === "official"
+        ? `Classificação oficial (sem palpites)`
+        : `${simCount} de ${roundMatchesCount} jogos na ${activeRound}ª rodada (${palpiteLabel})` +
+          (showProbs && probs ? ` • Monte Carlo (${probs.iterations}×)` : "");
 
       document.getElementById("standings-body").innerHTML = table.map((t, i) => {
         const pos = i + 1;
@@ -6114,6 +6122,7 @@
       activeCompetitionId: activeCompId,
       activeRound: initialComp?.currentRound || 1,
       standingsView: "all",
+      standingsMode: "simulated",
       zonePreset: initialComp?.rules?.defaultZonePreset || null,
       rankingScope: "all",
       rankingTab: "table",
@@ -6202,6 +6211,7 @@
         activeCompetitionId: state.activeCompetitionId,
         activeRound: state.activeRound,
         standingsView: state.standingsView,
+        standingsMode: state.standingsMode,
         zonePreset: state.zonePreset,
         rankingScope: state.rankingScope,
         rankingTab: state.rankingTab,
@@ -6307,6 +6317,7 @@
           if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
           if (msg.activeRound != null) state.activeRound = msg.activeRound;
           if (msg.standingsView) state.standingsView = msg.standingsView;
+          if (msg.standingsMode === "official" || msg.standingsMode === "simulated") state.standingsMode = msg.standingsMode;
           if (msg.tvGroupSource !== undefined) state.tvGroupSource = msg.tvGroupSource;
           if (msg.tvGroupSnapshot !== undefined) state.tvGroupSnapshot = msg.tvGroupSnapshot;
           if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
@@ -6628,13 +6639,17 @@
       const official = getOfficialStandings(view);
       const officialPosById = Object.fromEntries(official.table.map((t, i) => [t.id, i + 1]));
 
-      const picks = getUserPicks(getActiveUser());
-      const { table, simulatedRoundMatches } = computeStandings(comp, picks, view, { teamsById: state.teamsById });
+      const isOfficialMode = state.standingsMode === "official";
+      const picks = isOfficialMode ? {} : getUserPicks(getActiveUser());
+      const { table, simulatedRoundMatches } = isOfficialMode
+        ? { table: official.table, simulatedRoundMatches: 0 }
+        : computeStandings(comp, picks, view, { teamsById: state.teamsById });
       const roundMatches = comp.matches.filter((m) => m.round === state.activeRound);
       const simCount = roundMatches.filter((m) => {
         const off = m.score?.regular;
         const locked = isMatchLocked(m) && off?.home != null && off?.away != null;
         if (locked) return true;
+        if (isOfficialMode) return false;
         const p = picks[m.id];
         return p && p.home !== "" && p.away !== "";
       }).length;
@@ -6647,12 +6662,13 @@
           view,
           zonePreset: state.zonePreset,
           clubFilter: state.clubFilter,
-          showProbs: state.showProbs,
+          showProbs: !isOfficialMode && state.showProbs,
           probs: state.probs,
           simCount,
           roundMatchesCount: roundMatches.length,
           activeRound: state.activeRound,
           simulatedRoundMatches,
+          standingsMode: state.standingsMode,
         });
       });
     }
@@ -7251,6 +7267,13 @@
     if (brandLogoSrc?.src && brandLogoCompact) brandLogoCompact.src = brandLogoSrc.src;
 
     document.getElementById("standings-filters").addEventListener("click", (e) => {
+      const modeBtn = e.target.closest?.(".filter-pill[data-mode]");
+      if (modeBtn) {
+        state.standingsMode = modeBtn.dataset.mode === "official" ? "official" : "simulated";
+        renderStandings();
+        broadcastLiveState();
+        return;
+      }
       const viewBtn = e.target.closest?.(".filter-pill[data-view]");
       if (viewBtn) {
         state.standingsView = viewBtn.dataset.view || "all";

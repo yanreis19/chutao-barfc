@@ -15,6 +15,7 @@ export function renderStandingsView({
   roundMatchesCount,
   activeRound,
   simulatedRoundMatches,
+  standingsMode = "simulated",
 }) {
   const rules = competition.rules || {};
   const hasTurnSplit = Boolean(rules.turnSplitRound);
@@ -33,12 +34,18 @@ export function renderStandingsView({
       .map(([k, label]) => `<button type="button" class="filter-pill ${view === k ? "active" : ""}" data-view="${k}">${label}</button>`)
       .join("");
 
+    const modeButtons =
+      `<span style="display:inline-flex;gap:4px;" role="group" aria-label="Modo da classificação">` +
+      `<button type="button" class="filter-pill ${standingsMode === "simulated" ? "active" : ""}" data-mode="simulated" title="Resultados oficiais somados aos palpites do participante ativo">🧮 Simulada</button>` +
+      `<button type="button" class="filter-pill ${standingsMode === "official" ? "active" : ""}" data-mode="official" title="Apenas resultados reais/oficiais (ignora palpites)">📋 Oficial</button>` +
+      `</span>`;
+
     const presetButtons = presetKeys.length
       ? `<span style="margin-left:auto;display:inline-flex;gap:4px;" id="slot-filters" role="group" aria-label="Faixas de classificação">` +
         presetKeys.map((pk) => `<button type="button" class="filter-pill ${pk === zonePreset ? "active" : ""}" data-preset="${esc(pk)}">${esc(pk)}</button>`).join("") +
         `</span>`
       : "";
-    filtersEl.innerHTML = viewButtons + presetButtons;
+    filtersEl.innerHTML = viewButtons + modeButtons + presetButtons;
   }
 
   const legendEl = document.getElementById("standings-legend");
@@ -67,9 +74,10 @@ export function renderStandingsView({
   if (tableEl?.classList) tableEl.classList.toggle("compact-probs", Boolean(showProbs));
 
   const palpiteLabel = simulatedRoundMatches === 1 ? "1 palpite" : `${simulatedRoundMatches} palpites`;
-  document.getElementById("sim-status").textContent =
-    `${simCount} de ${roundMatchesCount} jogos na ${activeRound}ª rodada (${palpiteLabel})` +
-    (showProbs && probs ? ` • Monte Carlo (${probs.iterations}×)` : "");
+  document.getElementById("sim-status").textContent = standingsMode === "official"
+    ? `Classificação oficial (sem palpites)`
+    : `${simCount} de ${roundMatchesCount} jogos na ${activeRound}ª rodada (${palpiteLabel})` +
+      (showProbs && probs ? ` • Monte Carlo (${probs.iterations}×)` : "");
 
   document.getElementById("standings-body").innerHTML = table.map((t, i) => {
     const pos = i + 1;
