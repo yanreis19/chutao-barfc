@@ -59,6 +59,10 @@ import {
   renderGroupModalBody,
 } from "./src/components/group-modal.js";
 import {
+  buildGroupLeaderboardRows,
+  renderGroupLeaderboardView,
+} from "./src/components/group-leaderboard-view.js";
+import {
   normalizeFootballData,
   normalizeApiFootball,
   normalizeEspnScoreboard,
@@ -497,5 +501,31 @@ assert.ok(modalOut.includes("Entrar com Google") && modalOut.includes("&lt;img s
 const modalActive = renderGroupModalBody({ user: { uid: "u1", displayName: "Yan" }, activeGroup: { id: "resenha26", name: "Resenha", inviteCode: "RESENHA26", visibility: "invite", hideOpenPicks: true }, recentGroups: [{ id: "resenha26", name: "Resenha", inviteCode: "RESENHA26" }] });
 assert.ok(modalActive.includes("btn-group-save-picks") && modalActive.includes("btn-group-copy-invite") && modalActive.includes("RESENHA26"));
 assert.ok(html.includes('id="groups-dialog"') && html.includes('id="btn-menu-groups"') && html.includes("resolvePendingInvite"));
+
+// 21) Etapa 3 Multi-Grupo: ranking do grupo, Top 10 e seletor TV
+const lbRows = buildGroupLeaderboardRows({
+  members: [
+    { id: "m1", displayName: "Ana" },
+    { id: "m2", displayName: "<script>alert(1)</script>" },
+  ],
+  predictions: [
+    { id: "m1", picksByCompetition: { "gami-2027": { "1-A-B": { home: "2", away: "1" } } } },
+    { id: "m2", picksByCompetition: { "gami-2027": { "1-A-B": { home: "1", away: "0" } } } },
+  ],
+  competition: gComp,
+  scoringRules: { cravada: 5, vencedor: 2, isolada: 0 },
+});
+assert.equal(lbRows[0].id, "m1");
+assert.equal(lbRows[0].pts, 5);
+assert.equal(lbRows[1].pts, 2);
+const lbHtml = renderGroupLeaderboardView({
+  group: { id: "resenha26", name: "Resenha", inviteCode: "RESENHA26", hideOpenPicks: false },
+  rows: lbRows,
+  source: "snapshot",
+  isAdmin: true,
+});
+assert.ok(lbHtml.includes("btn-group-lb-publish") && lbHtml.includes("&lt;script&gt;alert(1)&lt;/script&gt;") && !lbHtml.includes("<script>alert(1)</script>"));
+assert.ok(renderGroupLeaderboardView({ group: null }).includes("Nenhum grupo ativo"));
+assert.ok(html.includes('id="group-leaderboard-panel"') && html.includes('data-tab="groups"') && html.includes('id="tv-group-source"'));
 
 console.log("OK: todas as verificações passaram.");

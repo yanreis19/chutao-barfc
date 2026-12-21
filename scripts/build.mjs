@@ -19,6 +19,7 @@ const MODULE_ORDER = [
   "animations/broadcast-motion.js",
   "components/team-logo.js",
   "components/group-modal.js",
+  "components/group-leaderboard-view.js",
   "components/standings-view.js",
   "components/matches-view.js",
   "components/draft-panel.js",

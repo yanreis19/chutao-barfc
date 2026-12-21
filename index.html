@@ -2125,6 +2125,30 @@
     .group-list-item.is-active {
       border-color: var(--bar-lime);
     }
+
+    /* Ranking do Grupo (Etapa 3) e seletor TV */
+    .group-lb-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .group-lb-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .tv-group-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -2160,6 +2184,9 @@
       </div>
       <div class="tv-op-actions">
         <button type="button" class="btn btn-surface btn-icon" id="btn-tv-scale" title="Ativa modo alta legibilidade para celular no YouTube (?scale=lg)">📱 Escala Celular</button>
+        <select class="tv-group-select" id="tv-group-source" aria-label="Ranking exibido no Modo TV" title="Alternar fonte do ranking na cena 3">
+          <option value="studio">🎙️ Apresentadores</option>
+        </select>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
       </div>
@@ -2307,6 +2334,7 @@
             <button type="button" class="filter-pill" role="tab" data-tab="evolution">📈 Evolução</button>
             <button type="button" class="filter-pill" role="tab" data-tab="h2h">⚔️ Duelo H2H</button>
             <button type="button" class="filter-pill" role="tab" data-tab="analytics">📊 Análise</button>
+            <button type="button" class="filter-pill" role="tab" data-tab="groups">👥 Grupo</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -2346,6 +2374,7 @@
       <div id="evolution-panel" hidden></div>
       <div id="h2h-panel" hidden></div>
       <div id="analytics-panel" hidden></div>
+      <div id="group-leaderboard-panel" hidden></div>
     </section>
 
     <footer class="site-footer">
@@ -4510,6 +4539,145 @@
       return `${authHtml}${alertsHtml}${inviteHtml}${activeHtml}${joinHtml}${createHtml}${listHtml}`;
     }
 
+    function buildGroupLeaderboardRows({
+      members = [],
+      predictions = [],
+      competition,
+      scoringRules = null,
+    } = {}) {
+      if (!competition) return [];
+      const memberById = Object.fromEntries(members.map((m) => [m.id, m]));
+      const predById = Object.fromEntries(predictions.map((p) => [p.id, p]));
+      const ids = [...new Set([...Object.keys(memberById), ...Object.keys(predById)])];
+
+      const users = ids.map((id) => ({
+        id,
+        name: String(memberById[id]?.displayName || predById[id]?.displayName || "Participante").slice(0, 48),
+        picksByCompetition: predById[id]?.picksByCompetition || {},
+      }));
+
+      const compWithRules = scoringRules
+        ? { ...competition, rules: { ...(competition.rules || {}), scoring: { ...DEFAULT_SCORING, ...scoringRules } } }
+        : competition;
+
+      return computeUserScoreboard(users, compWithRules, null)
+        .slice(0, 100)
+        .map((row) => ({
+          id: row.id,
+          name: row.name,
+          pts: row.pts,
+          cravadas: row.cravadas,
+          vencedores: row.vencedores,
+          isoladas: row.isoladas,
+          totalPicks: row.totalPicks,
+          mediaPts: row.mediaPts,
+        }));
+    }
+
+    function renderGroupLeaderboardView({
+      group = null,
+      rows = [],
+      source = "empty",
+      updatedAt = "",
+      loading = false,
+      error = "",
+      isAdmin = false,
+      isTop10Only = false,
+      tvMode = false,
+    } = {}) {
+      if (!group) {
+        return `
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <div class="empty-title">Nenhum grupo ativo selecionado</div>
+            <div class="empty-sub">Abra <strong>⋮ Mais → 👥 Meus Grupos</strong> para criar ou entrar em um grupo por código de convite.</div>
+          </div>
+        `;
+      }
+
+      const shownRows = isTop10Only ? rows.slice(0, 10) : rows;
+      const sourceLabel = source === "snapshot"
+        ? "📌 Top 10 consolidado"
+        : source === "live"
+          ? "⚡ Cálculo sob demanda"
+          : "Sem ranking publicado";
+      const updatedLabel = updatedAt
+        ? new Date(updatedAt).toLocaleString("pt-BR")
+        : "";
+
+      const headerHtml = tvMode
+        ? `
+          <div class="group-lb-head">
+            <div>
+              <span class="group-kicker">Ranking do Grupo</span>
+              <div class="group-card-title">${esc(group.name)} <span class="group-chip">${esc(group.inviteCode)}</span></div>
+            </div>
+            <span class="group-lb-meta">${esc(sourceLabel)}${updatedLabel ? ` • ${esc(updatedLabel)}` : ""}</span>
+          </div>
+        `
+        : `
+          <div class="group-lb-head">
+            <div>
+              <div class="group-card-title">${esc(group.name)} <span class="group-chip">${esc(group.inviteCode)}</span></div>
+              <div class="group-lb-meta">${esc(sourceLabel)}${updatedLabel ? ` • Atualizado em ${esc(updatedLabel)}` : ""}</div>
+            </div>
+            <div class="group-actions">
+              <button type="button" class="btn btn-surface btn-icon" id="btn-group-lb-refresh" ${loading ? "disabled" : ""}>🔄 Atualizar ranking</button>
+              ${isAdmin ? `<button type="button" class="btn btn-primary btn-icon" id="btn-group-lb-publish" ${loading || !rows.length ? "disabled" : ""}>📌 Consolidar Top 10</button>` : ""}
+            </div>
+          </div>
+        `;
+
+      const statusHtml = `
+        ${loading ? `<div class="group-alert info">⏳ Carregando ranking do grupo...</div>` : ""}
+        ${error ? `<div class="group-alert warn">⚠️ ${esc(error)}</div>` : ""}
+      `;
+
+      if (!shownRows.length) {
+        return `${headerHtml}${statusHtml}
+          <div class="empty-state">
+            <div class="empty-icon">🏆</div>
+            <div class="empty-title">Ainda não há dados no ranking</div>
+            <div class="empty-sub">${group.hideOpenPicks ? "Este grupo oculta palpites abertos; peça para o admin consolidar o Top 10 ou clique em Atualizar ranking." : "Clique em Atualizar ranking ou salve seus palpites no modal Meus Grupos."}</div>
+          </div>
+        `;
+      }
+
+      const medals = ["🥇", "🥈", "🥉"];
+      const bodyHtml = shownRows.map((r, i) => `
+        <tr>
+          <td>${medals[i] || `${i + 1}º`}</td>
+          <td class="left"><strong>${esc(r.name)}</strong></td>
+          <td class="pts">${Number(r.pts) || 0}</td>
+          <td>${Number(r.cravadas) || 0}</td>
+          <td>${Number(r.vencedores) || 0}</td>
+          <td>${Number(r.isoladas) || 0}</td>
+          <td>${Number(r.mediaPts ?? 0).toFixed(2).replace(".", ",")}</td>
+          <td>${Number(r.totalPicks) || 0}</td>
+        </tr>
+      `).join("");
+
+      return `${headerHtml}${statusHtml}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="left">Participante</th>
+                <th>Pts</th>
+                <th>🎯</th>
+                <th>✅</th>
+                <th>❌</th>
+                <th>Média</th>
+                <th>Palpites</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderStandingsView({
       competition,
       table,
@@ -5880,6 +6048,8 @@
       tvBarOpen: false,
       bgMode: "default",
       tvScale: "normal",
+      tvGroupSource: "studio",
+      tvGroupSnapshot: null,
       evoMode: "position",
       probChartMode: "title",
       radarHomeId: null,
@@ -5959,6 +6129,8 @@
         probs: state.probs,
         tvScene: state.tvScene,
         tvScale: state.tvScale,
+        tvGroupSource: state.tvGroupSource,
+        tvGroupSnapshot: state.tvGroupSnapshot,
         evoMode: state.evoMode,
         probChartMode: state.probChartMode,
         radarHomeId: state.radarHomeId,
@@ -6018,7 +6190,9 @@
       if (!["0", "1", "2", "3", "4", "5", "6"].includes(s)) return;
       const changed = state.tvScene !== s;
       state.tvScene = s;
-      if (SCENE_TO_TAB[s]) state.rankingTab = SCENE_TO_TAB[s];
+      if (SCENE_TO_TAB[s]) {
+        state.rankingTab = s === "3" && state.tvGroupSource !== "studio" ? "groups" : SCENE_TO_TAB[s];
+      }
       const apply = () => {
         applyTvAttributes();
         renderAll();
@@ -6047,6 +6221,8 @@
           if (msg.activeCompetitionId) state.activeCompetitionId = msg.activeCompetitionId;
           if (msg.activeRound != null) state.activeRound = msg.activeRound;
           if (msg.standingsView) state.standingsView = msg.standingsView;
+          if (msg.tvGroupSource !== undefined) state.tvGroupSource = msg.tvGroupSource;
+          if (msg.tvGroupSnapshot !== undefined) state.tvGroupSnapshot = msg.tvGroupSnapshot;
           if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
           if (msg.rankingScope) state.rankingScope = msg.rankingScope;
           if (msg.rankingTab) state.rankingTab = msg.rankingTab;
@@ -6225,10 +6401,30 @@
       const evoPanel = document.getElementById("evolution-panel");
       const h2hPanel = document.getElementById("h2h-panel");
       const analyticsPanel = document.getElementById("analytics-panel");
-      if (tablePanel) tablePanel.hidden = state.rankingTab !== "table";
-      if (evoPanel) evoPanel.hidden = state.rankingTab !== "evolution";
-      if (h2hPanel) h2hPanel.hidden = state.rankingTab !== "h2h";
-      if (analyticsPanel) analyticsPanel.hidden = state.rankingTab !== "analytics";
+      const groupLbPanel = document.getElementById("group-leaderboard-panel");
+      const showGroupInTv = state.tvMode && state.tvScene === "3" && state.tvGroupSource !== "studio";
+      const activeTabNow = showGroupInTv ? "groups" : state.rankingTab;
+      if (rankFilters) rankFilters.hidden = activeTabNow !== "table";
+      if (rankMeta) rankMeta.hidden = activeTabNow !== "table";
+      if (tablePanel) tablePanel.hidden = activeTabNow !== "table";
+      if (evoPanel) evoPanel.hidden = activeTabNow !== "evolution";
+      if (h2hPanel) h2hPanel.hidden = activeTabNow !== "h2h";
+      if (analyticsPanel) analyticsPanel.hidden = activeTabNow !== "analytics";
+      if (groupLbPanel) groupLbPanel.hidden = activeTabNow !== "groups";
+      if (activeTabNow === "groups" && groupLbPanel) {
+        const snap = showGroupInTv ? state.tvGroupSnapshot : null;
+        groupLbPanel.innerHTML = renderGroupLeaderboardView({
+          group: snap?.group || groupState.activeGroup,
+          rows: snap ? snap.rows : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.rows : []),
+          source: snap ? "snapshot" : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.source : "empty"),
+          updatedAt: snap ? snap.updatedAt : (groupLbState.groupId === groupState.activeGroup?.id ? groupLbState.updatedAt : ""),
+          loading: showGroupInTv ? false : groupLbState.loading,
+          error: showGroupInTv ? "" : groupLbState.error,
+          isAdmin: showGroupInTv ? false : groupLbState.isAdmin,
+          isTop10Only: showGroupInTv,
+          tvMode: showGroupInTv,
+        });
+      }
 
       if (state.rankingTab === "evolution") {
         renderEvolutionSmartView({ evolution: computeEvolutionSeries(users, comp), mode: state.evoMode });
@@ -7040,6 +7236,9 @@
       if (!btn) return;
       state.rankingTab = btn.dataset.tab || "table";
       renderUserBarAndRanking();
+      if (state.rankingTab === "groups" && groupState.activeGroup && groupLbState.groupId !== groupState.activeGroup.id) {
+        refreshGroupLeaderboard(groupState.activeGroup);
+      }
       broadcastLiveState();
     });
 
@@ -7257,6 +7456,7 @@
       groupState.recentGroups = [entry, ...groupState.recentGroups.filter((g) => g.id !== entry.id)].slice(0, 12);
       groupState.activeGroup = entry;
       saveGroupPrefs();
+      renderTvGroupSelect();
       updateCloudUI();
     }
 
@@ -7321,6 +7521,143 @@
         renderGroupsModal();
       }
     }
+
+      const groupLbState = {
+        groupId: null,
+        rows: [],
+        source: "empty",
+        updatedAt: "",
+        loading: false,
+        error: "",
+        isAdmin: false,
+      };
+
+    function renderTvGroupSelect() {
+      const sel = document.getElementById("tv-group-source");
+      if (!sel) return;
+      const opts = [`<option value="studio">🎙️ Apresentadores</option>`];
+      groupState.recentGroups.forEach((g) => {
+        opts.push(`<option value="${esc(g.id)}" ${state.tvGroupSource === g.id ? "selected" : ""}>👥 Top 10: ${esc(g.name)}</option>`);
+      });
+      sel.innerHTML = opts.join("");
+    }
+
+    async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferSnapshot = false } = {}) {
+      if (!group?.id) return;
+      groupLbState.groupId = group.id;
+      groupLbState.loading = true;
+      groupLbState.error = "";
+      renderUserBarAndRanking();
+      try {
+        const isLikelyOwner = Boolean(cloudState.user && group.ownerId && group.ownerId === cloudState.user.uid);
+        const snap = await fetchGroupLeaderboardSnapshot(group.id);
+        if (preferSnapshot || (group.hideOpenPicks && !cloudState.user)) {
+          groupLbState.rows = Array.isArray(snap?.rows) ? snap.rows : [];
+          groupLbState.updatedAt = snap?.updatedAt || "";
+          groupLbState.source = snap ? "snapshot" : "empty";
+          groupLbState.isAdmin = isLikelyOwner || Boolean(cloudState.user && Array.isArray(group.adminIds) && group.adminIds.includes(cloudState.user.uid));
+          return;
+        }
+        const members = await fetchGroupMembers(group.id);
+        const myMember = cloudState.user ? members.find((m) => m.id === cloudState.user.uid) : null;
+        const isAdmin = isLikelyOwner || myMember?.role === "owner" || myMember?.role === "admin";
+        groupLbState.isAdmin = isAdmin;
+        const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
+        if (preds.length || members.length) {
+          const comp = getActiveCompetition();
+          groupLbState.rows = buildGroupLeaderboardRows({
+            members,
+            predictions: preds,
+            competition: comp,
+            scoringRules: group.scoringRules || null,
+          });
+          groupLbState.source = "live";
+          groupLbState.updatedAt = new Date().toISOString();
+        } else if (snap) {
+          groupLbState.rows = Array.isArray(snap.rows) ? snap.rows : [];
+          groupLbState.updatedAt = snap.updatedAt || "";
+          groupLbState.source = "snapshot";
+        } else {
+          groupLbState.rows = [];
+          groupLbState.source = "empty";
+          groupLbState.updatedAt = "";
+        }
+      } catch (err) {
+        try {
+          const snap = await fetchGroupLeaderboardSnapshot(group.id);
+          if (snap) {
+            groupLbState.rows = Array.isArray(snap.rows) ? snap.rows : [];
+            groupLbState.updatedAt = snap.updatedAt || "";
+            groupLbState.source = "snapshot";
+            return;
+          }
+        } catch {
+          // ignora fallback secundário
+        }
+        groupLbState.error = err?.code === "permission-denied"
+          ? "Sem permissão para ler palpites individuais. Peça ao admin para consolidar o Top 10."
+          : (err?.message || "Não foi possível carregar o ranking do grupo.");
+      } finally {
+        groupLbState.loading = false;
+        renderUserBarAndRanking();
+      }
+    }
+
+    document.getElementById("group-leaderboard-panel")?.addEventListener("click", async (e) => {
+      const btn = e.target.closest?.("button");
+      if (!btn || !groupState.activeGroup) return;
+      if (btn.id === "btn-group-lb-refresh") {
+        await refreshGroupLeaderboard(groupState.activeGroup);
+        return;
+      }
+      if (btn.id === "btn-group-lb-publish") {
+        groupLbState.loading = true;
+        groupLbState.error = "";
+        renderUserBarAndRanking();
+        try {
+          const top10 = groupLbState.rows.slice(0, 10);
+          const saved = await publishGroupLeaderboardSnapshot(groupState.activeGroup.id, top10);
+          groupLbState.rows = saved.rows;
+          groupLbState.updatedAt = saved.updatedAt;
+          groupLbState.source = "snapshot";
+          showToast("📌 Top 10 consolidado e publicado!");
+        } catch (err) {
+          groupLbState.error = err?.code === "permission-denied"
+            ? "Apenas admins do grupo podem publicar o Top 10."
+            : (err?.message || "Erro ao publicar o Top 10.");
+        } finally {
+          groupLbState.loading = false;
+          renderUserBarAndRanking();
+        }
+      }
+    });
+
+    document.getElementById("tv-group-source")?.addEventListener("change", async (e) => {
+      const val = e.target.value || "studio";
+      state.tvGroupSource = val;
+      if (val === "studio") {
+        state.tvGroupSnapshot = null;
+        if (state.tvScene === "3") state.rankingTab = "table";
+        renderUserBarAndRanking();
+        broadcastLiveState();
+        return;
+      }
+      const g = groupState.recentGroups.find((item) => item.id === val);
+      if (!g) return;
+      try {
+        const snap = await fetchGroupLeaderboardSnapshot(g.id);
+        state.tvGroupSnapshot = { group: g, rows: Array.isArray(snap?.rows) ? snap.rows : [], updatedAt: snap?.updatedAt || "" };
+        if (!state.tvGroupSnapshot.rows.length) {
+          showToast("Grupo ainda sem Top 10 consolidado.", "warn");
+        }
+      } catch {
+        state.tvGroupSnapshot = { group: g, rows: [], updatedAt: "" };
+        showToast("Não foi possível carregar o Top 10 deste grupo.", "warn");
+      }
+      if (state.tvScene === "3") state.rankingTab = "groups";
+      renderUserBarAndRanking();
+      broadcastLiveState();
+    });
 
     document.getElementById("btn-menu-groups")?.addEventListener("click", () => {
       groupState.error = "";
@@ -7520,6 +7857,7 @@
     }
 
     applyTvAttributes();
+    renderTvGroupSelect();
     updateUndoButton();
     updateCloudUI();
     renderAll();

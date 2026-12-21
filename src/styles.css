@@ -2115,3 +2115,27 @@ html[data-scale="lg"] #card-standings .pts {
 .group-list-item.is-active {
   border-color: var(--bar-lime);
 }
+
+/* Ranking do Grupo (Etapa 3) e seletor TV */
+.group-lb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.group-lb-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.tv-group-select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+}

@@ -44,6 +44,9 @@
       </div>
       <div class="tv-op-actions">
         <button type="button" class="btn btn-surface btn-icon" id="btn-tv-scale" title="Ativa modo alta legibilidade para celular no YouTube (?scale=lg)">📱 Escala Celular</button>
+        <select class="tv-group-select" id="tv-group-source" aria-label="Ranking exibido no Modo TV" title="Alternar fonte do ranking na cena 3">
+          <option value="studio">🎙️ Apresentadores</option>
+        </select>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
       </div>
@@ -191,6 +194,7 @@
             <button type="button" class="filter-pill" role="tab" data-tab="evolution">📈 Evolução</button>
             <button type="button" class="filter-pill" role="tab" data-tab="h2h">⚔️ Duelo H2H</button>
             <button type="button" class="filter-pill" role="tab" data-tab="analytics">📊 Análise</button>
+            <button type="button" class="filter-pill" role="tab" data-tab="groups">👥 Grupo</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -230,6 +234,7 @@
       <div id="evolution-panel" hidden></div>
       <div id="h2h-panel" hidden></div>
       <div id="analytics-panel" hidden></div>
+      <div id="group-leaderboard-panel" hidden></div>
     </section>
 
     <footer class="site-footer">
