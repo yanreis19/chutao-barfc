@@ -1277,10 +1277,42 @@ table.data-table.compact-probs tbody td {
   background: var(--bar-lime-soft);
   color: var(--accent-text);
 }
+.cloud-badge.group {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--lib-color);
+}
 .cloud-badge.offline {
   border-color: rgba(251, 113, 133, 0.45);
   background: rgba(251, 113, 133, 0.14);
   color: var(--z4-color);
+}
+.active-mode-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+}
+.active-mode-banner[hidden] { display: none; }
+.active-mode-banner.official {
+  border-color: rgba(251, 113, 133, 0.6);
+  border-left: 4px solid var(--z4-color);
+  background: rgba(251, 113, 133, 0.1);
+  color: var(--text-primary);
+}
+.active-mode-banner.group {
+  border-color: rgba(56, 189, 248, 0.55);
+  border-left: 4px solid var(--lib-color);
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--text-primary);
 }
 
 .legal-dialog {

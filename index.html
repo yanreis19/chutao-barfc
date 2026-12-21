@@ -1287,10 +1287,42 @@
       background: var(--bar-lime-soft);
       color: var(--accent-text);
     }
+    .cloud-badge.group {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--lib-color);
+    }
     .cloud-badge.offline {
       border-color: rgba(251, 113, 133, 0.45);
       background: rgba(251, 113, 133, 0.14);
       color: var(--z4-color);
+    }
+    .active-mode-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+    }
+    .active-mode-banner[hidden] { display: none; }
+    .active-mode-banner.official {
+      border-color: rgba(251, 113, 133, 0.6);
+      border-left: 4px solid var(--z4-color);
+      background: rgba(251, 113, 133, 0.1);
+      color: var(--text-primary);
+    }
+    .active-mode-banner.group {
+      border-color: rgba(56, 189, 248, 0.55);
+      border-left: 4px solid var(--lib-color);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text-primary);
     }
 
     .legal-dialog {
@@ -2194,6 +2226,7 @@
     </section>
 
     <section class="controls-panel" aria-label="Controles da simulação">
+      <div class="active-mode-banner" id="active-mode-banner" hidden role="status" aria-live="polite"></div>
       <div class="controls-row">
         <div class="method-banner" id="data-banner">
           <span id="criteria-info"></span>
@@ -5908,13 +5941,28 @@
         backBtn.hidden = Boolean(cloudState.user || !cloudState.lastDoc || !cloudState.localOverride);
       }
       if (!badge) return;
-      badge.classList.remove("live", "producer", "offline", "local");
+      badge.classList.remove("live", "producer", "group", "offline", "local");
+      const modeBanner = document.getElementById("active-mode-banner");
+      if (modeBanner) {
+        if (groupState.activeGroup) {
+          modeBanner.hidden = false;
+          modeBanner.className = "active-mode-banner group";
+          modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) — suas alterações não alteram o bolão oficial.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group">↩️ Voltar ao oficial</button>`;
+        } else if (cloudState.user) {
+          modeBanner.hidden = false;
+          modeBanner.className = "active-mode-banner official";
+          modeBanner.innerHTML = `<span>🔴 <strong>MODO OFICIAL (LIVE):</strong> alterações com conta autorizada publicam no bolão do programa.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-open-groups">👥 Ir para Meus Grupos</button>`;
+        } else {
+          modeBanner.hidden = true;
+          modeBanner.innerHTML = "";
+        }
+      }
       if (cloudState.user) {
-        badge.classList.add("producer");
-        badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "👤 Conectado";
+        badge.classList.add(groupState.activeGroup ? "group" : "producer");
+        badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "🔴 Modo Oficial";
         badge.title = groupState.activeGroup
-          ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode})`
-          : `Conectado como ${cloudState.user.email} (grupos e edição oficial se autorizado)`;
+          ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode}) — não altera o bolão oficial`
+          : `Conectado como ${cloudState.user.email} (publicação no bolão oficial se autorizado)`;
       } else if (cloudState.status === "live" && cloudState.localOverride) {
         badge.classList.add("local");
         badge.textContent = "✏️ Simulação local";
@@ -7663,6 +7711,19 @@
       if (state.tvScene === "3") state.rankingTab = "groups";
       renderUserBarAndRanking();
       broadcastLiveState();
+    });
+
+    document.getElementById("active-mode-banner")?.addEventListener("click", (e) => {
+      const btn = e.target.closest?.("button");
+      if (!btn) return;
+      if (btn.id === "btn-mode-exit-group") {
+        setActiveGroup(null);
+        showToast("🔴 Voltou ao modo oficial.");
+      } else if (btn.id === "btn-mode-open-groups") {
+        groupState.error = "";
+        groupState.statusMsg = "";
+        openGroupsDialog();
+      }
     });
 
     document.getElementById("btn-menu-groups")?.addEventListener("click", () => {

@@ -138,13 +138,28 @@ function updateCloudUI() {
     backBtn.hidden = Boolean(cloudState.user || !cloudState.lastDoc || !cloudState.localOverride);
   }
   if (!badge) return;
-  badge.classList.remove("live", "producer", "offline", "local");
+  badge.classList.remove("live", "producer", "group", "offline", "local");
+  const modeBanner = document.getElementById("active-mode-banner");
+  if (modeBanner) {
+    if (groupState.activeGroup) {
+      modeBanner.hidden = false;
+      modeBanner.className = "active-mode-banner group";
+      modeBanner.innerHTML = `<span>👥 <strong>MODO GRUPO:</strong> ${esc(groupState.activeGroup.name)} (${esc(groupState.activeGroup.inviteCode)}) — suas alterações não alteram o bolão oficial.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-exit-group">↩️ Voltar ao oficial</button>`;
+    } else if (cloudState.user) {
+      modeBanner.hidden = false;
+      modeBanner.className = "active-mode-banner official";
+      modeBanner.innerHTML = `<span>🔴 <strong>MODO OFICIAL (LIVE):</strong> alterações com conta autorizada publicam no bolão do programa.</span><button type="button" class="btn btn-surface btn-icon" id="btn-mode-open-groups">👥 Ir para Meus Grupos</button>`;
+    } else {
+      modeBanner.hidden = true;
+      modeBanner.innerHTML = "";
+    }
+  }
   if (cloudState.user) {
-    badge.classList.add("producer");
-    badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "👤 Conectado";
+    badge.classList.add(groupState.activeGroup ? "group" : "producer");
+    badge.textContent = groupState.activeGroup ? `👥 ${groupState.activeGroup.name.slice(0, 14)}` : "🔴 Modo Oficial";
     badge.title = groupState.activeGroup
-      ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode})`
-      : `Conectado como ${cloudState.user.email} (grupos e edição oficial se autorizado)`;
+      ? `Grupo ativo: ${groupState.activeGroup.name} (${groupState.activeGroup.inviteCode}) — não altera o bolão oficial`
+      : `Conectado como ${cloudState.user.email} (publicação no bolão oficial se autorizado)`;
   } else if (cloudState.status === "live" && cloudState.localOverride) {
     badge.classList.add("local");
     badge.textContent = "✏️ Simulação local";
@@ -1893,6 +1908,19 @@ document.getElementById("tv-group-source")?.addEventListener("change", async (e)
   if (state.tvScene === "3") state.rankingTab = "groups";
   renderUserBarAndRanking();
   broadcastLiveState();
+});
+
+document.getElementById("active-mode-banner")?.addEventListener("click", (e) => {
+  const btn = e.target.closest?.("button");
+  if (!btn) return;
+  if (btn.id === "btn-mode-exit-group") {
+    setActiveGroup(null);
+    showToast("🔴 Voltou ao modo oficial.");
+  } else if (btn.id === "btn-mode-open-groups") {
+    groupState.error = "";
+    groupState.statusMsg = "";
+    openGroupsDialog();
+  }
 });
 
 document.getElementById("btn-menu-groups")?.addEventListener("click", () => {
