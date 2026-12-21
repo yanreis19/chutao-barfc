@@ -40,7 +40,7 @@ import {
 } from "./src/domain/storage.js";
 import { renderTeamLogo } from "./src/components/team-logo.js";
 import { runViewTransition, animateStandingsReorder } from "./src/animations/broadcast-motion.js";
-import { resolveBroadcastClubColor } from "./src/domain/utils.js";
+import { esc, resolveBroadcastClubColor } from "./src/domain/utils.js";
 import {
   computeBolaoPositionSeries,
   computeClubRadarMetrics,
@@ -539,5 +539,20 @@ assert.ok(!cloudSrc.includes("currentUser.email") && !cloudSrc.includes("user.em
 assert.ok(rulesText.includes("allow list: if resource.data.visibility == \"public\""));
 assert.ok(rulesText.includes("request.resource.data.inviteCode == resource.data.inviteCode"));
 assert.ok(rulesText.includes("rules.cravada <= 20") && rulesText.includes('size() <= 450'));
+
+// 23) Blindagem AppSec Pacote 2 (atomicidade, zip-bomb, prototype pollution, esc ', cooldown, pagehide)
+assert.equal(esc("d'água"), "d&#39;água");
+const protoPayload = JSON.stringify({ v: 2, a: "u1", u: [{ i: "u1", n: "A", c: { __proto__: { "1-A-B": ["9", "9"] }, "brasileirao-serie-a-2027": { constructor: ["1", "0"], "1-A-B": ["2", "1"] } } }] });
+const protoDecoded = decodeStoreFromHash(`#bolao=${toBase64Url(protoPayload)}`);
+assert.ok(protoDecoded);
+assert.equal(Object.prototype.hasOwnProperty.call(protoDecoded.users[0].picksByCompetition, "__proto__"), false);
+assert.equal(Object.getPrototypeOf(protoDecoded.users[0].picksByCompetition), Object.prototype);
+assert.equal(Object.prototype.hasOwnProperty.call(protoDecoded.users[0].picksByCompetition["brasileirao-serie-a-2027"], "constructor"), false);
+assert.deepEqual(protoDecoded.users[0].picksByCompetition["brasileirao-serie-a-2027"]["1-A-B"], { home: "2", away: "1" });
+const groupsSvcSrc = fs.readFileSync(new URL("./src/services/groups-service.js", import.meta.url), "utf8");
+assert.ok(groupsSvcSrc.includes("writeBatch(ctx.db)") && groupsSvcSrc.includes("batch.commit()"));
+const storageSrc = fs.readFileSync(new URL("./src/domain/storage.js", import.meta.url), "utf8");
+assert.ok(storageSrc.includes("MAX_DECOMPRESSED_BYTES"));
+assert.ok(html.includes("LB_REFRESH_COOLDOWN_MS") && html.includes("pagehide"));
 
 console.log("OK: todas as verificações passaram.");

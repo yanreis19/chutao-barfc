@@ -16,10 +16,16 @@ export function createDefaultStore(defaultCompetitionId = DEFAULT_COMPETITION_ID
   };
 }
 
+const MAX_DECOMPRESSED_BYTES = 256 * 1024;
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const isSafeKey = (k) => typeof k === "string" && !UNSAFE_KEYS.has(k);
+
 function mapLegacySeasonsToCompetitions(picksBySeason = {}) {
   const picksByCompetition = {};
   Object.entries(picksBySeason || {}).forEach(([season, picks]) => {
+    if (!isSafeKey(season)) return;
     const compId = SEASON_TO_COMP_ID[season] || `brasileirao-serie-a-${season}`;
+    if (!isSafeKey(compId)) return;
     picksByCompetition[compId] = { ...(picksByCompetition[compId] || {}), ...picks };
   });
   return picksByCompetition;
@@ -122,9 +128,12 @@ export function serializeCompactStore(store) {
 function parseCompactPicksMap(sourceMap = {}, mapKey = (k) => k) {
   const out = {};
   Object.entries(sourceMap).forEach(([rawKey, picks]) => {
+    if (!isSafeKey(rawKey)) return;
     const compId = mapKey(rawKey);
+    if (!isSafeKey(compId)) return;
     out[compId] = {};
     Object.entries(picks || {}).forEach(([mid, pair]) => {
+      if (!isSafeKey(mid)) return;
       if (Array.isArray(pair) && pair.length === 2) {
         out[compId][mid] = { home: String(pair[0]), away: String(pair[1]) };
       }
@@ -193,8 +202,26 @@ export async function decodeStoreFromHashAsync(hash) {
       try {
         const bytes = base64UrlToBytes(match[1]);
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-        const text = await new Response(stream).text();
-        return parseCompactStore(text);
+        const reader = stream.getReader();
+        const chunks = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > MAX_DECOMPRESSED_BYTES) {
+            await reader.cancel();
+            return null;
+          }
+          chunks.push(value);
+        }
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) {
+          merged.set(c, offset);
+          offset += c.byteLength;
+        }
+        return parseCompactStore(new TextDecoder().decode(merged));
       } catch {
         return null;
       }

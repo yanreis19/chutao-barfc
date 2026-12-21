@@ -2858,7 +2858,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function clamp(val, min, max) {
@@ -3795,10 +3796,16 @@
       };
     }
 
+    const MAX_DECOMPRESSED_BYTES = 256 * 1024;
+    const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    const isSafeKey = (k) => typeof k === "string" && !UNSAFE_KEYS.has(k);
+
     function mapLegacySeasonsToCompetitions(picksBySeason = {}) {
       const picksByCompetition = {};
       Object.entries(picksBySeason || {}).forEach(([season, picks]) => {
+        if (!isSafeKey(season)) return;
         const compId = SEASON_TO_COMP_ID[season] || `brasileirao-serie-a-${season}`;
+        if (!isSafeKey(compId)) return;
         picksByCompetition[compId] = { ...(picksByCompetition[compId] || {}), ...picks };
       });
       return picksByCompetition;
@@ -3901,9 +3908,12 @@
     function parseCompactPicksMap(sourceMap = {}, mapKey = (k) => k) {
       const out = {};
       Object.entries(sourceMap).forEach(([rawKey, picks]) => {
+        if (!isSafeKey(rawKey)) return;
         const compId = mapKey(rawKey);
+        if (!isSafeKey(compId)) return;
         out[compId] = {};
         Object.entries(picks || {}).forEach(([mid, pair]) => {
+          if (!isSafeKey(mid)) return;
           if (Array.isArray(pair) && pair.length === 2) {
             out[compId][mid] = { home: String(pair[0]), away: String(pair[1]) };
           }
@@ -3972,8 +3982,26 @@
           try {
             const bytes = base64UrlToBytes(match[1]);
             const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-            const text = await new Response(stream).text();
-            return parseCompactStore(text);
+            const reader = stream.getReader();
+            const chunks = [];
+            let total = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              total += value.byteLength;
+              if (total > MAX_DECOMPRESSED_BYTES) {
+                await reader.cancel();
+                return null;
+              }
+              chunks.push(value);
+            }
+            const merged = new Uint8Array(total);
+            let offset = 0;
+            for (const c of chunks) {
+              merged.set(c, offset);
+              offset += c.byteLength;
+            }
+            return parseCompactStore(new TextDecoder().decode(merged));
           } catch {
             return null;
           }
@@ -4199,9 +4227,10 @@
       const code = normalizeInviteCode(inviteCode) || generateInviteCode(cleanName);
       if (!isValidInviteCode(code)) throw new Error("Código de convite deve ter entre 4 e 16 letras/números.");
 
-      const { collection, doc, setDoc } = ctx.fsMod;
+      const { collection, doc, writeBatch } = ctx.fsMod;
       const groupId = code.toLowerCase();
       const groupRef = doc(collection(ctx.db, GROUPS_COLLECTION), groupId);
+      const memberRef = doc(ctx.db, GROUPS_COLLECTION, groupId, "members", user.uid);
       const now = new Date().toISOString();
 
       const groupData = {
@@ -4220,13 +4249,15 @@
         createdAt: now,
       };
 
-      await setDoc(groupRef, groupData);
-      await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "members", user.uid), {
+      const batch = writeBatch(ctx.db);
+      batch.set(groupRef, groupData);
+      batch.set(memberRef, {
         displayName: String(user.displayName || "Admin").trim().slice(0, 48),
         photoURL: String(user.photoURL || ""),
         role: "owner",
         joinedAt: now,
       });
+      await batch.commit();
 
       return { id: groupId, ...groupData };
     }
@@ -7694,10 +7725,20 @@
       }
     }
 
+    const LB_REFRESH_COOLDOWN_MS = 15_000;
+    let lastLbRefreshMs = 0;
+
     document.getElementById("group-leaderboard-panel")?.addEventListener("click", async (e) => {
       const btn = e.target.closest?.("button");
       if (!btn || !groupState.activeGroup) return;
       if (btn.id === "btn-group-lb-refresh") {
+        const now = Date.now();
+        if (now - lastLbRefreshMs < LB_REFRESH_COOLDOWN_MS) {
+          const waitSec = Math.ceil((LB_REFRESH_COOLDOWN_MS - (now - lastLbRefreshMs)) / 1000);
+          showToast(`Aguarde ${waitSec}s para atualizar novamente.`, "warn");
+          return;
+        }
+        lastLbRefreshMs = now;
         await refreshGroupLeaderboard(groupState.activeGroup);
         return;
       }
@@ -7962,6 +8003,10 @@
           applyCloudDoc(docData);
           updateCloudUI();
         },
+      }).then((res) => {
+        if (res?.unsubscribe && typeof window !== "undefined") {
+          window.addEventListener("pagehide", () => res.unsubscribe(), { once: true });
+        }
       });
       if (groupState.pendingInviteCode) {
         resolvePendingInvite(groupState.pendingInviteCode, { openModal: true });

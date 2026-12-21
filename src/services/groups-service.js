@@ -40,9 +40,10 @@ export async function createGroup({
   const code = normalizeInviteCode(inviteCode) || generateInviteCode(cleanName);
   if (!isValidInviteCode(code)) throw new Error("Código de convite deve ter entre 4 e 16 letras/números.");
 
-  const { collection, doc, setDoc } = ctx.fsMod;
+  const { collection, doc, writeBatch } = ctx.fsMod;
   const groupId = code.toLowerCase();
   const groupRef = doc(collection(ctx.db, GROUPS_COLLECTION), groupId);
+  const memberRef = doc(ctx.db, GROUPS_COLLECTION, groupId, "members", user.uid);
   const now = new Date().toISOString();
 
   const groupData = {
@@ -61,13 +62,15 @@ export async function createGroup({
     createdAt: now,
   };
 
-  await setDoc(groupRef, groupData);
-  await setDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "members", user.uid), {
+  const batch = writeBatch(ctx.db);
+  batch.set(groupRef, groupData);
+  batch.set(memberRef, {
     displayName: String(user.displayName || "Admin").trim().slice(0, 48),
     photoURL: String(user.photoURL || ""),
     role: "owner",
     joinedAt: now,
   });
+  await batch.commit();
 
   return { id: groupId, ...groupData };
 }

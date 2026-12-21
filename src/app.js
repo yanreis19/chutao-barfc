@@ -1886,10 +1886,20 @@ async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferS
   }
 }
 
+const LB_REFRESH_COOLDOWN_MS = 15_000;
+let lastLbRefreshMs = 0;
+
 document.getElementById("group-leaderboard-panel")?.addEventListener("click", async (e) => {
   const btn = e.target.closest?.("button");
   if (!btn || !groupState.activeGroup) return;
   if (btn.id === "btn-group-lb-refresh") {
+    const now = Date.now();
+    if (now - lastLbRefreshMs < LB_REFRESH_COOLDOWN_MS) {
+      const waitSec = Math.ceil((LB_REFRESH_COOLDOWN_MS - (now - lastLbRefreshMs)) / 1000);
+      showToast(`Aguarde ${waitSec}s para atualizar novamente.`, "warn");
+      return;
+    }
+    lastLbRefreshMs = now;
     await refreshGroupLeaderboard(groupState.activeGroup);
     return;
   }
@@ -2154,6 +2164,10 @@ if (state.tvMode && liveChannel) {
       applyCloudDoc(docData);
       updateCloudUI();
     },
+  }).then((res) => {
+    if (res?.unsubscribe && typeof window !== "undefined") {
+      window.addEventListener("pagehide", () => res.unsubscribe(), { once: true });
+    }
   });
   if (groupState.pendingInviteCode) {
     resolvePendingInvite(groupState.pendingInviteCode, { openModal: true });
