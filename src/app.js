@@ -141,7 +141,7 @@ function updateCloudUI() {
   badge.classList.remove("live", "producer", "group", "offline", "local");
   const modeBanner = document.getElementById("active-mode-banner");
   if (modeBanner) {
-    if (groupState.activeGroup) {
+    if (cloudState.user && groupState.activeGroup) {
       modeBanner.hidden = false;
       modeBanner.className = "active-mode-banner group";
       const saveLabel = groupState.loading
@@ -2004,6 +2004,7 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
 
   if (btn.id === "btn-group-signout") {
     await signOutProducer();
+    setActiveGroup(null);
     groupState.statusMsg = "Sessão encerrada.";
     renderGroupsModal();
     return;
@@ -2122,7 +2123,8 @@ document.getElementById("btn-menu-auth")?.addEventListener("click", async () => 
   try {
     if (cloudState.user) {
       await signOutProducer();
-      showToast("Sessão da produção encerrada.");
+      setActiveGroup(null);
+      showToast("Sessão encerrada.");
     } else {
       const user = await signInProducer();
       showToast(`🔓 Conectado como ${user.displayName || user.email}`);

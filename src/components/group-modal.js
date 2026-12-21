@@ -78,7 +78,7 @@ export function renderGroupModalBody({
       ? `<div class="group-alert warn">Nenhum grupo encontrado para o código <strong>${esc(pendingInviteCode)}</strong>.</div>`
       : "";
 
-  const activeHtml = activeGroup
+  const activeHtml = user && activeGroup
     ? `
       <div class="group-card active">
         <div class="group-card-head">
@@ -132,7 +132,7 @@ export function renderGroupModalBody({
     </div>
   `;
 
-  const listHtml = recentGroups.length
+  const listHtml = user && recentGroups.length
     ? `
       <div class="group-section">
         <h3>Meus grupos neste navegador</h3>

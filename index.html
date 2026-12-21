@@ -4526,7 +4526,7 @@
           ? `<div class="group-alert warn">Nenhum grupo encontrado para o código <strong>${esc(pendingInviteCode)}</strong>.</div>`
           : "";
 
-      const activeHtml = activeGroup
+      const activeHtml = user && activeGroup
         ? `
           <div class="group-card active">
             <div class="group-card-head">
@@ -4580,7 +4580,7 @@
         </div>
       `;
 
-      const listHtml = recentGroups.length
+      const listHtml = user && recentGroups.length
         ? `
           <div class="group-section">
             <h3>Meus grupos neste navegador</h3>
@@ -5980,7 +5980,7 @@
       badge.classList.remove("live", "producer", "group", "offline", "local");
       const modeBanner = document.getElementById("active-mode-banner");
       if (modeBanner) {
-        if (groupState.activeGroup) {
+        if (cloudState.user && groupState.activeGroup) {
           modeBanner.hidden = false;
           modeBanner.className = "active-mode-banner group";
           const saveLabel = groupState.loading
@@ -7843,6 +7843,7 @@
 
       if (btn.id === "btn-group-signout") {
         await signOutProducer();
+        setActiveGroup(null);
         groupState.statusMsg = "Sessão encerrada.";
         renderGroupsModal();
         return;
@@ -7961,7 +7962,8 @@
       try {
         if (cloudState.user) {
           await signOutProducer();
-          showToast("Sessão da produção encerrada.");
+          setActiveGroup(null);
+          showToast("Sessão encerrada.");
         } else {
           const user = await signInProducer();
           showToast(`🔓 Conectado como ${user.displayName || user.email}`);

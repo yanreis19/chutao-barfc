@@ -498,6 +498,8 @@ assert.equal(getInviteCodeFromSearch("?foo=bar"), "");
 assert.equal(buildGroupInviteUrl("https://yanreis19.github.io/chutao-barfc/#abc", "resenha 26"), "https://yanreis19.github.io/chutao-barfc/?grupo=RESENHA26");
 const modalOut = renderGroupModalBody({ user: null, pendingInviteCode: "RESENHA26", pendingInviteGroup: { id: "resenha26", name: "<img src=x>", inviteCode: "RESENHA26", hideOpenPicks: false } });
 assert.ok(modalOut.includes("Entrar com Google") && modalOut.includes("&lt;img src=x&gt;") && !modalOut.includes("<img src=x>"));
+const modalLoggedOutPrivate = renderGroupModalBody({ user: null, activeGroup: { id: "priv", name: "Segredo", inviteCode: "PRIV1" }, recentGroups: [{ id: "priv", name: "Segredo", inviteCode: "PRIV1" }] });
+assert.ok(!modalLoggedOutPrivate.includes("Segredo") && !modalLoggedOutPrivate.includes("PRIV1"), "Grupo ativo e lista local devem ficar ocultos quando deslogado");
 const modalActive = renderGroupModalBody({ user: { uid: "u1", displayName: "Yan" }, activeGroup: { id: "resenha26", name: "Resenha", inviteCode: "RESENHA26", visibility: "invite", hideOpenPicks: true }, recentGroups: [{ id: "resenha26", name: "Resenha", inviteCode: "RESENHA26" }] });
 assert.ok(modalActive.includes("btn-group-save-picks") && modalActive.includes("btn-group-copy-invite") && modalActive.includes("RESENHA26"));
 assert.ok(html.includes('id="groups-dialog"') && html.includes('id="btn-menu-groups"') && html.includes("resolvePendingInvite"));
