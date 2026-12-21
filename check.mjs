@@ -50,6 +50,9 @@ import { renderEvolutionSmartView } from "./src/charts/bump-chart.js";
 import {
   normalizeFootballData,
   normalizeApiFootball,
+  normalizeEspnScoreboard,
+  applyEspnPatchToCompetition,
+  crossCheckScores,
   applySyncToCompetition,
   validateDataset,
   hasCompetitionChanges,
@@ -289,6 +292,31 @@ assert.deepEqual(getCompletedRounds(rPartial), []);
 assert.deepEqual(getCompletedRounds(rDone), [1]);
 assert.deepEqual(getNewlyCompletedRounds(rPartial, rDone), [1]);
 assert.deepEqual(getNewlyCompletedRounds(rDone, rDone), []);
+// ESPN bra.1 patch + cross-check (ignora temporada diferente)
+const espnSample = {
+  season: { year: 2027 },
+  events: [{
+    date: "2027-01-28T00:30Z",
+    competitions: [{
+      status: { type: { name: "STATUS_FULL_TIME", state: "post", completed: true } },
+      venue: { fullName: "Maracanã", address: { city: "Rio de Janeiro" } },
+      competitors: [
+        { homeAway: "home", score: "2", team: { shortDisplayName: "Fluminense", displayName: "Fluminense", abbreviation: "FLU" } },
+        { homeAway: "away", score: "1", team: { shortDisplayName: "Mirassol", displayName: "Mirassol", abbreviation: "MIR" } },
+      ],
+    }],
+  }],
+};
+assert.equal(normalizeEspnScoreboard(espnSample, comp, 2026), null);
+const espnPatch = normalizeEspnScoreboard(espnSample, comp, 2027);
+assert.equal(espnPatch.matches.length, 1);
+assert.equal(espnPatch.matches[0].id, "1-FLU-MIR");
+assert.equal(espnPatch.matches[0].status, "FINISHED");
+const patched = applyEspnPatchToCompetition(comp, espnPatch);
+assert.deepEqual(patched.matches.find((m) => m.id === "1-FLU-MIR").score.regular, { home: 2, away: 1 });
+assert.equal(patched.matches.length, 380);
+assert.equal(crossCheckScores([{ id: "1-FLU-MIR", status: "FINISHED", homeGoals: 2, awayGoals: 1 }], espnPatch.matches).length, 0);
+assert.equal(crossCheckScores([{ id: "1-FLU-MIR", status: "FINISHED", homeGoals: 3, awayGoals: 1 }], espnPatch.matches).length, 1);
 assert.equal(syncFallbackInHtml(), false, "index.html já deve estar sincronizado com data/");
 
 // 11) Poisson e Monte Carlo multi-competição

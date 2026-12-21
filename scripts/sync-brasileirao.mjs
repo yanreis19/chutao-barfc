@@ -175,6 +175,120 @@ export function normalizeApiFootball(payload, season) {
   return finalizeDataset(teams, matches, season, "api-football");
 }
 
+/**
+ * Normaliza resposta pública da ESPN (site.api.espn.com/.../soccer/bra.1/scoreboard).
+ * Retorna um patch apenas com os jogos encontrados em existingComp (casados por mandante+visitante).
+ */
+export function normalizeEspnScoreboard(payload, existingComp, expectedSeason) {
+  const apiYear = Number(payload?.season?.year);
+  if (expectedSeason != null && apiYear !== Number(expectedSeason)) return null;
+  const events = Array.isArray(payload?.events) ? payload.events : [];
+  if (!events.length || !Array.isArray(existingComp?.matches)) return null;
+
+  const byPair = new Map(existingComp.matches.map((m) => [`${m.home}-${m.away}`, m]));
+  const matches = [];
+
+  for (const ev of events) {
+    const comp = ev?.competitions?.[0];
+    const competitors = Array.isArray(comp?.competitors) ? comp.competitors : [];
+    const homeSide = competitors.find((c) => c.homeAway === "home");
+    const awaySide = competitors.find((c) => c.homeAway === "away");
+    if (!homeSide?.team || !awaySide?.team) continue;
+
+    const home = makeTeamCode({
+      shortName: homeSide.team.shortDisplayName,
+      name: homeSide.team.displayName,
+      tla: homeSide.team.abbreviation,
+    });
+    const away = makeTeamCode({
+      shortName: awaySide.team.shortDisplayName,
+      name: awaySide.team.displayName,
+      tla: awaySide.team.abbreviation,
+    });
+    const target = byPair.get(`${home}-${away}`);
+    if (!target) continue;
+
+    const stType = comp.status?.type || {};
+    const stName = String(stType.name || "").toUpperCase();
+    let status = "SCHEDULED";
+    if (stName.includes("POSTPONED") || stName.includes("CANCELED") || stName.includes("SUSPENDED")) {
+      status = "POSTPONED";
+    } else if (stType.state === "post" || stType.completed) {
+      status = "FINISHED";
+    } else if (stType.state === "in") {
+      status = "LIVE";
+    }
+
+    const hasScore = status !== "SCHEDULED" && homeSide.score != null && awaySide.score != null && homeSide.score !== "" && awaySide.score !== "";
+    const venue = [comp.venue?.fullName, comp.venue?.address?.city].filter(Boolean).join(", ");
+
+    matches.push({
+      id: target.id,
+      round: target.round,
+      home,
+      away,
+      homeGoals: hasScore ? Number(homeSide.score) : null,
+      awayGoals: hasScore ? Number(awaySide.score) : null,
+      status,
+      date: ev.date || target.date || null,
+      venue: venue || target.venue || "",
+    });
+  }
+
+  if (!matches.length) return null;
+  return {
+    season: apiYear,
+    updatedAt: new Date().toISOString(),
+    source: "espn",
+    matches,
+  };
+}
+
+export function applyEspnPatchToCompetition(existingComp, espnPatch) {
+  const patchById = new Map((espnPatch?.matches || []).map((m) => [m.id, m]));
+  const matches = (existingComp.matches || []).map((m) => {
+    const p = patchById.get(m.id);
+    if (!p) return m;
+    return {
+      ...m,
+      status: p.status,
+      date: p.date || m.date || null,
+      venue: p.venue || m.venue || "",
+      score: {
+        ...m.score,
+        regular: { home: p.homeGoals ?? null, away: p.awayGoals ?? null },
+      },
+    };
+  });
+  const openRound = matches.find((m) => m.status !== "FINISHED")?.round;
+  const maxRound = matches.length ? Math.max(...matches.map((m) => m.round || 1)) : 38;
+  return {
+    ...existingComp,
+    updatedAt: espnPatch.updatedAt,
+    source: espnPatch.source,
+    currentRound: openRound || maxRound,
+    matches,
+  };
+}
+
+export function crossCheckScores(primaryMatches = [], secondaryMatches = []) {
+  const secById = new Map(secondaryMatches.map((m) => [m.id, m]));
+  const mismatches = [];
+  for (const m of primaryMatches) {
+    if (m.status !== "FINISHED") continue;
+    const s = secById.get(m.id);
+    if (!s || s.status !== "FINISHED") continue;
+    const pH = m.homeGoals ?? m.score?.regular?.home;
+    const pA = m.awayGoals ?? m.score?.regular?.away;
+    const sH = s.homeGoals ?? s.score?.regular?.home;
+    const sA = s.awayGoals ?? s.score?.regular?.away;
+    if (pH != null && pA != null && sH != null && sA != null && (Number(pH) !== Number(sH) || Number(pA) !== Number(sA))) {
+      mismatches.push({ id: m.id, primary: `${pH}x${pA}`, secondary: `${sH}x${sA}` });
+    }
+  }
+  return mismatches;
+}
+
 function finalizeDataset(rawTeams, matches, season, source) {
   const teams = rawTeams
     .map(({ apiId, ...rest }) => rest)
@@ -316,10 +430,6 @@ export async function syncBrasileirao({
   const fdToken = process.env.FOOTBALL_DATA_TOKEN;
   const afKey = process.env.API_FOOTBALL_KEY;
 
-  if (!fdToken && !afKey) {
-    throw new Error("Defina FOOTBALL_DATA_TOKEN ou API_FOOTBALL_KEY nas variáveis de ambiente.");
-  }
-
   const existingComp = fs.existsSync(outPath)
     ? JSON.parse(fs.readFileSync(outPath, "utf8"))
     : null;
@@ -367,13 +477,38 @@ export async function syncBrasileirao({
     }
   }
 
-  if (!data) {
+  // 2ª fonte gratuita (sem chave): ESPN bra.1 para checagem cruzada ou fallback de rodada.
+  let espnPatch = null;
+  try {
+    const espnPayload = await fetchJson("https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard", {}, { allow404: true });
+    if (espnPayload && existingComp) {
+      espnPatch = normalizeEspnScoreboard(espnPayload, existingComp, effectiveSeason);
+    }
+  } catch (err) {
+    console.warn(`[sync] Falha em espn: ${err.message}`);
+  }
+
+  let nextComp = null;
+  if (data) {
+    if (espnPatch) {
+      const mismatches = crossCheckScores(data.matches, espnPatch.matches);
+      if (mismatches.length) {
+        console.warn(`[sync] DIVERGÊNCIA ${data.source} vs espn: ${JSON.stringify(mismatches)}`);
+      } else {
+        console.log(`[sync] Checagem cruzada OK (${data.source} + espn, ${espnPatch.matches.length} jogos na rodada).`);
+      }
+    }
+    nextComp = existingComp ? applySyncToCompetition(existingComp, data) : data;
+  } else if (espnPatch && existingComp) {
+    console.log(`[sync] Usando fallback ESPN (${espnPatch.matches.length} jogos da rodada ${effectiveSeason}).`);
+    nextComp = applyEspnPatchToCompetition(existingComp, espnPatch);
+    data = { season: effectiveSeason, source: "espn", matches: nextComp.matches };
+  } else {
     if (lastErr) throw lastErr;
     console.log(`Sem jogos publicados ainda para a temporada ${effectiveSeason}. Mantendo ${outPath} inalterado.`);
     return { updated: false, reason: "empty-season" };
   }
 
-  const nextComp = existingComp ? applySyncToCompetition(existingComp, data) : data;
   if (!hasCompetitionChanges(existingComp, nextComp)) {
     console.log(`Sem alterações nos jogos (${effectiveSeason}, ${data.source}). Mantendo ${outPath} inalterado.`);
     return { updated: false, reason: "no-changes", data: existingComp };
