@@ -73,10 +73,6 @@ export function renderHeadToHeadView({
         <span class="vs">VS</span>
         <select id="h2h-user-b" aria-label="Participante B">${optsFor(userB?.id)}</select>
       </div>
-      <label class="h2h-privacy-toggle" title="Quando ativado, oculta os palpites dos jogos ainda não iniciados">
-        <input type="checkbox" id="h2h-privacy-checkbox" ${privacy ? "checked" : ""} />
-        <span>🔒 Sigilo antes da bola rolar</span>
-      </label>
     </div>
 
     <div class="h2h-scoreboard">

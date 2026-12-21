@@ -1562,7 +1562,6 @@ document.getElementById("ranking-tabs").addEventListener("click", (e) => {
 document.getElementById("h2h-panel").addEventListener("change", (e) => {
   if (e.target.id === "h2h-user-a") state.h2hUserAId = e.target.value;
   else if (e.target.id === "h2h-user-b") state.h2hUserBId = e.target.value;
-  else if (e.target.id === "h2h-privacy-checkbox") state.h2hPrivacy = Boolean(e.target.checked);
   else return;
   renderUserBarAndRanking();
   broadcastLiveState();
