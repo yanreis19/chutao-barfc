@@ -140,15 +140,15 @@ export async function updateOwnGroupDisplayName(groupId, newName) {
   if (cleanName.length < 1) throw new Error("Informe um nome válido.");
 
   const uid = ctx.auth.currentUser.uid;
-  const { doc, updateDoc } = ctx.fsMod;
+  const { doc, getDoc, updateDoc } = ctx.fsMod;
   await updateDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "members", uid), { displayName: cleanName });
-  try {
-    await updateDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", uid), {
+  const predRef = doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", uid);
+  const predSnap = await getDoc(predRef);
+  if (predSnap.exists()) {
+    await updateDoc(predRef, {
       displayName: cleanName,
       updatedAt: new Date().toISOString(),
     });
-  } catch (err) {
-    if (err?.code !== "not-found") throw err;
   }
   return cleanName;
 }
