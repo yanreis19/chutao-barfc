@@ -1165,8 +1165,6 @@ document.getElementById("btn-random").addEventListener("click", () => {
   const model = computeTeamRatings(comp, getUserPicks(getActiveUser()), { teamsById: state.teamsById });
   fillActiveRound((m) => simulateMatchScore(m.home, m.away, model).map(String));
 });
-document.getElementById("btn-home").addEventListener("click", () => { pushUndoSnapshot(); fillActiveRound(() => ["2", "0"]); });
-document.getElementById("btn-draw").addEventListener("click", () => { pushUndoSnapshot(); fillActiveRound(() => ["1", "1"]); });
 document.getElementById("btn-reset").addEventListener("click", () => {
   if (typeof window !== "undefined" && window.confirm && !window.confirm(`Limpar todos os palpites abertos da ${state.activeRound}ª rodada?`)) return;
   pushUndoSnapshot();
@@ -1175,22 +1173,25 @@ document.getElementById("btn-reset").addEventListener("click", () => {
 document.getElementById("btn-undo").addEventListener("click", restoreUndoSnapshot);
 
 document.getElementById("btn-sim-season").addEventListener("click", () => {
-  if (typeof window !== "undefined" && window.confirm && !window.confirm("Simular TODOS os jogos abertos da temporada para o participante ativo?")) return;
   pushUndoSnapshot();
   const comp = getActiveCompetition();
   const picks = getUserPicks(getActiveUser());
   const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById });
+  let filled = 0;
   comp.matches.forEach((m) => {
-    if (isMatchLocked(m) || !m.home || !m.away) return;
+    if (m.round !== state.activeRound || isMatchLocked(m) || !m.home || !m.away) return;
     const p = picks[m.id];
     if (p && p.home !== "" && p.away !== "") return;
     const [hg, ag] = simulateMatchScore(m.home, m.away, model);
     picks[m.id] = { home: String(hg), away: String(ag) };
+    filled++;
   });
   state.probs = null;
   persistStore(state.store);
   renderAll();
-  showToast("🏆 Temporada simulada nos jogos em aberto!");
+  showToast(filled
+    ? `🎲 ${filled} jogo(s) da ${state.activeRound}ª rodada completado(s)!`
+    : `Todos os jogos abertos da ${state.activeRound}ª rodada já têm palpite.`);
 });
 
 document.getElementById("btn-monte-carlo").addEventListener("click", () => {
