@@ -47,6 +47,7 @@ import {
   computeTopProbBars,
 } from "./src/charts/chart-data.js";
 import { renderEvolutionSmartView } from "./src/charts/bump-chart.js";
+import { isCloudConfigured } from "./src/services/cloud-sync.js";
 import {
   normalizeFootballData,
   normalizeApiFootball,
@@ -460,5 +461,13 @@ assert.ok(html.includes('data-scale="lg"') && html.includes('id="btn-tv-scale"')
 
 // 17) Paginação da agenda do clube (máx. 10 jogos por página)
 assert.ok(html.includes('id="club-pagination"') && html.includes("CLUB_PAGE_SIZE = 10") && html.includes("data-club-page"));
+
+// 18) Persistência na nuvem (Firebase), regras de segurança e modal LGPD
+assert.equal(isCloudConfigured(), true);
+const rulesText = fs.readFileSync(new URL("./firestore.rules", import.meta.url), "utf8");
+assert.ok(rulesText.includes("allow read: if true;") && rulesText.includes("isProducer()") && rulesText.includes("allow delete: if false;"));
+assert.ok(!rulesText.includes("yanreis19@gmail.com"), "firestore.rules público não deve expor e-mail pessoal");
+assert.ok(html.includes('id="btn-menu-auth"') && html.includes('id="cloud-status-badge"') && html.includes('id="legal-dialog"'));
+assert.ok(html.includes("Termos de Uso") && html.includes("LGPD"));
 
 console.log("OK: todas as verificações passaram.");

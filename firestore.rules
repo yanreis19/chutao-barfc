@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Verifica se o usuário autenticado pertence à produção autorizada.
+    // IMPORTANTE: Como este repositório é PÚBLICO no GitHub, mantenha APENAS
+    // placeholders genéricos aqui. Preencha os e-mails reais diretamente na
+    // aba "Regras" do Firebase Console antes de publicar em produção.
+    function isProducer() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          "SEU_EMAIL_ADMIN@gmail.com",
+          "EMAIL_DA_PRODUCAO@gmail.com"
+        ];
+    }
+
+    // Valida o schema e os limites de tamanho do documento do bolão.
+    function isValidBolaoData(data) {
+      return data.keys().hasAll(["version", "users", "updatedAt"])
+        && data.keys().hasOnly([
+          "version",
+          "users",
+          "activeUserId",
+          "activeCompetitionId",
+          "activeRound",
+          "updatedAt",
+          "updatedBy"
+        ])
+        // Campos obrigatórios
+        && data.version is int
+        && data.version == 2
+        && data.users is list
+        && data.users.size() >= 1
+        && data.users.size() <= 50
+        && data.updatedAt is string
+        && data.updatedAt.size() > 0
+        && data.updatedAt.size() <= 40
+        // Campos opcionais (validados quando presentes)
+        && (!("activeUserId" in data) || (
+          data.activeUserId is string
+          && data.activeUserId.size() <= 64
+        ))
+        && (!("activeCompetitionId" in data) || (
+          data.activeCompetitionId is string
+          && data.activeCompetitionId.size() <= 80
+        ))
+        && (!("activeRound" in data) || (
+          data.activeRound is int
+          && data.activeRound >= 1
+          && data.activeRound <= 100
+        ))
+        && (!("updatedBy" in data) || (
+          data.updatedBy is string
+          && data.updatedBy.size() <= 80
+        ));
+    }
+
+    // Coleção pública do bolão ao vivo.
+    match /bolao/{docId} {
+      // Leitura pública para a audiência acompanhar o bolão sem login.
+      allow read: if true;
+
+      // Escrita restrita à produção e exclusivamente ao documento único "live"
+      // com schema validado.
+      allow create, update: if isProducer()
+        && docId == "live"
+        && isValidBolaoData(request.resource.data);
+
+      // Exclusão bloqueada via cliente.
+      allow delete: if false;
+    }
+
+    // Negação padrão para qualquer outra coleção ou documento.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

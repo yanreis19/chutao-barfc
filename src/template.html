@@ -78,6 +78,8 @@
         <details class="more-menu" id="more-actions">
           <summary class="btn btn-surface" aria-label="Mais ações">⋮ Mais</summary>
           <div class="more-menu-panel">
+            <button type="button" class="more-menu-item" id="btn-menu-auth">🔐 Área da Produção (Login)</button>
+            <hr class="menu-sep" />
             <button type="button" class="more-menu-item" id="btn-menu-tv">📺 Abrir Tela TV (nova aba)</button>
             <button type="button" class="more-menu-item" id="btn-menu-tv-transparent">◻️ TV Transparente (OBS)</button>
             <button type="button" class="more-menu-item" id="btn-menu-tv-chroma">🟩 TV Chroma Key</button>
@@ -89,6 +91,8 @@
         </details>
         <input type="file" id="import-backup-file" accept=".json,application/json" hidden />
         <span class="save-indicator" id="save-indicator">✓ Salvo localmente</span>
+        <span class="cloud-badge local" id="cloud-status-badge" title="Status da sincronização na nuvem">🟡 Modo local</span>
+        <button type="button" class="btn btn-surface btn-icon" id="btn-back-to-cloud" hidden title="Descartar simulação local e recarregar os dados oficiais da nuvem">↩️ Voltar ao oficial</button>
         <div class="user-summary" id="user-summary"></div>
       </div>
     </section>
@@ -228,9 +232,21 @@
     </section>
 
     <footer class="site-footer">
-      Desenvolvido por <strong>Yan Reis</strong>
+      <span>Desenvolvido por <strong>Yan Reis</strong></span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <button type="button" class="footer-link" id="btn-open-terms">Termos de Uso</button>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <button type="button" class="footer-link" id="btn-open-privacy">Privacidade (LGPD)</button>
     </footer>
   </div>
+
+  <dialog class="legal-dialog" id="legal-dialog" aria-labelledby="legal-dialog-title">
+    <div class="legal-dialog-head">
+      <h2 id="legal-dialog-title">Termos de Uso</h2>
+      <button type="button" class="btn btn-surface btn-icon" id="btn-close-legal" aria-label="Fechar">✕</button>
+    </div>
+    <div class="legal-dialog-body" id="legal-dialog-body"></div>
+  </dialog>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <div class="tv-lower-third" id="tv-lower-third" hidden aria-live="polite"></div>

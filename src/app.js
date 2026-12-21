@@ -33,6 +33,12 @@ import {
   decodeStoreFromHashAsync,
   mergeStores,
 } from "./domain/storage.js";
+import {
+  initCloudSync,
+  signInProducer,
+  signOutProducer,
+  publishCloudStore,
+} from "./services/cloud-sync.js";
 import { runViewTransition, animateStandingsReorder } from "./animations/broadcast-motion.js";
 import { renderTeamLogo } from "./components/team-logo.js";
 import { renderStandingsView } from "./components/standings-view.js";
@@ -91,8 +97,107 @@ function showSaveFeedback(ok) {
   saveFlashTimer = setTimeout(() => el.classList.remove("flash"), 700);
 }
 
+const cloudState = {
+  status: "local",
+  user: null,
+  lastDoc: null,
+  localOverride: false,
+  overrideToastShown: false,
+};
+
+function updateCloudUI() {
+  const badge = document.getElementById("cloud-status-badge");
+  const authBtn = document.getElementById("btn-menu-auth");
+  const backBtn = document.getElementById("btn-back-to-cloud");
+  if (authBtn) {
+    authBtn.textContent = cloudState.user
+      ? `🚪 Sair da Produção (${cloudState.user.displayName})`
+      : "🔐 Área da Produção (Login)";
+  }
+  if (backBtn) {
+    backBtn.hidden = Boolean(cloudState.user || !cloudState.lastDoc || !cloudState.localOverride);
+  }
+  if (!badge) return;
+  badge.classList.remove("live", "producer", "offline", "local");
+  if (cloudState.user) {
+    badge.classList.add("producer");
+    badge.textContent = "🔓 Produção";
+    badge.title = `Editando e publicando na nuvem como ${cloudState.user.email}`;
+  } else if (cloudState.status === "live" && cloudState.localOverride) {
+    badge.classList.add("local");
+    badge.textContent = "✏️ Simulação local";
+    badge.title = "Suas alterações ficam apenas neste navegador e não mudam o bolão oficial";
+  } else if (cloudState.status === "live") {
+    badge.classList.add("live");
+    badge.textContent = "🟢 Ao vivo (nuvem)";
+    badge.title = "Sincronizado em tempo real com os dados oficiais do programa";
+  } else if (cloudState.status === "offline") {
+    badge.classList.add("offline");
+    badge.textContent = "⚠️ Nuvem indisponível";
+    badge.title = "Usando base local até a conexão voltar";
+  } else if (cloudState.status === "connecting") {
+    badge.classList.add("local");
+    badge.textContent = "⏳ Conectando...";
+  } else {
+    badge.classList.add("local");
+    badge.textContent = "🟡 Modo local";
+  }
+}
+
+function applyCloudDoc(docData, { force = false } = {}) {
+  if (!docData) return;
+  const normalized = normalizeFullStore(docData, state.activeCompetitionId);
+  if (!normalized) return;
+  if (!force && cloudState.localOverride && !cloudState.user) return;
+  state.store = normalized;
+  if (docData.activeCompetitionId && state.competitions.some((c) => c.id === docData.activeCompetitionId)) {
+    state.activeCompetitionId = docData.activeCompetitionId;
+  }
+  if (Number.isInteger(Number(docData.activeRound)) && Number(docData.activeRound) >= 1) {
+    state.activeRound = Number(docData.activeRound);
+  }
+  state.probs = null;
+  saveStore(state.store, { silent: true });
+  renderAll();
+  broadcastLiveState();
+}
+
 function persistStore(store, opts = {}) {
-  return saveStore(store, { ...opts, onFeedback: showSaveFeedback });
+  const ok = saveStore(store, { ...opts, onFeedback: showSaveFeedback });
+  if (!opts.fromCloud && !opts.silent) {
+    if (cloudState.user) {
+      publishCloudStore(
+        {
+          users: store.users,
+          activeUserId: store.activeUserId,
+          activeCompetitionId: state.activeCompetitionId,
+          activeRound: state.activeRound,
+        },
+        {
+          onSaved: () => {
+            const el = document.getElementById("save-indicator");
+            if (el) el.textContent = "☁️ Publicado na nuvem";
+          },
+          onError: (err) => {
+            const msg = String(err?.code || err?.message || "");
+            if (msg.includes("permission-denied")) {
+              showToast("Conta Google sem permissão para editar o bolão oficial.", "warn");
+            } else {
+              showToast("Salvo localmente; falha ao publicar na nuvem.", "warn");
+            }
+          },
+        }
+      );
+    } else if (cloudState.lastDoc) {
+      cloudState.localOverride = true;
+      updateCloudUI();
+      if (!cloudState.overrideToastShown) {
+        cloudState.overrideToastShown = true;
+        showToast("Simulação local — não altera os dados oficiais do programa.");
+      }
+    }
+  }
+  return ok;
 }
 
 const defaultCompId = FALLBACK_COMPETITIONS[0]?.id || DEFAULT_COMPETITION_ID;
@@ -1417,6 +1522,75 @@ document.getElementById("analytics-panel").addEventListener("change", (e) => {
   broadcastLiveState();
 });
 
+const LEGAL_CONTENT = {
+  terms: {
+    title: "Termos de Uso — Chutão BAR FC",
+    html: `
+      <p><strong>1. Caráter recreativo e informativo:</strong> o Chutão BAR FC é um simulador esportivo e bolão recreativo voltado ao entretenimento e acompanhamento editorial do campeonato. <strong>Não há apostas, cobranças ou prêmios em dinheiro real.</strong></p>
+      <p><strong>2. Exatidão dos dados:</strong> tabelas, datas e placares são obtidos de fontes públicas/terceiros e podem sofrer atrasos ou correções oficiais. Simulações e probabilidades (Poisson / Monte Carlo) são projeções estatísticas sem garantia de resultado real.</p>
+      <p><strong>3. Simulações da audiência:</strong> visitantes podem simular placares livremente no próprio navegador; apenas a equipe autorizada altera os palpites oficiais exibidos na nuvem.</p>
+      <p><strong>4. Uso aceitável:</strong> é proibido tentar burlar a autenticação, enviar tráfego automatizado abusivo ou modificar os dados oficiais sem autorização.</p>
+    `,
+  },
+  privacy: {
+    title: "Política de Privacidade (LGPD)",
+    html: `
+      <p>Em conformidade com a <strong>Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018)</strong>:</p>
+      <ul>
+        <li><strong>Audiência / visitantes:</strong> não exigimos login nem coletamos dados pessoais identificáveis. Preferências de tema e simulações pessoais ficam apenas no <code>localStorage</code> do seu navegador.</li>
+        <li><strong>Equipe de produção (acesso administrativo):</strong> coletamos apenas <strong>e-mail verificado, nome de exibição e UID</strong> do Login Google (Firebase Auth), exclusivamente para validar permissão de edição.</li>
+        <li><strong>Armazenamento e terceiros:</strong> os dados públicos do bolão e registros de autenticação ficam hospedados no <strong>Google Firebase</strong> (região São Paulo / infraestrutura Google Cloud), sob regras restritas de acesso. Não vendemos nem compartilhamos dados para marketing.</li>
+        <li><strong>Direitos do titular:</strong> titulares da equipe podem solicitar confirmação, correção ou exclusão de seus dados de acesso a qualquer momento pelo canal oficial de contato do programa.</li>
+      </ul>
+    `,
+  },
+};
+
+function openLegalDialog(kind) {
+  const dlg = document.getElementById("legal-dialog");
+  const titleEl = document.getElementById("legal-dialog-title");
+  const bodyEl = document.getElementById("legal-dialog-body");
+  const content = LEGAL_CONTENT[kind];
+  if (!dlg || !titleEl || !bodyEl || !content) return;
+  titleEl.textContent = content.title;
+  bodyEl.innerHTML = content.html;
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "");
+}
+
+document.getElementById("btn-open-terms")?.addEventListener("click", () => openLegalDialog("terms"));
+document.getElementById("btn-open-privacy")?.addEventListener("click", () => openLegalDialog("privacy"));
+document.getElementById("btn-close-legal")?.addEventListener("click", () => {
+  const dlg = document.getElementById("legal-dialog");
+  if (dlg?.close) dlg.close();
+  else dlg?.removeAttribute("open");
+});
+
+document.getElementById("btn-back-to-cloud")?.addEventListener("click", () => {
+  if (!cloudState.lastDoc) return;
+  cloudState.localOverride = false;
+  cloudState.overrideToastShown = false;
+  applyCloudDoc(cloudState.lastDoc, { force: true });
+  updateCloudUI();
+  showToast("↩️ Dados oficiais da nuvem restaurados!");
+});
+
+document.getElementById("btn-menu-auth")?.addEventListener("click", async () => {
+  try {
+    if (cloudState.user) {
+      await signOutProducer();
+      showToast("Sessão da produção encerrada.");
+    } else {
+      const user = await signInProducer();
+      showToast(`🔓 Conectado como ${user.displayName || user.email}`);
+    }
+  } catch (err) {
+    if (err?.code !== "auth/popup-closed-by-user") {
+      showToast("Não foi possível concluir o login Google.", "warn");
+    }
+  }
+});
+
 if (state.restoredFromLink) {
   document.getElementById("ranking-meta").textContent = "✅ Palpites restaurados pelo link e salvos neste navegador";
   showToast("✅ Palpites restaurados pelo link!");
@@ -1424,8 +1598,26 @@ if (state.restoredFromLink) {
 
 applyTvAttributes();
 updateUndoButton();
+updateCloudUI();
 renderAll();
 loadExternalData();
 if (state.tvMode && liveChannel) {
   liveChannel.postMessage({ type: "barfc-live-request" });
+} else if (!state.tvMode) {
+  initCloudSync({
+    onStatusChange: (status) => {
+      cloudState.status = status;
+      updateCloudUI();
+    },
+    onAuthChange: (user) => {
+      cloudState.user = user;
+      if (user) cloudState.localOverride = false;
+      updateCloudUI();
+    },
+    onRemoteDoc: (docData) => {
+      cloudState.lastDoc = docData;
+      applyCloudDoc(docData);
+      updateCloudUI();
+    },
+  });
 }
