@@ -48,7 +48,7 @@
           <option value="studio">🎙️ Apresentadores</option>
         </select>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
-        <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
+        <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este navegador para a Prévia TV (use Esc ou o botão flutuante 'Sair da prévia' no topo direito para voltar)">⛶ Prévia TV</button>
       </div>
       <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–6 • ←/→ rodada • Esc sair</span>
     </section>
@@ -64,7 +64,7 @@
           <button class="btn btn-surface" id="btn-reset">Limpar Rodada</button>
           <button class="btn btn-surface" id="btn-undo" title="Desfazer a última ação em lote (até 5 passos)" disabled>↩️ Desfazer</button>
           <button class="btn btn-surface" id="btn-sim-season" title="Preenche apenas os jogos ainda sem palpite da rodada atual com modelo Poisson + mando de campo">🎲 Completar Rodada</button>
-          <button class="btn btn-surface" id="btn-monte-carlo" title="Calcula probabilidades de título, Libertadores e Z-4 (1.000 simulações)">📊 Probabilidades</button>
+          <button class="btn btn-surface" id="btn-monte-carlo" aria-pressed="false" title="Ativa/desativa probabilidades de título, Libertadores e Z-4 (1.000 simulações)">📊 Probabilidades</button>
         </div>
       </div>
       <div class="user-bar">
@@ -262,6 +262,7 @@
     <div class="legal-dialog-body" id="groups-dialog-body"></div>
   </dialog>
 
+  <button type="button" class="btn btn-surface btn-tv-exit-preview" id="btn-exit-tv-preview" hidden aria-label="Sair da prévia TV">✕ Sair da prévia (Esc)</button>
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <div class="tv-lower-third" id="tv-lower-third" hidden aria-live="polite"></div>
 

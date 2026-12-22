@@ -636,5 +636,7 @@ const guarded = mergePreservingLockedPicks(
 assert.deepEqual(guarded["gami-2027"]["1-A-B"], { home: "2", away: "1" });
 assert.deepEqual(guarded["gami-2027"]["4-B-A"], { home: "1", away: "0" });
 assert.ok(html.includes("Date.parse(a.date)") && html.includes("Últ.:") && html.includes("CS: "));
+assert.ok(html.includes('standingsMode: "official"') && html.includes("getLatestCompletedRound"));
+assert.ok(html.includes("Probabilidades: ON") && html.includes('id="btn-exit-tv-preview"') && !html.includes('html[data-tv="true"] .standings-filters,'));
 
 console.log("OK: todas as verificações passaram.");

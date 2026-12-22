@@ -1524,7 +1524,6 @@ html[data-tv="true"] .tv-operator-bar,
 html[data-tv="true"] .round-nav,
 html[data-tv="true"] .round-toolbar,
 html[data-tv="true"] .round-progress-track,
-html[data-tv="true"] .standings-filters,
 html[data-tv="true"] .ranking-tabs,
 html[data-tv="true"] #ranking-filters,
 html[data-tv="true"] #ranking-meta,
@@ -1535,6 +1534,20 @@ html[data-tv="true"] .toast-container,
 html[data-tv="true"] .site-footer {
   display: none !important;
 }
+html[data-tv="true"] .standings-filters {
+  margin-bottom: clamp(4px, 0.7vh, 8px);
+}
+.btn-tv-exit-preview {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 98;
+  opacity: 0.78;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.btn-tv-exit-preview[hidden] { display: none; }
+.btn-tv-exit-preview:hover { opacity: 1; }
 
 html[data-tv="true"] body {
   overflow-x: hidden;

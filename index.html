@@ -1534,7 +1534,6 @@
     html[data-tv="true"] .round-nav,
     html[data-tv="true"] .round-toolbar,
     html[data-tv="true"] .round-progress-track,
-    html[data-tv="true"] .standings-filters,
     html[data-tv="true"] .ranking-tabs,
     html[data-tv="true"] #ranking-filters,
     html[data-tv="true"] #ranking-meta,
@@ -1545,6 +1544,20 @@
     html[data-tv="true"] .site-footer {
       display: none !important;
     }
+    html[data-tv="true"] .standings-filters {
+      margin-bottom: clamp(4px, 0.7vh, 8px);
+    }
+    .btn-tv-exit-preview {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 98;
+      opacity: 0.78;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .btn-tv-exit-preview[hidden] { display: none; }
+    .btn-tv-exit-preview:hover { opacity: 1; }
 
     html[data-tv="true"] body {
       overflow-x: hidden;
@@ -2235,7 +2248,7 @@
           <option value="studio">🎙️ Apresentadores</option>
         </select>
         <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-tab" title="Abre a tela limpa só leitura em nova aba (sincronizada automaticamente)">↗ Aba TV</button>
-        <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este próprio navegador para o Modo TV (Esc para voltar)">⛶ Prévia TV</button>
+        <button type="button" class="btn btn-surface btn-icon" id="btn-open-tv-preview" title="Alterna este navegador para a Prévia TV (use Esc ou o botão flutuante 'Sair da prévia' no topo direito para voltar)">⛶ Prévia TV</button>
       </div>
       <span class="tv-op-hint">Sincroniza automaticamente via BroadcastChannel • Atalhos: 1–6 • ←/→ rodada • Esc sair</span>
     </section>
@@ -2251,7 +2264,7 @@
           <button class="btn btn-surface" id="btn-reset">Limpar Rodada</button>
           <button class="btn btn-surface" id="btn-undo" title="Desfazer a última ação em lote (até 5 passos)" disabled>↩️ Desfazer</button>
           <button class="btn btn-surface" id="btn-sim-season" title="Preenche apenas os jogos ainda sem palpite da rodada atual com modelo Poisson + mando de campo">🎲 Completar Rodada</button>
-          <button class="btn btn-surface" id="btn-monte-carlo" title="Calcula probabilidades de título, Libertadores e Z-4 (1.000 simulações)">📊 Probabilidades</button>
+          <button class="btn btn-surface" id="btn-monte-carlo" aria-pressed="false" title="Ativa/desativa probabilidades de título, Libertadores e Z-4 (1.000 simulações)">📊 Probabilidades</button>
         </div>
       </div>
       <div class="user-bar">
@@ -2449,6 +2462,7 @@
     <div class="legal-dialog-body" id="groups-dialog-body"></div>
   </dialog>
 
+  <button type="button" class="btn btn-surface btn-tv-exit-preview" id="btn-exit-tv-preview" hidden aria-label="Sair da prévia TV">✕ Sair da prévia (Esc)</button>
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <div class="tv-lower-third" id="tv-lower-third" hidden aria-live="polite"></div>
 
@@ -6275,13 +6289,24 @@
       : defaultCompId;
     const initialComp = competitionsById[activeCompId];
 
+    function getLatestCompletedRound(comp) {
+      const matches = comp?.matches || [];
+      const rounds = [...new Set(matches.map((m) => m.round).filter((r) => r != null))].sort((a, b) => a - b);
+      let latest = null;
+      for (const r of rounds) {
+        const rm = matches.filter((m) => m.round === r);
+        if (rm.length && rm.every((m) => m.status === "FINISHED")) latest = r;
+      }
+      return latest ?? comp?.currentRound ?? rounds[0] ?? 1;
+    }
+
     const state = {
       teamsById: Object.fromEntries(FALLBACK_TEAMS.map((t) => [t.id, t])),
       competitions: [...FALLBACK_COMPETITIONS],
       activeCompetitionId: activeCompId,
-      activeRound: initialComp?.currentRound || 1,
+      activeRound: getLatestCompletedRound(initialComp),
       standingsView: "all",
-      standingsMode: "simulated",
+      standingsMode: "official",
       zonePreset: initialComp?.rules?.defaultZonePreset || null,
       rankingScope: "all",
       rankingTab: "table",
@@ -6431,6 +6456,8 @@
       if (bar) bar.hidden = state.tvMode || !state.tvBarOpen;
       const tvBtn = document.getElementById("btn-tv-mode");
       if (tvBtn) tvBtn.classList.toggle("btn-primary", state.tvBarOpen || state.tvMode);
+      const exitPreviewBtn = document.getElementById("btn-exit-tv-preview");
+      if (exitPreviewBtn) exitPreviewBtn.hidden = !(state.tvMode && !isStandaloneTvTab);
       const sceneBtns = document.getElementById("tv-scene-buttons");
       if (sceneBtns?.querySelectorAll) {
         sceneBtns.querySelectorAll(".filter-pill[data-scene]").forEach((p) => {
@@ -6511,9 +6538,13 @@
       else commit();
     }
 
+    let isStandaloneTvTab = false;
     if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
       const qs = new URLSearchParams(location.search);
-      if (qs.get("mode") === "tv") state.tvMode = true;
+      if (qs.get("mode") === "tv") {
+        state.tvMode = true;
+        isStandaloneTvTab = true;
+      }
       const sc = qs.get("scene");
       if (sc && ["0", "1", "2", "3", "4", "5", "6"].includes(sc)) {
         state.tvScene = sc;
@@ -7014,15 +7045,27 @@
       showToast(`✓ Rodada ${state.activeRound} atualizada`);
     }
 
-    function refreshMonteCarlo() {
+    function syncMonteCarloBtn({ loading = false } = {}) {
       const btn = document.getElementById("btn-monte-carlo");
-      if (btn) btn.textContent = "⏳ Calculando...";
+      if (!btn) return;
+      btn.classList.toggle("btn-primary", Boolean(state.showProbs));
+      btn.classList.toggle("btn-surface", !state.showProbs);
+      btn.setAttribute?.("aria-pressed", state.showProbs ? "true" : "false");
+      btn.textContent = loading
+        ? "⏳ Calculando..."
+        : state.showProbs
+          ? "📊 Probabilidades: ON"
+          : "📊 Probabilidades";
+    }
+
+    function refreshMonteCarlo() {
+      syncMonteCarloBtn({ loading: true });
       setTimeout(() => {
         const comp = getActiveCompetition();
         const picks = getUserPicks(getActiveUser());
         const zones = getActiveZones(comp, state.zonePreset);
         state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
-        if (btn) btn.textContent = "📊 Probabilidades";
+        syncMonteCarloBtn();
         renderStandings();
         broadcastLiveState();
       }, 0);
@@ -7248,8 +7291,11 @@
 
     document.getElementById("btn-monte-carlo").addEventListener("click", () => {
       state.showProbs = !state.showProbs;
-      const btn = document.getElementById("btn-monte-carlo");
-      if (btn) btn.classList.toggle("btn-primary", state.showProbs);
+      if (state.showProbs && state.standingsMode === "official") {
+        state.standingsMode = "simulated";
+        showToast("Alternado para tabela Simulada para exibir as probabilidades.");
+      }
+      syncMonteCarloBtn();
       if (state.showProbs) refreshMonteCarlo();
       else {
         renderStandings();
@@ -7412,7 +7458,7 @@
           const activeComp = getActiveCompetition();
           state.activeCompetitionId = activeComp.id;
           const rounds = getRounds();
-          const preferred = rounds.includes(activeComp.currentRound) ? activeComp.currentRound : null;
+          const preferred = getLatestCompletedRound(activeComp);
           if (!rounds.includes(state.activeRound) || (!state.userChangedRound && preferred != null)) {
             state.activeRound = preferred ?? rounds[rounds.length - 1];
           }
@@ -7631,6 +7677,13 @@
     document.getElementById("btn-open-tv-tab").addEventListener("click", () => openTvWindow(""));
     document.getElementById("btn-open-tv-preview").addEventListener("click", () => {
       state.tvMode = !state.tvMode;
+      if (!state.tvMode) state.bgMode = "default";
+      applyTvAttributes();
+      renderAll();
+    });
+    document.getElementById("btn-exit-tv-preview")?.addEventListener("click", () => {
+      state.tvMode = false;
+      state.bgMode = "default";
       applyTvAttributes();
       renderAll();
     });

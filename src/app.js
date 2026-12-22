@@ -278,13 +278,24 @@ const activeCompId = competitionsById[initialStore.activeCompetitionId]
   : defaultCompId;
 const initialComp = competitionsById[activeCompId];
 
+function getLatestCompletedRound(comp) {
+  const matches = comp?.matches || [];
+  const rounds = [...new Set(matches.map((m) => m.round).filter((r) => r != null))].sort((a, b) => a - b);
+  let latest = null;
+  for (const r of rounds) {
+    const rm = matches.filter((m) => m.round === r);
+    if (rm.length && rm.every((m) => m.status === "FINISHED")) latest = r;
+  }
+  return latest ?? comp?.currentRound ?? rounds[0] ?? 1;
+}
+
 const state = {
   teamsById: Object.fromEntries(FALLBACK_TEAMS.map((t) => [t.id, t])),
   competitions: [...FALLBACK_COMPETITIONS],
   activeCompetitionId: activeCompId,
-  activeRound: initialComp?.currentRound || 1,
+  activeRound: getLatestCompletedRound(initialComp),
   standingsView: "all",
-  standingsMode: "simulated",
+  standingsMode: "official",
   zonePreset: initialComp?.rules?.defaultZonePreset || null,
   rankingScope: "all",
   rankingTab: "table",
@@ -434,6 +445,8 @@ function applyTvAttributes() {
   if (bar) bar.hidden = state.tvMode || !state.tvBarOpen;
   const tvBtn = document.getElementById("btn-tv-mode");
   if (tvBtn) tvBtn.classList.toggle("btn-primary", state.tvBarOpen || state.tvMode);
+  const exitPreviewBtn = document.getElementById("btn-exit-tv-preview");
+  if (exitPreviewBtn) exitPreviewBtn.hidden = !(state.tvMode && !isStandaloneTvTab);
   const sceneBtns = document.getElementById("tv-scene-buttons");
   if (sceneBtns?.querySelectorAll) {
     sceneBtns.querySelectorAll(".filter-pill[data-scene]").forEach((p) => {
@@ -514,9 +527,13 @@ function applyRemoteSnapshot(msg) {
   else commit();
 }
 
+let isStandaloneTvTab = false;
 if (typeof location !== "undefined" && typeof URLSearchParams === "function") {
   const qs = new URLSearchParams(location.search);
-  if (qs.get("mode") === "tv") state.tvMode = true;
+  if (qs.get("mode") === "tv") {
+    state.tvMode = true;
+    isStandaloneTvTab = true;
+  }
   const sc = qs.get("scene");
   if (sc && ["0", "1", "2", "3", "4", "5", "6"].includes(sc)) {
     state.tvScene = sc;
@@ -1017,15 +1034,27 @@ function fillActiveRound(fn) {
   showToast(`✓ Rodada ${state.activeRound} atualizada`);
 }
 
-function refreshMonteCarlo() {
+function syncMonteCarloBtn({ loading = false } = {}) {
   const btn = document.getElementById("btn-monte-carlo");
-  if (btn) btn.textContent = "⏳ Calculando...";
+  if (!btn) return;
+  btn.classList.toggle("btn-primary", Boolean(state.showProbs));
+  btn.classList.toggle("btn-surface", !state.showProbs);
+  btn.setAttribute?.("aria-pressed", state.showProbs ? "true" : "false");
+  btn.textContent = loading
+    ? "⏳ Calculando..."
+    : state.showProbs
+      ? "📊 Probabilidades: ON"
+      : "📊 Probabilidades";
+}
+
+function refreshMonteCarlo() {
+  syncMonteCarloBtn({ loading: true });
   setTimeout(() => {
     const comp = getActiveCompetition();
     const picks = getUserPicks(getActiveUser());
     const zones = getActiveZones(comp, state.zonePreset);
     state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
-    if (btn) btn.textContent = "📊 Probabilidades";
+    syncMonteCarloBtn();
     renderStandings();
     broadcastLiveState();
   }, 0);
@@ -1251,8 +1280,11 @@ document.getElementById("btn-sim-season").addEventListener("click", () => {
 
 document.getElementById("btn-monte-carlo").addEventListener("click", () => {
   state.showProbs = !state.showProbs;
-  const btn = document.getElementById("btn-monte-carlo");
-  if (btn) btn.classList.toggle("btn-primary", state.showProbs);
+  if (state.showProbs && state.standingsMode === "official") {
+    state.standingsMode = "simulated";
+    showToast("Alternado para tabela Simulada para exibir as probabilidades.");
+  }
+  syncMonteCarloBtn();
   if (state.showProbs) refreshMonteCarlo();
   else {
     renderStandings();
@@ -1415,7 +1447,7 @@ async function loadExternalData() {
       const activeComp = getActiveCompetition();
       state.activeCompetitionId = activeComp.id;
       const rounds = getRounds();
-      const preferred = rounds.includes(activeComp.currentRound) ? activeComp.currentRound : null;
+      const preferred = getLatestCompletedRound(activeComp);
       if (!rounds.includes(state.activeRound) || (!state.userChangedRound && preferred != null)) {
         state.activeRound = preferred ?? rounds[rounds.length - 1];
       }
@@ -1634,6 +1666,13 @@ document.getElementById("btn-tv-scale").addEventListener("click", () => {
 document.getElementById("btn-open-tv-tab").addEventListener("click", () => openTvWindow(""));
 document.getElementById("btn-open-tv-preview").addEventListener("click", () => {
   state.tvMode = !state.tvMode;
+  if (!state.tvMode) state.bgMode = "default";
+  applyTvAttributes();
+  renderAll();
+});
+document.getElementById("btn-exit-tv-preview")?.addEventListener("click", () => {
+  state.tvMode = false;
+  state.bgMode = "default";
   applyTvAttributes();
   renderAll();
 });
