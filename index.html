@@ -6833,10 +6833,24 @@
       const pMode = state.probChartMode || "title";
       const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
 
+      const finishedCount = (comp.matches || []).filter((m) => m.status === "FINISHED").length;
+      const simPicksCount = Object.values(picks || {}).filter((p) => p && p.home !== "" && p.away !== "").length;
+      const hasRealClubStats = Boolean(
+        state.stats?.clubs?.[state.radarHomeId]?.possessionPct != null &&
+        state.stats?.clubs?.[state.radarAwayId]?.possessionPct != null
+      );
+      const hasAnyData = finishedCount > 0 || simPicksCount > 0 || hasRealClubStats;
+      const dataNoticeHtml = !hasAnyData
+        ? `<div class="group-alert warn">⏳ <strong>Aguardando dados reais:</strong> ainda não há jogos encerrados nem palpites preenchidos na temporada ${esc(comp.season)}. Assim que os primeiros jogos terminarem (ou você simular uma rodada), o Radar e as Probabilidades exibirão projeções reais.</div>`
+        : (finishedCount < 30
+          ? `<div class="group-alert info">ℹ️ <strong>Base inicial:</strong> cálculo feito com ${finishedCount} jogo(s) oficial(is) e ${simPicksCount} palpite(s) — as projeções ficam mais precisas com o avanço das rodadas.</div>`
+          : "");
+
       panel.innerHTML = `
+        ${dataNoticeHtml}
         ${heroHtml}
         <div class="analytics-grid">
-          <div class="analytics-card">
+          <div class="analytics-card" id="analytics-radar-card">
             <div class="chart-mode-row">
               <span class="chart-kicker">🎯 Radar de Confronto</span>
               <div class="radar-selectors">
@@ -6847,7 +6861,7 @@
             </div>
             <div id="echarts-radar-canvas" class="echarts-box"></div>
           </div>
-          <div class="analytics-card">
+          <div class="analytics-card" id="analytics-probs-card">
             <div class="chart-mode-row">
               <span class="chart-kicker">📊 ${esc(pLabel)} (${state.probs?.iterations || 1000}×)</span>
               <div class="chart-mode-pills" id="prob-mode-pills" role="group" aria-label="Métrica de probabilidade">
@@ -6861,12 +6875,22 @@
         </div>
       `;
 
+      const radarCanvas = document.getElementById("echarts-radar-canvas");
+      const probsCanvas = document.getElementById("echarts-probs-canvas");
+      if (!hasAnyData) {
+        const emptyHtml = (icon, title, sub) =>
+          `<div class="empty-state" style="height:100%;display:flex;flex-direction:column;justify-content:center;"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div>`;
+        if (radarCanvas) radarCanvas.innerHTML = emptyHtml("🎯", "Radar aguardando dados", "Sem jogos encerrados ou palpites ainda para comparar ataque, defesa e forma.");
+        if (probsCanvas) probsCanvas.innerHTML = emptyHtml("📊", "Probabilidades aguardando base real", "Evitamos exibir porcentagens aleatórias antes dos primeiros jogos ou palpites.");
+        return;
+      }
+
       const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById, state.stats);
-      renderRadarChartView(document.getElementById("echarts-radar-canvas"), radarData);
+      renderRadarChartView(radarCanvas, radarData);
 
       const { table } = computeStandings(comp, picks, "all", { teamsById: state.teamsById });
       const bars = computeTopProbBars(state.probs, table, pMode, 8, isDark);
-      renderProbsBarChartView(document.getElementById("echarts-probs-canvas"), bars, pMode);
+      renderProbsBarChartView(probsCanvas, bars, pMode);
     }
 
     function renderStandings() {
@@ -7730,6 +7754,9 @@
         state.radarAwayId = heroBtn.dataset.away;
         renderUserBarAndRanking();
         broadcastLiveState();
+        const radarCard = document.getElementById("analytics-radar-card");
+        if (radarCard?.scrollIntoView) radarCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast(`🎯 Radar: ${state.teamsById[state.radarHomeId]?.name || state.radarHomeId} × ${state.teamsById[state.radarAwayId]?.name || state.radarAwayId}`);
         return;
       }
       const btn = e.target.closest?.(".filter-pill[data-prob-mode]");
