@@ -87,9 +87,15 @@ export async function initCloudSync({ onAuthChange, onRemoteDoc, onStatusChange 
   };
 }
 
-export async function signInProducer() {
+export async function signInProducer({ rememberMe = false } = {}) {
   const ctx = await ensureCloudCtx();
   if (!ctx) throw new Error("Nuvem indisponível neste ambiente.");
+  const persistence = rememberMe
+    ? ctx.authMod.browserLocalPersistence
+    : ctx.authMod.browserSessionPersistence;
+  if (typeof ctx.authMod.setPersistence === "function" && persistence) {
+    await ctx.authMod.setPersistence(ctx.auth, persistence);
+  }
   const provider = new ctx.authMod.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   const cred = await ctx.authMod.signInWithPopup(ctx.auth, provider);

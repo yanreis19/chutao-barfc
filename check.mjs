@@ -641,5 +641,6 @@ assert.ok(html.includes("Probabilidades: ON") && html.includes('id="btn-exit-tv-
 assert.ok(html.includes("Aguardando dados reais") && html.includes("analytics-radar-card") && html.includes("scrollIntoView"));
 assert.ok(html.includes("getActivePicks") && html.includes("myPicksByCompetition") && html.includes('id="group-save-footer"') && html.includes("btn-footer-save-group"));
 assert.ok(html.includes("h2h-source-pills") && html.includes("data-h2h-source"));
+assert.ok(html.includes("browserSessionPersistence") && html.includes("browserLocalPersistence") && html.includes('id="check-group-remember"'));
 
 console.log("OK: todas as verificações passaram.");

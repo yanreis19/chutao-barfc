@@ -47,7 +47,13 @@ export function renderGroupModalBody({
     `
     : `
       <div class="group-auth-bar">
-        <span class="group-auth-info">Entre com Google para criar, entrar em grupos e salvar seus palpites.</span>
+        <div>
+          <span class="group-auth-info">Entre com Google para criar, entrar em grupos e salvar seus palpites.</span>
+          <label class="group-check" style="margin-top:6px;display:inline-flex;">
+            <input type="checkbox" id="check-group-remember" />
+            <span>Manter conectado neste dispositivo</span>
+          </label>
+        </div>
         <button type="button" class="btn btn-primary" id="btn-group-signin" ${cloudAvailable ? "" : "disabled"}>Entrar com Google</button>
       </div>
     `;

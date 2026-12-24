@@ -4229,9 +4229,15 @@
       };
     }
 
-    async function signInProducer() {
+    async function signInProducer({ rememberMe = false } = {}) {
       const ctx = await ensureCloudCtx();
       if (!ctx) throw new Error("Nuvem indisponível neste ambiente.");
+      const persistence = rememberMe
+        ? ctx.authMod.browserLocalPersistence
+        : ctx.authMod.browserSessionPersistence;
+      if (typeof ctx.authMod.setPersistence === "function" && persistence) {
+        await ctx.authMod.setPersistence(ctx.auth, persistence);
+      }
       const provider = new ctx.authMod.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       const cred = await ctx.authMod.signInWithPopup(ctx.auth, provider);
@@ -4617,7 +4623,13 @@
         `
         : `
           <div class="group-auth-bar">
-            <span class="group-auth-info">Entre com Google para criar, entrar em grupos e salvar seus palpites.</span>
+            <div>
+              <span class="group-auth-info">Entre com Google para criar, entrar em grupos e salvar seus palpites.</span>
+              <label class="group-check" style="margin-top:6px;display:inline-flex;">
+                <input type="checkbox" id="check-group-remember" />
+                <span>Manter conectado neste dispositivo</span>
+              </label>
+            </div>
             <button type="button" class="btn btn-primary" id="btn-group-signin" ${cloudAvailable ? "" : "disabled"}>Entrar com Google</button>
           </div>
         `;
@@ -8403,9 +8415,12 @@
 
       if (btn.id === "btn-group-signin") {
         try {
-          const user = await signInProducer();
+          const rememberMe = Boolean(document.getElementById("check-group-remember")?.checked);
+          const user = await signInProducer({ rememberMe });
           showToast(`👤 Conectado como ${user.displayName || "Participante"}`);
-          groupState.statusMsg = "Login realizado com sucesso!";
+          groupState.statusMsg = rememberMe
+            ? "Login realizado (sessão mantida neste dispositivo)."
+            : "Login realizado (encerra ao fechar a aba).";
           if (groupState.pendingInviteCode && !groupState.pendingInviteGroup) {
             await resolvePendingInvite(groupState.pendingInviteCode);
             return;

@@ -2334,9 +2334,12 @@ document.getElementById("groups-dialog-body")?.addEventListener("click", async (
 
   if (btn.id === "btn-group-signin") {
     try {
-      const user = await signInProducer();
+      const rememberMe = Boolean(document.getElementById("check-group-remember")?.checked);
+      const user = await signInProducer({ rememberMe });
       showToast(`👤 Conectado como ${user.displayName || "Participante"}`);
-      groupState.statusMsg = "Login realizado com sucesso!";
+      groupState.statusMsg = rememberMe
+        ? "Login realizado (sessão mantida neste dispositivo)."
+        : "Login realizado (encerra ao fechar a aba).";
       if (groupState.pendingInviteCode && !groupState.pendingInviteGroup) {
         await resolvePendingInvite(groupState.pendingInviteCode);
         return;
