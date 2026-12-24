@@ -2172,7 +2172,10 @@ html[data-in-group="true"] #btn-del-user,
 html[data-in-group="true"] #btn-tv-mode,
 html[data-in-group="true"] #btn-menu-tv,
 html[data-in-group="true"] #btn-menu-tv-transparent,
-html[data-in-group="true"] #btn-menu-tv-chroma {
+html[data-in-group="true"] #btn-menu-tv-chroma,
+html[data-in-group="true"] #ranking-meta,
+html[data-in-group="true"] #ranking-body .badge-c,
+html[data-tv="true"] #ranking-body .badge-c {
   display: none !important;
 }
 
