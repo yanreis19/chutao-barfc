@@ -511,11 +511,16 @@
     }
     .match-grid {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: 10px;
     }
-    .side { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem; }
+    .side { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem; min-width: 0; }
+    .side > span:not(.pos-pill):not(.team-logo) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .side.home { justify-content: flex-end; text-align: right; }
     .side.away { justify-content: flex-start; text-align: left; }
     .pos-pill {
