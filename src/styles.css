@@ -2178,6 +2178,24 @@ html[data-in-group="true"] #ranking-body .badge-c,
 html[data-tv="true"] #ranking-body .badge-c {
   display: none !important;
 }
+.group-save-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.08);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.group-save-footer[hidden],
+html[data-tv="true"] .group-save-footer {
+  display: none !important;
+}
 
 /* Ranking do Grupo (Etapa 3) e seletor TV */
 .group-lb-head {

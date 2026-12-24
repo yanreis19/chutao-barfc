@@ -139,6 +139,7 @@ function updateCloudUI() {
     backBtn.hidden = Boolean(cloudState.user || !cloudState.lastDoc || !cloudState.localOverride);
   }
   const inGroup = Boolean(cloudState.user && groupState.activeGroup);
+  renderGroupSaveFooter();
   if (document.documentElement?.setAttribute && document.documentElement?.removeAttribute) {
     if (inGroup) document.documentElement.setAttribute("data-in-group", "true");
     else document.documentElement.removeAttribute("data-in-group");
@@ -196,11 +197,50 @@ function updateCloudUI() {
   }
 }
 
+function getActivePicks() {
+  if (cloudState.user && groupState.activeGroup) {
+    if (!groupState.myPicksByCompetition || typeof groupState.myPicksByCompetition !== "object") {
+      groupState.myPicksByCompetition = {};
+    }
+    if (!groupState.myPicksByCompetition[state.activeCompetitionId]) {
+      groupState.myPicksByCompetition[state.activeCompetitionId] = {};
+    }
+    return groupState.myPicksByCompetition[state.activeCompetitionId];
+  }
+  return getUserPicks(getActiveUser());
+}
+
+function renderGroupSaveFooter() {
+  const el = document.getElementById("group-save-footer");
+  if (!el) return;
+  const inGroup = Boolean(cloudState.user && groupState.activeGroup && !state.tvMode);
+  el.hidden = !inGroup;
+  if (!inGroup) {
+    el.innerHTML = "";
+    return;
+  }
+  const comp = getActiveCompetition();
+  const picks = getActivePicks();
+  const roundMatches = comp.matches.filter((m) => m.round === state.activeRound);
+  const filled = roundMatches.filter((m) => {
+    const p = picks[m.id];
+    return (p && p.home !== "" && p.away !== "") || m.status === "FINISHED";
+  }).length;
+  const saveLabel = groupState.loading
+    ? "⏳ Salvando..."
+    : groupState.dirty
+      ? "💾 Salvar no grupo"
+      : "✓ Salvo no grupo";
+  const saveCls = groupState.dirty ? "btn-primary" : "btn-surface";
+  el.innerHTML = `<span>📋 <strong>${filled}/${roundMatches.length}</strong> jogo(s) preenchido(s) na ${state.activeRound}ª rodada</span><button type="button" class="btn ${saveCls} btn-icon" id="btn-footer-save-group" ${groupState.loading ? "disabled" : ""}>${saveLabel}</button>`;
+}
+
 function applyCloudDoc(docData, { force = false } = {}) {
   if (!docData) return;
   const normalized = normalizeFullStore(docData, state.activeCompetitionId);
   if (!normalized) return;
   if (!force && cloudState.localOverride && !cloudState.user) return;
+  if (!force && cloudState.user && groupState.activeGroup) return;
   state.store = normalized;
   if (docData.activeCompetitionId && state.competitions.some((c) => c.id === docData.activeCompetitionId)) {
     state.activeCompetitionId = docData.activeCompetitionId;
@@ -669,7 +709,9 @@ function renderUserBarAndRanking() {
       const myName = (groupLbState.groupId === groupState.activeGroup.id && groupLbState.myGroupName)
         || cloudState.user.displayName
         || "Participante";
-      const myRow = rows.find((r) => r.id === user?.id) || { pts: 0, cravadas: 0, vencedores: 0, isoladas: 0 };
+      const myUser = { id: cloudState.user.uid, name: myName, picksByCompetition: groupState.myPicksByCompetition || {} };
+      const myRow = computeUserScoreboard([myUser], comp, state.rankingScope === "round" ? state.activeRound : null)[0]
+        || { pts: 0, cravadas: 0, vencedores: 0, isoladas: 0 };
       summaryEl.innerHTML =
         `<span><strong>${esc(myName)}</strong>:</span>` +
         `<span><strong>${myRow.pts}</strong> pts</span>` +
@@ -749,7 +791,7 @@ function renderUserBarAndRanking() {
       privacy: state.h2hPrivacy,
     });
   } else if (state.rankingTab === "analytics") {
-    renderAnalyticsPanel(comp, getUserPicks(user));
+    renderAnalyticsPanel(comp, getActivePicks());
   }
 }
 
@@ -889,7 +931,7 @@ function renderStandings() {
   const officialPosById = Object.fromEntries(official.table.map((t, i) => [t.id, i + 1]));
 
   const isOfficialMode = state.standingsMode === "official";
-  const picks = isOfficialMode ? {} : getUserPicks(getActiveUser());
+  const picks = isOfficialMode ? {} : getActivePicks();
   const { table, simulatedRoundMatches } = isOfficialMode
     ? { table: official.table, simulatedRoundMatches: 0 }
     : computeStandings(comp, picks, view, { teamsById: state.teamsById });
@@ -955,7 +997,7 @@ function renderMatches() {
   const matches = state.clubFilter
     ? comp.matches.filter((m) => m.home === state.clubFilter || m.away === state.clubFilter)
     : comp.matches.filter((m) => m.round === state.activeRound);
-  const picks = getUserPicks(getActiveUser());
+  const picks = getActivePicks();
   const openDraftMatch = state.draft.enabled && !state.draft.completed
     ? getCurrentDraftContext().match
     : null;
@@ -1040,7 +1082,7 @@ function setActiveCompetition(compId) {
 
 function fillActiveRound(fn) {
   const comp = getActiveCompetition();
-  const picks = getUserPicks(getActiveUser());
+  const picks = getActivePicks();
   comp.matches
     .filter((m) => m.round === state.activeRound && !isMatchLocked(m) && m.home && m.away)
     .forEach((m) => {
@@ -1075,7 +1117,7 @@ function refreshMonteCarlo() {
   syncMonteCarloBtn({ loading: true });
   setTimeout(() => {
     const comp = getActiveCompetition();
-    const picks = getUserPicks(getActiveUser());
+    const picks = getActivePicks();
     const zones = getActiveZones(comp, state.zonePreset);
     state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
     syncMonteCarloBtn();
@@ -1183,8 +1225,9 @@ function applyMatchPickUpdate(matchId, side, rawVal) {
   const match = comp.matches.find((m) => m.id === matchId);
   if (!match || isMatchLocked(match)) return;
 
-  const picks = getUserPicks(getActiveUser());
+  const picks = getActivePicks();
   const current = picks[matchId] || { home: "", away: "" };
+  const wasComplete = current.home !== "" && current.away !== "";
   const next = { home: current.home ?? "", away: current.away ?? "" };
   next[side] = rawVal;
 
@@ -1192,6 +1235,7 @@ function applyMatchPickUpdate(matchId, side, rawVal) {
   else picks[matchId] = next;
 
   const savedOk = persistStore(state.store);
+  renderGroupSaveFooter();
   state.probs = null;
   const escapedMatchId = cssEscape(matchId);
   const card = document.querySelector(`.match-row[data-id="${escapedMatchId}"]`);
@@ -1223,6 +1267,27 @@ function applyMatchPickUpdate(matchId, side, rawVal) {
   }).length;
   const pct = roundMatches.length ? Math.round((filled / roundMatches.length) * 100) : 0;
   const fillEl = document.getElementById("round-progress-fill");
+  const isNowComplete = next.home !== "" && next.away !== "";
+  if (
+    !state.clubFilter &&
+    cloudState.user &&
+    groupState.activeGroup &&
+    !wasComplete &&
+    isNowComplete &&
+    roundMatches.length > 0 &&
+    filled === roundMatches.length &&
+    groupState.dirty
+  ) {
+    setTimeout(() => {
+      if (
+        typeof window !== "undefined" &&
+        window.confirm &&
+        window.confirm(`🎉 Você preencheu todos os ${roundMatches.length} jogos da ${state.activeRound}ª rodada!\nDeseja salvar seus palpites no grupo agora?`)
+      ) {
+        saveActiveGroupPicks();
+      }
+    }, 80);
+  }
   const labelEl = document.getElementById("round-progress-label");
   if (fillEl?.style) fillEl.style.width = `${pct}%`;
   if (labelEl) {
@@ -1270,7 +1335,7 @@ document.getElementById("matches-list").addEventListener("click", (e) => {
 document.getElementById("btn-random").addEventListener("click", () => {
   pushUndoSnapshot();
   const comp = getActiveCompetition();
-  const model = computeTeamRatings(comp, getUserPicks(getActiveUser()), { teamsById: state.teamsById });
+  const model = computeTeamRatings(comp, getActivePicks(), { teamsById: state.teamsById });
   fillActiveRound((m) => simulateMatchScore(m.home, m.away, model).map(String));
 });
 document.getElementById("btn-reset").addEventListener("click", () => {
@@ -1283,7 +1348,7 @@ document.getElementById("btn-undo").addEventListener("click", restoreUndoSnapsho
 document.getElementById("btn-sim-season").addEventListener("click", () => {
   pushUndoSnapshot();
   const comp = getActiveCompetition();
-  const picks = getUserPicks(getActiveUser());
+  const picks = getActivePicks();
   const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById });
   let filled = 0;
   comp.matches.forEach((m) => {
@@ -1834,6 +1899,7 @@ const savedGroupPrefs = loadGroupPrefs();
 const groupState = {
   recentGroups: savedGroupPrefs.recentGroups,
   activeGroup: savedGroupPrefs.recentGroups.find((g) => g.id === savedGroupPrefs.activeGroupId) || null,
+  myPicksByCompetition: {},
   pendingInviteCode: typeof location !== "undefined" ? getInviteCodeFromSearch(location.search) : "",
   pendingInviteGroup: null,
   loading: false,
@@ -1865,6 +1931,7 @@ function setActiveGroup(group) {
     state.rankingTab = "table";
   }
   if (!group || groupLbState.groupId !== group.id) {
+    groupState.myPicksByCompetition = {};
     Object.assign(groupLbState, {
       groupId: null,
       rows: [],
@@ -1975,13 +2042,15 @@ async function saveActiveGroupPicks() {
         (getActiveCompetition()?.matches || []).filter((m) => isMatchLocked(m)).map((m) => m.id)
       )
     );
-    await saveMemberPrediction(g.id, getActiveUser()?.picksByCompetition || {}, customName, {
+    await saveMemberPrediction(g.id, groupState.myPicksByCompetition || {}, customName, {
       competitionId: state.activeCompetitionId,
       lockedMatchIds: lockedIds,
     });
+    groupLbState.predictionsById[cloudState.user.uid] = JSON.parse(JSON.stringify(groupState.myPicksByCompetition || {}));
     groupState.dirty = false;
     groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
     showToast(`☁️ Palpites salvos em ${g.name}!`);
+    renderUserBarAndRanking();
   });
   if (groupState.error) showToast(groupState.error, "warn");
 }
@@ -2058,6 +2127,15 @@ async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferS
     groupLbState.myGroupName = myMember?.displayName || "";
     const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
     groupLbState.predictionsById = Object.fromEntries(preds.map((p) => [p.id, p.picksByCompetition || {}]));
+    if (cloudState.user && groupState.activeGroup?.id === group.id && !groupState.dirty) {
+      const mine = groupLbState.predictionsById[cloudState.user.uid];
+      if (mine) {
+        groupState.myPicksByCompetition = JSON.parse(JSON.stringify(mine));
+        renderMatches();
+        renderStandings();
+        renderGroupSaveFooter();
+      }
+    }
     if (preds.length || members.length) {
       groupLbState.rows = buildGroupLeaderboardRows({
         members,
@@ -2170,6 +2248,12 @@ function switchOutOfGroupMode() {
   setActiveGroup(null);
   return true;
 }
+
+document.getElementById("group-save-footer")?.addEventListener("click", async (e) => {
+  if (e.target.closest?.("#btn-footer-save-group")) {
+    await saveActiveGroupPicks();
+  }
+});
 
 document.getElementById("active-mode-banner")?.addEventListener("click", async (e) => {
   const btn = e.target.closest?.("button");
@@ -2416,6 +2500,9 @@ if (state.tvMode && liveChannel) {
       if (user) cloudState.localOverride = false;
       updateCloudUI();
       renderUserBarAndRanking();
+      if (user && groupState.activeGroup && groupLbState.groupId !== groupState.activeGroup.id) {
+        refreshGroupLeaderboard(groupState.activeGroup);
+      }
       if (document.getElementById("groups-dialog")?.open) renderGroupsModal();
     },
     onRemoteDoc: (docData) => {
