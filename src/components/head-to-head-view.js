@@ -19,16 +19,26 @@ export function renderHeadToHeadView({
   teamsById,
   data,
   privacy = false,
+  h2hSource = "studio",
+  hasGroupOption = false,
 }) {
   const el = document.getElementById("h2h-panel");
   if (!el) return;
 
+  const sourceToggle = hasGroupOption
+    ? `<div class="chart-mode-pills" id="h2h-source-pills" role="group" aria-label="Fonte do duelo">
+         <button type="button" class="filter-pill ${h2hSource === "studio" ? "active" : ""}" data-h2h-source="studio">🎙️ Apresentadores</button>
+         <button type="button" class="filter-pill ${h2hSource === "group" ? "active" : ""}" data-h2h-source="group">👥 Participantes</button>
+       </div>`
+    : "";
+
   if (users.length < 2) {
     el.innerHTML = `
+      ${sourceToggle ? `<div class="h2h-controls">${sourceToggle}</div>` : ""}
       <div class="empty-state">
         <div class="empty-icon">⚔️</div>
         <div class="empty-title">Crie pelo menos 2 participantes</div>
-        <div class="empty-sub">Com dois ou mais participantes no bolão, você pode comparar palpites jogo a jogo aqui.</div>
+        <div class="empty-sub">Com dois ou mais participantes ${h2hSource === "group" ? "no grupo" : "no bolão"}, você pode comparar palpites jogo a jogo aqui.</div>
       </div>
     `;
     return;
@@ -68,6 +78,7 @@ export function renderHeadToHeadView({
 
   el.innerHTML = `
     <div class="h2h-controls">
+      ${sourceToggle}
       <div class="h2h-selectors">
         <select id="h2h-user-a" aria-label="Participante A">${optsFor(userA?.id)}</select>
         <span class="vs">VS</span>

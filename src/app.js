@@ -342,6 +342,7 @@ const state = {
   matchFilter: "all",
   h2hUserAId: null,
   h2hUserBId: null,
+  h2hSource: "studio",
   h2hPrivacy: false,
   clubFilter: null,
   clubPage: 1,
@@ -775,20 +776,38 @@ function renderUserBarAndRanking() {
   if (state.rankingTab === "evolution") {
     renderEvolutionSmartView({ evolution: computeEvolutionSeries(users, comp), mode: state.evoMode });
   } else if (state.rankingTab === "h2h") {
-    const userA = users.find((u) => u.id === state.h2hUserAId) || user;
-    const userB = users.find((u) => u.id === state.h2hUserBId && u.id !== userA?.id)
-      || users.find((u) => u.id !== userA?.id)
+    const hasGroupOption = Boolean(cloudState.user && groupState.activeGroup);
+    const useGroupH2h = hasGroupOption && state.h2hSource === "group";
+    const groupUsers = useGroupH2h && groupLbState.groupId === groupState.activeGroup.id
+      ? groupLbState.rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          picksByCompetition: groupLbState.predictionsById[r.id] || {},
+        }))
+      : [];
+    const pool = useGroupH2h ? groupUsers : users;
+    const defaultA = useGroupH2h
+      ? (pool.find((u) => u.id === cloudState.user?.uid) || pool[0])
+      : user;
+    const userA = pool.find((u) => u.id === state.h2hUserAId) || defaultA;
+    const userB = pool.find((u) => u.id === state.h2hUserBId && u.id !== userA?.id)
+      || pool.find((u) => u.id !== userA?.id)
       || userA;
     if (userA) state.h2hUserAId = userA.id;
     if (userB) state.h2hUserBId = userB.id;
+    const h2hPrivacy = useGroupH2h
+      ? Boolean(groupState.activeGroup?.hideOpenPicks && !groupLbState.isAdmin)
+      : state.h2hPrivacy;
     renderHeadToHeadView({
-      users,
+      users: pool,
       userA,
       userB,
       activeRound: state.activeRound,
       teamsById: state.teamsById,
-      data: computeHeadToHead(userA, userB, comp, state.activeRound),
-      privacy: state.h2hPrivacy,
+      data: userA && userB ? computeHeadToHead(userA, userB, comp, state.activeRound) : { matches: [], summary: { aPts: 0, bPts: 0, aCravadas: 0, bCravadas: 0, aWins: 0, bWins: 0, ties: 0, diffs: 0 } },
+      privacy: h2hPrivacy,
+      h2hSource: useGroupH2h ? "group" : "studio",
+      hasGroupOption,
     });
   } else if (state.rankingTab === "analytics") {
     renderAnalyticsPanel(comp, getActivePicks());
@@ -1707,6 +1726,20 @@ document.getElementById("ranking-tabs").addEventListener("click", (e) => {
   broadcastLiveState();
 });
 
+document.getElementById("h2h-panel").addEventListener("click", (e) => {
+  const srcBtn = e.target.closest?.(".filter-pill[data-h2h-source]");
+  if (!srcBtn) return;
+  state.h2hSource = srcBtn.dataset.h2hSource === "group" ? "group" : "studio";
+  state.h2hUserAId = null;
+  state.h2hUserBId = null;
+  if (state.h2hSource === "group" && groupState.activeGroup && groupLbState.groupId !== groupState.activeGroup.id) {
+    refreshGroupLeaderboard(groupState.activeGroup);
+    return;
+  }
+  renderUserBarAndRanking();
+  broadcastLiveState();
+});
+
 document.getElementById("h2h-panel").addEventListener("change", (e) => {
   if (e.target.id === "h2h-user-a") state.h2hUserAId = e.target.value;
   else if (e.target.id === "h2h-user-b") state.h2hUserBId = e.target.value;
@@ -1927,8 +1960,14 @@ function setActiveGroup(group) {
   if (group) {
     state.draft.enabled = false;
     state.rankingTab = "groups";
-  } else if (prevId && state.rankingTab === "groups") {
-    state.rankingTab = "table";
+    state.h2hSource = "group";
+    state.h2hUserAId = null;
+    state.h2hUserBId = null;
+  } else if (prevId) {
+    if (state.rankingTab === "groups") state.rankingTab = "table";
+    state.h2hSource = "studio";
+    state.h2hUserAId = null;
+    state.h2hUserBId = null;
   }
   if (!group || groupLbState.groupId !== group.id) {
     groupState.myPicksByCompetition = {};
