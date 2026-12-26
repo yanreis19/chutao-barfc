@@ -102,7 +102,13 @@ export async function signInProducer({ rememberMe = false } = {}) {
   return cred.user;
 }
 
+export function cancelPendingPublish() {
+  clearTimeout(publishTimer);
+  publishTimer = null;
+}
+
 export async function signOutProducer() {
+  cancelPendingPublish();
   const ctx = await ensureCloudCtx();
   if (!ctx) return;
   await ctx.authMod.signOut(ctx.auth);

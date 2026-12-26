@@ -28,18 +28,23 @@ export function resolveTieWinner(matches, picks = {}) {
 
     const hg = Number(rawH);
     const ag = Number(rawA);
+    if (!Number.isFinite(hg) || !Number.isFinite(ag) || hg < 0 || ag < 0) return null;
     const et = hasOfficial ? m.score?.extraTime : null;
-    const totalH = hg + (et?.home ?? 0);
-    const totalA = ag + (et?.away ?? 0);
+    const totalH = hg + (Number.isFinite(Number(et?.home)) ? Number(et.home) : 0);
+    const totalA = ag + (Number.isFinite(Number(et?.away)) ? Number(et.away) : 0);
 
     if (m.home === teamA) { goalsA += totalH; goalsB += totalA; }
     else { goalsB += totalH; goalsA += totalA; }
 
     const pen = hasOfficial ? m.score?.penalties : p?.penalties;
     if (pen && pen.home != null && pen.away != null && pen.home !== "" && pen.away !== "") {
-      hasPenalties = true;
-      if (m.home === teamA) { penA += Number(pen.home); penB += Number(pen.away); }
-      else { penB += Number(pen.home); penA += Number(pen.away); }
+      const pH = Number(pen.home);
+      const pA = Number(pen.away);
+      if (Number.isFinite(pH) && Number.isFinite(pA) && pH >= 0 && pA >= 0) {
+        hasPenalties = true;
+        if (m.home === teamA) { penA += pH; penB += pA; }
+        else { penB += pH; penA += pA; }
+      }
     }
     decidedMatches++;
   }

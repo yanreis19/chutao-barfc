@@ -31,11 +31,26 @@ function mapLegacySeasonsToCompetitions(picksBySeason = {}) {
   return picksByCompetition;
 }
 
+function sanitizePicksByCompetition(rawMap) {
+  const out = {};
+  if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return out;
+  Object.entries(rawMap).forEach(([compId, picks]) => {
+    if (!isSafeKey(compId) || !picks || typeof picks !== "object" || Array.isArray(picks)) return;
+    const cleanPicks = {};
+    Object.entries(picks).forEach(([mid, pair]) => {
+      if (!isSafeKey(mid) || !pair || typeof pair !== "object") return;
+      cleanPicks[mid] = { home: String(pair.home ?? ""), away: String(pair.away ?? "") };
+    });
+    out[compId] = cleanPicks;
+  });
+  return out;
+}
+
 export function normalizeFullStore(parsed, defaultCompetitionId = DEFAULT_COMPETITION_ID) {
   if (!Array.isArray(parsed?.users) || !parsed.users.length) return null;
   const users = parsed.users.map((u, idx) => {
     const picksByCompetition = u.picksByCompetition && typeof u.picksByCompetition === "object"
-      ? JSON.parse(JSON.stringify(u.picksByCompetition))
+      ? sanitizePicksByCompetition(u.picksByCompetition)
       : mapLegacySeasonsToCompetitions(u.picksBySeason);
     return {
       id: String(u.id || `imp_${idx}`),
@@ -251,7 +266,9 @@ export function mergeStores(currentStore, importedStore) {
     );
     if (target) {
       Object.entries(imp.picksByCompetition || {}).forEach(([compId, picks]) => {
-        target.picksByCompetition[compId] = { ...(target.picksByCompetition[compId] || {}), ...picks };
+        if (!isSafeKey(compId) || !picks || typeof picks !== "object") return;
+        const safePicks = sanitizePicksByCompetition({ [compId]: picks })[compId] || {};
+        target.picksByCompetition[compId] = { ...(target.picksByCompetition[compId] || {}), ...safePicks };
       });
       if (imp.id === importedStore.activeUserId) nextActiveId = target.id;
     } else {

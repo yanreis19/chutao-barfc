@@ -1312,6 +1312,60 @@ table.data-table.compact-probs tbody td {
   background: rgba(251, 113, 133, 0.14);
   color: var(--z4-color);
 }
+.stats-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.stats-badge .stats-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #94a3b8;
+}
+.stats-badge.firestore {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--sula-color);
+}
+.stats-badge.firestore .stats-dot {
+  background: #10b981;
+}
+.stats-badge.local-json {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+.stats-badge.local-json .stats-dot {
+  background: #f59e0b;
+}
+.stats-badge.simulation-fallback {
+  border-color: rgba(249, 115, 22, 0.4);
+  background: rgba(249, 115, 22, 0.1);
+  color: #fb923c;
+}
+.stats-badge.simulation-fallback .stats-dot {
+  background: #fb923c;
+}
+.stats-badge.loading .stats-dot {
+  background: var(--lib-color);
+}
+.stats-badge-detail {
+  font-weight: 500;
+  opacity: 0.85;
+}
+html[data-tv="true"] .stats-badge {
+  display: none !important;
+}
 .active-mode-banner {
   display: flex;
   flex-wrap: wrap;

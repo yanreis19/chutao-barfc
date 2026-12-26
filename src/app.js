@@ -38,7 +38,9 @@ import {
   signInProducer,
   signOutProducer,
   publishCloudStore,
+  cancelPendingPublish,
 } from "./services/cloud-sync.js";
+import { loadStats, getStatsBadgeMeta } from "./services/stats-adapter.js";
 import {
   normalizeInviteCode,
   createGroup,
@@ -245,8 +247,9 @@ function applyCloudDoc(docData, { force = false } = {}) {
   if (docData.activeCompetitionId && state.competitions.some((c) => c.id === docData.activeCompetitionId)) {
     state.activeCompetitionId = docData.activeCompetitionId;
   }
-  if (Number.isInteger(Number(docData.activeRound)) && Number(docData.activeRound) >= 1) {
-    state.activeRound = Number(docData.activeRound);
+  const nextRound = Number(docData.activeRound);
+  if (Number.isInteger(nextRound) && getRounds().includes(nextRound)) {
+    state.activeRound = nextRound;
   }
   state.probs = null;
   saveStore(state.store, { silent: true });
@@ -349,6 +352,7 @@ const state = {
   showProbs: false,
   probs: null,
   stats: null,
+  statsMeta: { source: "simulation-fallback", updatedAt: null },
   userChangedRound: false,
   store: initialStore,
   restoredFromLink,
@@ -367,6 +371,7 @@ const state = {
 };
 
 let lowerThirdTimer = null;
+let lowerThirdHideTimer = null;
 let lastRenderedEventTs = 0;
 function showLowerThird(evt) {
   const el = document.getElementById("tv-lower-third");
@@ -379,14 +384,15 @@ function showLowerThird(evt) {
     <span class="lt-teams">${renderTeamLogo(h, "sm")} <strong>${esc(h.name)}</strong> <span class="lt-score">${esc(evt.homeScore)} × ${esc(evt.awayScore)}</span> <strong>${esc(a.name)}</strong> ${renderTeamLogo(a, "sm")}</span>
     ${evt.note ? `<span class="lt-note">${esc(evt.note)}</span>` : ""}
   `;
+  clearTimeout(lowerThirdTimer);
+  clearTimeout(lowerThirdHideTimer);
   el.hidden = false;
   el.classList.remove("show");
   void el.offsetWidth;
   el.classList.add("show");
-  clearTimeout(lowerThirdTimer);
   lowerThirdTimer = setTimeout(() => {
     el.classList.remove("show");
-    setTimeout(() => { el.hidden = true; }, 300);
+    lowerThirdHideTimer = setTimeout(() => { el.hidden = true; }, 300);
   }, 4500);
 }
 
@@ -837,7 +843,7 @@ function renderAnalyticsPanel(comp, picks) {
 
   if (!state.probs) {
     const zones = getActiveZones(comp, state.zonePreset);
-    state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
+    state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById, externalStats: state.stats });
   }
 
   const isDark = getChartThemeTokens().isDark;
@@ -1345,7 +1351,9 @@ document.getElementById("matches-list").addEventListener("click", (e) => {
   const escapedMatchId = cssEscape(matchId);
   const input = document.querySelector(`#matches-list input[data-id="${escapedMatchId}"][data-side="${side}"]`);
   if (!input) return;
-  const cur = input.value.trim() === "" ? (delta > 0 ? -1 : 0) : Number(input.value);
+  const rawCur = input.value.trim();
+  const parsedCur = rawCur === "" ? (delta > 0 ? -1 : 0) : Number(rawCur);
+  const cur = Number.isFinite(parsedCur) ? parsedCur : 0;
   const nextVal = String(Math.max(0, Math.min(20, cur + delta)));
   input.value = nextVal;
   applyMatchPickUpdate(matchId, side, nextVal);
@@ -1354,7 +1362,7 @@ document.getElementById("matches-list").addEventListener("click", (e) => {
 document.getElementById("btn-random").addEventListener("click", () => {
   pushUndoSnapshot();
   const comp = getActiveCompetition();
-  const model = computeTeamRatings(comp, getActivePicks(), { teamsById: state.teamsById });
+  const model = computeTeamRatings(comp, getActivePicks(), { teamsById: state.teamsById, externalStats: state.stats });
   fillActiveRound((m) => simulateMatchScore(m.home, m.away, model).map(String));
 });
 document.getElementById("btn-reset").addEventListener("click", () => {
@@ -1368,7 +1376,7 @@ document.getElementById("btn-sim-season").addEventListener("click", () => {
   pushUndoSnapshot();
   const comp = getActiveCompetition();
   const picks = getActivePicks();
-  const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById });
+  const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById, externalStats: state.stats });
   let filled = 0;
   comp.matches.forEach((m) => {
     if (m.round !== state.activeRound || isMatchLocked(m) || !m.home || !m.away) return;
@@ -1525,22 +1533,46 @@ document.getElementById("btnTheme").addEventListener("click", () => {
   broadcastLiveState();
 });
 
+function updateStatsBadge({ loading = false } = {}) {
+  const badge = document.getElementById("stats-source-badge");
+  if (!badge) return;
+  badge.hidden = Boolean(state.tvMode);
+  const meta = getStatsBadgeMeta({
+    source: state.statsMeta?.source,
+    updatedAt: state.statsMeta?.updatedAt,
+    loading,
+  });
+  badge.className = `stats-badge ${meta.cls}`;
+  badge.title = meta.title;
+  const textEl = badge.querySelector(".stats-badge-text");
+  if (textEl) {
+    textEl.innerHTML = meta.detail
+      ? `${esc(meta.label)} <span class="stats-badge-detail">• ${esc(meta.detail)}</span>`
+      : esc(meta.label);
+  }
+}
+
+let loadExternalSeq = 0;
+
 async function loadExternalData() {
   if (typeof fetch !== "function") return;
+  const seq = ++loadExternalSeq;
+  const reloadBtn = document.getElementById("btnReload");
+  if (reloadBtn) reloadBtn.disabled = true;
+  updateStatsBadge({ loading: true });
   try {
     const ts = Date.now();
-    const [teamsRes, idxRes, statsRes] = await Promise.all([
+    const [teamsRes, idxRes, statsResult] = await Promise.all([
       fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
       fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
-      fetch(`./data/stats.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
+      loadStats(),
     ]);
-    if (statsRes?.ok) {
-      try {
-        state.stats = await statsRes.json();
-      } catch {
-        state.stats = null;
-      }
+    if (seq !== loadExternalSeq) return;
+    if (statsResult.stats || !state.stats) {
+      state.stats = statsResult.stats;
+      state.statsMeta = { source: statsResult.source, updatedAt: statsResult.updatedAt };
     }
+    updateStatsBadge();
     if (!teamsRes.ok || !idxRes.ok) return;
     const teamsJson = await teamsRes.json();
     const indexJson = await idxRes.json();
@@ -1549,6 +1581,7 @@ async function loadExternalData() {
       const r = await fetch(`./${entry.file}?t=${ts}`, { cache: "no-store" });
       if (r.ok) loadedComps.push(await r.json());
     }
+    if (seq !== loadExternalSeq) return;
     if (Array.isArray(teamsJson) && loadedComps.length) {
       state.teamsById = Object.fromEntries(teamsJson.map((t) => [t.id, t]));
       state.competitions = loadedComps;
@@ -1563,6 +1596,9 @@ async function loadExternalData() {
     }
   } catch {
     // Mantém FALLBACK_TEAMS / FALLBACK_COMPETITIONS quando aberto via file://
+    if (seq === loadExternalSeq) updateStatsBadge();
+  } finally {
+    if (reloadBtn && seq === loadExternalSeq) reloadBtn.disabled = false;
   }
 }
 
@@ -2509,7 +2545,7 @@ document.getElementById("btn-menu-auth")?.addEventListener("click", async () => 
       showToast("Sessão encerrada.");
     } else {
       const user = await signInProducer();
-      showToast(`🔓 Conectado como ${user.displayName || user.email}`);
+      showToast(`🔓 Conectado como ${user.displayName || "Produção"}`);
     }
   } catch (err) {
     if (err?.code !== "auth/popup-closed-by-user") {
@@ -2517,6 +2553,25 @@ document.getElementById("btn-menu-auth")?.addEventListener("click", async () => 
     }
   }
 });
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (img?.tagName === "IMG" && img.classList?.contains("team-logo-img")) {
+      img.hidden = true;
+      if (img.nextElementSibling) img.nextElementSibling.hidden = false;
+    }
+  }, true);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    cancelPendingPublish();
+    clearTimeout(lowerThirdTimer);
+    clearTimeout(lowerThirdHideTimer);
+    try { liveChannel?.close?.(); } catch { /* noop */ }
+  }, { once: true });
+}
 
 if (state.restoredFromLink) {
   document.getElementById("ranking-meta").textContent = "✅ Palpites restaurados pelo link e salvos neste navegador";

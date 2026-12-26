@@ -15,6 +15,7 @@ const MODULE_ORDER = [
   "domain/storage.js",
   "services/firebase-config.js",
   "services/cloud-sync.js",
+  "services/stats-adapter.js",
   "services/groups-service.js",
   "animations/broadcast-motion.js",
   "components/team-logo.js",

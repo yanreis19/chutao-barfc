@@ -23,8 +23,8 @@ export function computeTeamRatings(competition, picks = {}, options = {}) {
   table.forEach((t) => {
     const j = t.j || 0;
     const ext = extClubs[t.id];
-    const pAtt = typeof ext?.priorAtt === "number" ? ext.priorAtt : 1;
-    const pDef = typeof ext?.priorDef === "number" ? ext.priorDef : 1;
+    const pAtt = Number.isFinite(ext?.priorAtt) ? ext.priorAtt : 1;
+    const pDef = Number.isFinite(ext?.priorDef) ? ext.priorDef : 1;
     const att = clamp(((t.gp || 0) + priorGames * avg * pAtt) / (j + priorGames) / avg, 0.55, 1.65);
     const def = clamp(((t.gc || 0) + priorGames * avg * pDef) / (j + priorGames) / avg, 0.55, 1.65);
     ratings[t.id] = { att, def };

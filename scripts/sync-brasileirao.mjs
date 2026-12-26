@@ -5,11 +5,25 @@ import { buildHtml } from "./build.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
-const DEFAULT_COMP_PATH = path.resolve(ROOT_DIR, "data", "competitions", "brasileirao-serie-a-2027.json");
+export function resolveDefaultCompPath(rootDir = ROOT_DIR) {
+  const indexPath = path.resolve(rootDir, "data", "competitions", "index.json");
+  if (fs.existsSync(indexPath)) {
+    try {
+      const idx = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+      const firstFile = idx?.competitions?.[0]?.file;
+      if (firstFile) return path.resolve(rootDir, firstFile);
+    } catch {
+      // Fallback para o arquivo padrão se index.json estiver inválido
+    }
+  }
+  return path.resolve(rootDir, "data", "competitions", "brasileirao-serie-a-2027.json");
+}
+
+const DEFAULT_COMP_PATH = resolveDefaultCompPath(ROOT_DIR);
 const DEFAULT_TEAMS_PATH = path.resolve(ROOT_DIR, "data", "teams.json");
 const DEFAULT_OUT = DEFAULT_COMP_PATH;
 
-const CANONICAL_TEAM_CODES = {
+export const CANONICAL_TEAM_CODES = {
   "athletico paranaense": "CAP",
   "athletico pr": "CAP",
   "athletico": "CAP",
@@ -43,7 +57,7 @@ const CANONICAL_TEAM_CODES = {
   "vitoria": "VIT",
 };
 
-function normalizeTeamKey(raw) {
+export function normalizeTeamKey(raw) {
   return String(raw || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -372,13 +386,32 @@ export function getNewlyCompletedRounds(prevComp, nextComp) {
   return getCompletedRounds(nextComp).filter((r) => !prevDone.has(r));
 }
 
-async function fetchJson(url, headers, { allow404 = false } = {}) {
-  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
-  if (allow404 && res.status === 404) return null;
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} ao consultar ${url}`);
+export async function fetchJsonWithRetry(url, { headers = {}, timeoutMs = 15000, retries = 2, allow404 = false } = {}) {
+  let lastError = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(timeoutMs) });
+      if (allow404 && res.status === 404) return null;
+      if (res.status === 429 || res.status >= 500) {
+        throw new Error(`HTTP ${res.status} (${url})`);
+      }
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} (${url})`);
+        err.noRetry = true;
+        throw err;
+      }
+      return await res.json();
+    } catch (err) {
+      lastError = err;
+      if (err?.noRetry || attempt >= retries) break;
+      await new Promise((r) => setTimeout(r, 500 * Math.pow(3, attempt)));
+    }
   }
-  return res.json();
+  throw lastError;
+}
+
+async function fetchJson(url, headers, { allow404 = false } = {}) {
+  return fetchJsonWithRetry(url, { headers, allow404 });
 }
 
 export function syncFallbackInHtml(rootDir = ROOT_DIR) {

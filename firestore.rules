@@ -44,6 +44,10 @@ rules_version = '2';
 //   - rows: list (obrigatório, <= 100)
 //   - updatedAt: string (obrigatório, 1..40)
 //
+// Coleção: /public_data/{docId} (ex.: "brasileirao_stats")
+//   - Snapshot público único de estatísticas (leitura pública).
+//   - Escrita bloqueada no cliente (atualizado apenas via service account em scripts/sync-stats.mjs).
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -393,6 +397,14 @@ service cloud.firestore {
 
         allow delete: if isGroupAdmin(groupId);
       }
+    }
+
+    // Snapshot público único de estatísticas (ex.: public_data/brasileirao_stats).
+    // Leitura pública para minimizar leituras no plano gratuito; escrita bloqueada
+    // no cliente (feita apenas via service account em scripts/sync-stats.mjs).
+    match /public_data/{docId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // Negação padrão para qualquer outra coleção ou documento.

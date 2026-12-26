@@ -1322,6 +1322,60 @@
       background: rgba(251, 113, 133, 0.14);
       color: var(--z4-color);
     }
+    .stats-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .stats-badge .stats-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: #94a3b8;
+    }
+    .stats-badge.firestore {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--sula-color);
+    }
+    .stats-badge.firestore .stats-dot {
+      background: #10b981;
+    }
+    .stats-badge.local-json {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #f59e0b;
+    }
+    .stats-badge.local-json .stats-dot {
+      background: #f59e0b;
+    }
+    .stats-badge.simulation-fallback {
+      border-color: rgba(249, 115, 22, 0.4);
+      background: rgba(249, 115, 22, 0.1);
+      color: #fb923c;
+    }
+    .stats-badge.simulation-fallback .stats-dot {
+      background: #fb923c;
+    }
+    .stats-badge.loading .stats-dot {
+      background: var(--lib-color);
+    }
+    .stats-badge-detail {
+      font-weight: 500;
+      opacity: 0.85;
+    }
+    html[data-tv="true"] .stats-badge {
+      display: none !important;
+    }
     .active-mode-banner {
       display: flex;
       flex-wrap: wrap;
@@ -2342,6 +2396,7 @@
         <input type="file" id="import-backup-file" accept=".json,application/json" hidden />
         <span class="save-indicator" id="save-indicator">✓ Salvo localmente</span>
         <span class="cloud-badge local" id="cloud-status-badge" title="Status da sincronização na nuvem">🟡 Modo local</span>
+        <span class="stats-badge simulation-fallback" id="stats-source-badge" title="Aguardando leitura das estatísticas"><span class="stats-dot" aria-hidden="true"></span><span class="stats-badge-text">Dados: Fallback (Simulador)</span></span>
         <button type="button" class="btn btn-surface btn-icon" id="btn-back-to-cloud" hidden title="Descartar simulação local e recarregar os dados oficiais da nuvem">↩️ Voltar ao oficial</button>
         <div class="user-summary" id="user-summary"></div>
       </div>
@@ -3241,18 +3296,23 @@
 
         const hg = Number(rawH);
         const ag = Number(rawA);
+        if (!Number.isFinite(hg) || !Number.isFinite(ag) || hg < 0 || ag < 0) return null;
         const et = hasOfficial ? m.score?.extraTime : null;
-        const totalH = hg + (et?.home ?? 0);
-        const totalA = ag + (et?.away ?? 0);
+        const totalH = hg + (Number.isFinite(Number(et?.home)) ? Number(et.home) : 0);
+        const totalA = ag + (Number.isFinite(Number(et?.away)) ? Number(et.away) : 0);
 
         if (m.home === teamA) { goalsA += totalH; goalsB += totalA; }
         else { goalsB += totalH; goalsA += totalA; }
 
         const pen = hasOfficial ? m.score?.penalties : p?.penalties;
         if (pen && pen.home != null && pen.away != null && pen.home !== "" && pen.away !== "") {
-          hasPenalties = true;
-          if (m.home === teamA) { penA += Number(pen.home); penB += Number(pen.away); }
-          else { penB += Number(pen.home); penA += Number(pen.away); }
+          const pH = Number(pen.home);
+          const pA = Number(pen.away);
+          if (Number.isFinite(pH) && Number.isFinite(pA) && pH >= 0 && pA >= 0) {
+            hasPenalties = true;
+            if (m.home === teamA) { penA += pH; penB += pA; }
+            else { penB += pH; penA += pA; }
+          }
         }
         decidedMatches++;
       }
@@ -3309,8 +3369,8 @@
       table.forEach((t) => {
         const j = t.j || 0;
         const ext = extClubs[t.id];
-        const pAtt = typeof ext?.priorAtt === "number" ? ext.priorAtt : 1;
-        const pDef = typeof ext?.priorDef === "number" ? ext.priorDef : 1;
+        const pAtt = Number.isFinite(ext?.priorAtt) ? ext.priorAtt : 1;
+        const pDef = Number.isFinite(ext?.priorDef) ? ext.priorDef : 1;
         const att = clamp(((t.gp || 0) + priorGames * avg * pAtt) / (j + priorGames) / avg, 0.55, 1.65);
         const def = clamp(((t.gc || 0) + priorGames * avg * pDef) / (j + priorGames) / avg, 0.55, 1.65);
         ratings[t.id] = { att, def };
@@ -3890,11 +3950,26 @@
       return picksByCompetition;
     }
 
+    function sanitizePicksByCompetition(rawMap) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return out;
+      Object.entries(rawMap).forEach(([compId, picks]) => {
+        if (!isSafeKey(compId) || !picks || typeof picks !== "object" || Array.isArray(picks)) return;
+        const cleanPicks = {};
+        Object.entries(picks).forEach(([mid, pair]) => {
+          if (!isSafeKey(mid) || !pair || typeof pair !== "object") return;
+          cleanPicks[mid] = { home: String(pair.home ?? ""), away: String(pair.away ?? "") };
+        });
+        out[compId] = cleanPicks;
+      });
+      return out;
+    }
+
     function normalizeFullStore(parsed, defaultCompetitionId = DEFAULT_COMPETITION_ID) {
       if (!Array.isArray(parsed?.users) || !parsed.users.length) return null;
       const users = parsed.users.map((u, idx) => {
         const picksByCompetition = u.picksByCompetition && typeof u.picksByCompetition === "object"
-          ? JSON.parse(JSON.stringify(u.picksByCompetition))
+          ? sanitizePicksByCompetition(u.picksByCompetition)
           : mapLegacySeasonsToCompetitions(u.picksBySeason);
         return {
           id: String(u.id || `imp_${idx}`),
@@ -4110,7 +4185,9 @@
         );
         if (target) {
           Object.entries(imp.picksByCompetition || {}).forEach(([compId, picks]) => {
-            target.picksByCompetition[compId] = { ...(target.picksByCompetition[compId] || {}), ...picks };
+            if (!isSafeKey(compId) || !picks || typeof picks !== "object") return;
+            const safePicks = sanitizePicksByCompetition({ [compId]: picks })[compId] || {};
+            target.picksByCompetition[compId] = { ...(target.picksByCompetition[compId] || {}), ...safePicks };
           });
           if (imp.id === importedStore.activeUserId) nextActiveId = target.id;
         } else {
@@ -4244,7 +4321,13 @@
       return cred.user;
     }
 
+    function cancelPendingPublish() {
+      clearTimeout(publishTimer);
+      publishTimer = null;
+    }
+
     async function signOutProducer() {
+      cancelPendingPublish();
       const ctx = await ensureCloudCtx();
       if (!ctx) return;
       await ctx.authMod.signOut(ctx.auth);
@@ -4271,6 +4354,136 @@
           onError?.(err);
         }
       }, debounceMs);
+    }
+
+    const STATS_COLLECTION = "public_data";
+    const STATS_DOC_ID = "brasileirao_stats";
+
+    function isValidStatsPayload(data) {
+      return Boolean(
+        data &&
+        typeof data === "object" &&
+        data.clubs &&
+        typeof data.clubs === "object" &&
+        !Array.isArray(data.clubs) &&
+        Object.keys(data.clubs).length > 0
+      );
+    }
+
+    function withTimeout(promise, ms) {
+      let timer;
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("timeout")), ms);
+        }),
+      ]).finally(() => clearTimeout(timer));
+    }
+
+    function formatStatsUpdatedAt(isoString) {
+      if (!isoString) return "";
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "";
+      const dayMonth = date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      const time = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return `${dayMonth} às ${time}`;
+    }
+
+    function getStatsBadgeMeta({ source = "simulation-fallback", updatedAt = null, loading = false } = {}) {
+      if (loading) {
+        return {
+          cls: "loading",
+          label: "Atualizando...",
+          detail: "",
+          title: "Recarregando snapshot de estatísticas...",
+        };
+      }
+      const formatted = formatStatsUpdatedAt(updatedAt);
+      if (source === "firestore") {
+        return {
+          cls: "firestore",
+          label: "Dados: Nuvem (Firestore)",
+          detail: formatted ? `Atualizado em ${formatted}` : "",
+          title: formatted
+            ? `Conectado ao snapshot em nuvem (${STATS_COLLECTION}/${STATS_DOC_ID}) • Atualizado em ${formatted}`
+            : `Conectado ao snapshot em nuvem (${STATS_COLLECTION}/${STATS_DOC_ID})`,
+        };
+      }
+      if (source === "local-json") {
+        return {
+          cls: "local-json",
+          label: "Dados: Backup Local (JSON)",
+          detail: formatted ? `Atualizado em ${formatted}` : "",
+          title: formatted
+            ? `Sem conexão com o Firestore — usando backup local (data/stats.json) • ${formatted}`
+            : "Sem conexão com o Firestore — usando backup local (data/stats.json)",
+        };
+      }
+      return {
+        cls: "simulation-fallback",
+        label: "Dados: Fallback (Simulador)",
+        detail: "",
+        title: "Nenhuma fonte externa respondeu — usando valores derivados de simulation.js",
+      };
+    }
+
+    async function loadStats() {
+      // 1) Snapshot único em nuvem (Firestore: 1 leitura, com timeout de 6s)
+      try {
+        const ctx = await withTimeout(getCloudContext(), 6000);
+        if (ctx?.db && ctx?.fsMod?.doc && ctx?.fsMod?.getDoc) {
+          const snap = await withTimeout(
+            ctx.fsMod.getDoc(ctx.fsMod.doc(ctx.db, STATS_COLLECTION, STATS_DOC_ID)),
+            6000
+          );
+          if (snap.exists()) {
+            const data = snap.data();
+            if (isValidStatsPayload(data)) {
+              return {
+                stats: data,
+                source: "firestore",
+                updatedAt: data.updatedAt || null,
+              };
+            }
+          }
+        }
+      } catch {
+        // Segue para backup local sem interromper a live
+      }
+
+      // 2) Backup local em data/stats.json (timeout de 5s)
+      try {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const res = await withTimeout(
+          fetch(`./data/stats.json?t=${Date.now()}`, {
+            cache: "no-store",
+            ...(ctrl ? { signal: ctrl.signal } : {}),
+          }).finally(() => {}),
+          5000
+        ).catch((err) => {
+          ctrl?.abort();
+          throw err;
+        });
+        if (res?.ok) {
+          const data = await res.json();
+          if (isValidStatsPayload(data)) {
+            return {
+              stats: data,
+              source: "local-json",
+              updatedAt: data.updatedAt || null,
+            };
+          }
+        }
+      } catch {
+        // Segue para fallback do simulador
+      }
+
+      // 3) Fallback derivado de simulation.js
+      return {
+        stats: null,
+        source: "simulation-fallback",
+        updatedAt: null,
+      };
     }
 
     const GROUPS_COLLECTION = "groups";
@@ -4567,14 +4780,14 @@
       const px = typeof size === "number" ? Math.max(12, Math.round(size)) : (TEAM_LOGO_SIZES[size] || 28);
       const name = team?.name || team?.id || "Clube";
       const sigla = String(team?.id || "?").slice(0, 3).toUpperCase();
-      const color = team?.color || "#334155";
+      const color = typeof team?.color === "string" && /^#[0-9a-fA-F]{6}$/.test(team.color) ? team.color : "#334155";
       const logo = team?.logo || "";
-      const style = `width:${px}px;height:${px}px;--logo-bg:${esc(color)}`;
+      const style = `width:${px}px;height:${px}px;--logo-bg:${color}`;
       const fallback = `<span class="team-logo-fallback" aria-hidden="true"${logo ? " hidden" : ""}>${esc(sigla)}</span>`;
       if (!logo) {
         return `<span class="team-logo" style="${style}" title="${esc(name)}">${fallback}</span>`;
       }
-      return `<span class="team-logo" style="${style}"><img class="team-logo-img" src="${esc(logo)}" alt="Escudo do ${esc(name)}" width="${px}" height="${px}" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${fallback}</span>`;
+      return `<span class="team-logo" style="${style}"><img class="team-logo-img" src="${esc(logo)}" alt="Escudo do ${esc(name)}" width="${px}" height="${px}" loading="lazy" decoding="async">${fallback}</span>`;
     }
 
     function getInviteCodeFromSearch(search = "") {
@@ -5207,8 +5420,8 @@
         const totalPages = Math.ceil(sortedMatches.length / CLUB_PAGE_SIZE);
         const curPage = Math.max(1, Math.min(totalPages, Number(clubPage) || 1));
         const start = (curPage - 1) * CLUB_PAGE_SIZE;
-        const end = Math.min(start + CLUB_PAGE_SIZE, filteredMatches.length);
-        pageMatches = filteredMatches.slice(start, end);
+        const end = Math.min(start + CLUB_PAGE_SIZE, sortedMatches.length);
+        pageMatches = sortedMatches.slice(start, end);
 
         if (paginationEl) {
           const pageBtns = Array.from({ length: totalPages }, (_, i) => {
@@ -5219,7 +5432,7 @@
             <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage - 1}" ${curPage <= 1 ? "disabled" : ""} aria-label="Página anterior">◀</button>
             <div class="club-page-pills">${pageBtns}</div>
             <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage + 1}" ${curPage >= totalPages ? "disabled" : ""} aria-label="Próxima página">▶</button>
-            <span class="club-page-meta">${start + 1}–${end} de ${filteredMatches.length} jogos</span>
+            <span class="club-page-meta">${start + 1}–${end} de ${sortedMatches.length} jogos</span>
           `;
           paginationEl.hidden = false;
         }
@@ -6326,8 +6539,9 @@
       if (docData.activeCompetitionId && state.competitions.some((c) => c.id === docData.activeCompetitionId)) {
         state.activeCompetitionId = docData.activeCompetitionId;
       }
-      if (Number.isInteger(Number(docData.activeRound)) && Number(docData.activeRound) >= 1) {
-        state.activeRound = Number(docData.activeRound);
+      const nextRound = Number(docData.activeRound);
+      if (Number.isInteger(nextRound) && getRounds().includes(nextRound)) {
+        state.activeRound = nextRound;
       }
       state.probs = null;
       saveStore(state.store, { silent: true });
@@ -6430,6 +6644,7 @@
       showProbs: false,
       probs: null,
       stats: null,
+      statsMeta: { source: "simulation-fallback", updatedAt: null },
       userChangedRound: false,
       store: initialStore,
       restoredFromLink,
@@ -6448,6 +6663,7 @@
     };
 
     let lowerThirdTimer = null;
+    let lowerThirdHideTimer = null;
     let lastRenderedEventTs = 0;
     function showLowerThird(evt) {
       const el = document.getElementById("tv-lower-third");
@@ -6460,14 +6676,15 @@
         <span class="lt-teams">${renderTeamLogo(h, "sm")} <strong>${esc(h.name)}</strong> <span class="lt-score">${esc(evt.homeScore)} × ${esc(evt.awayScore)}</span> <strong>${esc(a.name)}</strong> ${renderTeamLogo(a, "sm")}</span>
         ${evt.note ? `<span class="lt-note">${esc(evt.note)}</span>` : ""}
       `;
+      clearTimeout(lowerThirdTimer);
+      clearTimeout(lowerThirdHideTimer);
       el.hidden = false;
       el.classList.remove("show");
       void el.offsetWidth;
       el.classList.add("show");
-      clearTimeout(lowerThirdTimer);
       lowerThirdTimer = setTimeout(() => {
         el.classList.remove("show");
-        setTimeout(() => { el.hidden = true; }, 300);
+        lowerThirdHideTimer = setTimeout(() => { el.hidden = true; }, 300);
       }, 4500);
     }
 
@@ -6918,7 +7135,7 @@
 
       if (!state.probs) {
         const zones = getActiveZones(comp, state.zonePreset);
-        state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
+        state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById, externalStats: state.stats });
       }
 
       const isDark = getChartThemeTokens().isDark;
@@ -7426,7 +7643,9 @@
       const escapedMatchId = cssEscape(matchId);
       const input = document.querySelector(`#matches-list input[data-id="${escapedMatchId}"][data-side="${side}"]`);
       if (!input) return;
-      const cur = input.value.trim() === "" ? (delta > 0 ? -1 : 0) : Number(input.value);
+      const rawCur = input.value.trim();
+      const parsedCur = rawCur === "" ? (delta > 0 ? -1 : 0) : Number(rawCur);
+      const cur = Number.isFinite(parsedCur) ? parsedCur : 0;
       const nextVal = String(Math.max(0, Math.min(20, cur + delta)));
       input.value = nextVal;
       applyMatchPickUpdate(matchId, side, nextVal);
@@ -7435,7 +7654,7 @@
     document.getElementById("btn-random").addEventListener("click", () => {
       pushUndoSnapshot();
       const comp = getActiveCompetition();
-      const model = computeTeamRatings(comp, getActivePicks(), { teamsById: state.teamsById });
+      const model = computeTeamRatings(comp, getActivePicks(), { teamsById: state.teamsById, externalStats: state.stats });
       fillActiveRound((m) => simulateMatchScore(m.home, m.away, model).map(String));
     });
     document.getElementById("btn-reset").addEventListener("click", () => {
@@ -7449,7 +7668,7 @@
       pushUndoSnapshot();
       const comp = getActiveCompetition();
       const picks = getActivePicks();
-      const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById });
+      const model = computeTeamRatings(comp, picks, { teamsById: state.teamsById, externalStats: state.stats });
       let filled = 0;
       comp.matches.forEach((m) => {
         if (m.round !== state.activeRound || isMatchLocked(m) || !m.home || !m.away) return;
@@ -7606,22 +7825,46 @@
       broadcastLiveState();
     });
 
+    function updateStatsBadge({ loading = false } = {}) {
+      const badge = document.getElementById("stats-source-badge");
+      if (!badge) return;
+      badge.hidden = Boolean(state.tvMode);
+      const meta = getStatsBadgeMeta({
+        source: state.statsMeta?.source,
+        updatedAt: state.statsMeta?.updatedAt,
+        loading,
+      });
+      badge.className = `stats-badge ${meta.cls}`;
+      badge.title = meta.title;
+      const textEl = badge.querySelector(".stats-badge-text");
+      if (textEl) {
+        textEl.innerHTML = meta.detail
+          ? `${esc(meta.label)} <span class="stats-badge-detail">• ${esc(meta.detail)}</span>`
+          : esc(meta.label);
+      }
+    }
+
+    let loadExternalSeq = 0;
+
     async function loadExternalData() {
       if (typeof fetch !== "function") return;
+      const seq = ++loadExternalSeq;
+      const reloadBtn = document.getElementById("btnReload");
+      if (reloadBtn) reloadBtn.disabled = true;
+      updateStatsBadge({ loading: true });
       try {
         const ts = Date.now();
-        const [teamsRes, idxRes, statsRes] = await Promise.all([
+        const [teamsRes, idxRes, statsResult] = await Promise.all([
           fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
           fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
-          fetch(`./data/stats.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
+          loadStats(),
         ]);
-        if (statsRes?.ok) {
-          try {
-            state.stats = await statsRes.json();
-          } catch {
-            state.stats = null;
-          }
+        if (seq !== loadExternalSeq) return;
+        if (statsResult.stats || !state.stats) {
+          state.stats = statsResult.stats;
+          state.statsMeta = { source: statsResult.source, updatedAt: statsResult.updatedAt };
         }
+        updateStatsBadge();
         if (!teamsRes.ok || !idxRes.ok) return;
         const teamsJson = await teamsRes.json();
         const indexJson = await idxRes.json();
@@ -7630,6 +7873,7 @@
           const r = await fetch(`./${entry.file}?t=${ts}`, { cache: "no-store" });
           if (r.ok) loadedComps.push(await r.json());
         }
+        if (seq !== loadExternalSeq) return;
         if (Array.isArray(teamsJson) && loadedComps.length) {
           state.teamsById = Object.fromEntries(teamsJson.map((t) => [t.id, t]));
           state.competitions = loadedComps;
@@ -7644,6 +7888,9 @@
         }
       } catch {
         // Mantém FALLBACK_TEAMS / FALLBACK_COMPETITIONS quando aberto via file://
+        if (seq === loadExternalSeq) updateStatsBadge();
+      } finally {
+        if (reloadBtn && seq === loadExternalSeq) reloadBtn.disabled = false;
       }
     }
 
@@ -8590,7 +8837,7 @@
           showToast("Sessão encerrada.");
         } else {
           const user = await signInProducer();
-          showToast(`🔓 Conectado como ${user.displayName || user.email}`);
+          showToast(`🔓 Conectado como ${user.displayName || "Produção"}`);
         }
       } catch (err) {
         if (err?.code !== "auth/popup-closed-by-user") {
@@ -8598,6 +8845,25 @@
         }
       }
     });
+
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("error", (e) => {
+        const img = e.target;
+        if (img?.tagName === "IMG" && img.classList?.contains("team-logo-img")) {
+          img.hidden = true;
+          if (img.nextElementSibling) img.nextElementSibling.hidden = false;
+        }
+      }, true);
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("pagehide", () => {
+        cancelPendingPublish();
+        clearTimeout(lowerThirdTimer);
+        clearTimeout(lowerThirdHideTimer);
+        try { liveChannel?.close?.(); } catch { /* noop */ }
+      }, { once: true });
+    }
 
     if (state.restoredFromLink) {
       document.getElementById("ranking-meta").textContent = "✅ Palpites restaurados pelo link e salvos neste navegador";

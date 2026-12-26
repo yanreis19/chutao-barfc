@@ -132,8 +132,8 @@ export function renderMatchesView({
     const totalPages = Math.ceil(sortedMatches.length / CLUB_PAGE_SIZE);
     const curPage = Math.max(1, Math.min(totalPages, Number(clubPage) || 1));
     const start = (curPage - 1) * CLUB_PAGE_SIZE;
-    const end = Math.min(start + CLUB_PAGE_SIZE, filteredMatches.length);
-    pageMatches = filteredMatches.slice(start, end);
+    const end = Math.min(start + CLUB_PAGE_SIZE, sortedMatches.length);
+    pageMatches = sortedMatches.slice(start, end);
 
     if (paginationEl) {
       const pageBtns = Array.from({ length: totalPages }, (_, i) => {
@@ -144,7 +144,7 @@ export function renderMatchesView({
         <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage - 1}" ${curPage <= 1 ? "disabled" : ""} aria-label="Página anterior">◀</button>
         <div class="club-page-pills">${pageBtns}</div>
         <button type="button" class="btn btn-surface btn-icon" data-club-page="${curPage + 1}" ${curPage >= totalPages ? "disabled" : ""} aria-label="Próxima página">▶</button>
-        <span class="club-page-meta">${start + 1}–${end} de ${filteredMatches.length} jogos</span>
+        <span class="club-page-meta">${start + 1}–${end} de ${sortedMatches.length} jogos</span>
       `;
       paginationEl.hidden = false;
     }
