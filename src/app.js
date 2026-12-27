@@ -2567,7 +2567,28 @@ if (typeof document !== "undefined" && document.addEventListener) {
   }, true);
 }
 
+const IS_DEBUG_MODE = (() => {
+  try {
+    if (typeof location === "undefined") return false;
+    return location.hostname === "localhost"
+      || location.hostname === "127.0.0.1"
+      || new URLSearchParams(location.search).get("debug") === "1";
+  } catch {
+    return false;
+  }
+})();
+
+function debugLog(...args) {
+  if (IS_DEBUG_MODE && typeof console !== "undefined") console.warn("[BAR FC]", ...args);
+}
+
 if (typeof window !== "undefined") {
+  window.addEventListener("error", (e) => {
+    debugLog("Erro capturado:", e.message || e.error);
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    debugLog("Promise rejeitada:", e.reason);
+  });
   window.addEventListener("pagehide", () => {
     cancelPendingPublish();
     clearTimeout(lowerThirdTimer);

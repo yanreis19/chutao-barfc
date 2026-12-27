@@ -1366,6 +1366,10 @@ table.data-table.compact-probs tbody td {
 html[data-tv="true"] .stats-badge {
   display: none !important;
 }
+:focus-visible {
+  outline: 2px solid var(--bar-lime);
+  outline-offset: 2px;
+}
 .active-mode-banner {
   display: flex;
   flex-wrap: wrap;

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Simulador e bolão multi-campeonato do BAR FC com tabela em tempo real, estatísticas, gráficos e Modo TV." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0e171b" />
   <title>BAR FC — Simulador &amp; Bolão Multi-Campeonato</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1376,6 +1379,10 @@
     html[data-tv="true"] .stats-badge {
       display: none !important;
     }
+    :focus-visible {
+      outline: 2px solid var(--bar-lime);
+      outline-offset: 2px;
+    }
     .active-mode-banner {
       display: flex;
       flex-wrap: wrap;
@@ -2402,6 +2409,7 @@
       </div>
     </section>
 
+    <main id="main-content">
     <div class="layout">
       <section class="card" id="card-standings">
         <div class="card-header">
@@ -2538,6 +2546,7 @@
       <div id="analytics-panel" hidden></div>
       <div id="group-leaderboard-panel" hidden></div>
     </section>
+    </main>
 
     <footer class="site-footer">
       <span>Desenvolvido por <strong>Yan Reis</strong></span>
@@ -4492,6 +4501,15 @@
     }
 
     const GROUPS_COLLECTION = "groups";
+    const GROUP_CACHE_TTL_MS = 30_000;
+    const groupCache = new Map();
+
+    function invalidateGroupCache(groupId) {
+      if (!groupId) { groupCache.clear(); return; }
+      for (const key of groupCache.keys()) {
+        if (key.startsWith(`${groupId}:`)) groupCache.delete(key);
+      }
+    }
 
     function normalizeInviteCode(raw) {
       return String(raw || "")
@@ -4613,6 +4631,7 @@
         joinedAt: new Date().toISOString(),
       };
       await setDoc(memberRef, memberData);
+      invalidateGroupCache(groupId);
       return { id: user.uid, ...memberData, alreadyMember: false };
     }
 
@@ -4651,6 +4670,7 @@
         updatedAt: new Date().toISOString(),
       };
       await setDoc(predRef, payload);
+      invalidateGroupCache(groupId);
       return payload;
     }
 
@@ -4671,28 +4691,43 @@
           updatedAt: new Date().toISOString(),
         });
       }
+      invalidateGroupCache(groupId);
       return cleanName;
     }
 
-    async function fetchGroupMembers(groupId) {
+    async function fetchGroupMembers(groupId, { force = false } = {}) {
+      const cacheKey = `${groupId}:members`;
+      const hit = groupCache.get(cacheKey);
+      if (!force && hit && Date.now() - hit.ts < GROUP_CACHE_TTL_MS) return hit.data;
+
       const ctx = await getCloudContext();
       if (!ctx) return [];
       const { collection, getDocs } = ctx.fsMod;
       const snap = await getDocs(collection(ctx.db, GROUPS_COLLECTION, groupId, "members"));
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      groupCache.set(cacheKey, { ts: Date.now(), data });
+      return data;
     }
 
-    async function fetchGroupPredictions(groupId, { onlySelf = false } = {}) {
+    async function fetchGroupPredictions(groupId, { onlySelf = false, force = false } = {}) {
+      const cacheKey = `${groupId}:preds:${onlySelf ? "self" : "all"}`;
+      const hit = groupCache.get(cacheKey);
+      if (!force && hit && Date.now() - hit.ts < GROUP_CACHE_TTL_MS) return hit.data;
+
       const ctx = await getCloudContext();
       if (!ctx) return [];
       const { collection, doc, getDoc, getDocs } = ctx.fsMod;
       if (onlySelf) {
         if (!ctx.auth?.currentUser) return [];
         const snap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", ctx.auth.currentUser.uid));
-        return snap.exists() ? [{ id: snap.id, ...snap.data() }] : [];
+        const data = snap.exists() ? [{ id: snap.id, ...snap.data() }] : [];
+        groupCache.set(cacheKey, { ts: Date.now(), data });
+        return data;
       }
       const snap = await getDocs(collection(ctx.db, GROUPS_COLLECTION, groupId, "predictions"));
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      groupCache.set(cacheKey, { ts: Date.now(), data });
+      return data;
     }
 
     async function fetchGroupLeaderboardSnapshot(groupId) {
@@ -8894,7 +8929,28 @@
       }, true);
     }
 
+    const IS_DEBUG_MODE = (() => {
+      try {
+        if (typeof location === "undefined") return false;
+        return location.hostname === "localhost"
+          || location.hostname === "127.0.0.1"
+          || new URLSearchParams(location.search).get("debug") === "1";
+      } catch {
+        return false;
+      }
+    })();
+
+    function debugLog(...args) {
+      if (IS_DEBUG_MODE && typeof console !== "undefined") console.warn("[BAR FC]", ...args);
+    }
+
     if (typeof window !== "undefined") {
+      window.addEventListener("error", (e) => {
+        debugLog("Erro capturado:", e.message || e.error);
+      });
+      window.addEventListener("unhandledrejection", (e) => {
+        debugLog("Promise rejeitada:", e.reason);
+      });
       window.addEventListener("pagehide", () => {
         cancelPendingPublish();
         clearTimeout(lowerThirdTimer);

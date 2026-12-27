@@ -2,6 +2,15 @@ import { getCloudContext } from "./cloud-sync.js";
 import { DEFAULT_SCORING } from "../domain/utils.js";
 
 const GROUPS_COLLECTION = "groups";
+const GROUP_CACHE_TTL_MS = 30_000;
+const groupCache = new Map();
+
+export function invalidateGroupCache(groupId) {
+  if (!groupId) { groupCache.clear(); return; }
+  for (const key of groupCache.keys()) {
+    if (key.startsWith(`${groupId}:`)) groupCache.delete(key);
+  }
+}
 
 export function normalizeInviteCode(raw) {
   return String(raw || "")
@@ -123,6 +132,7 @@ export async function joinGroup(groupId, displayNameOverride = "") {
     joinedAt: new Date().toISOString(),
   };
   await setDoc(memberRef, memberData);
+  invalidateGroupCache(groupId);
   return { id: user.uid, ...memberData, alreadyMember: false };
 }
 
@@ -161,6 +171,7 @@ export async function saveMemberPrediction(groupId, picksByCompetition = {}, dis
     updatedAt: new Date().toISOString(),
   };
   await setDoc(predRef, payload);
+  invalidateGroupCache(groupId);
   return payload;
 }
 
@@ -181,28 +192,43 @@ export async function updateOwnGroupDisplayName(groupId, newName) {
       updatedAt: new Date().toISOString(),
     });
   }
+  invalidateGroupCache(groupId);
   return cleanName;
 }
 
-export async function fetchGroupMembers(groupId) {
+export async function fetchGroupMembers(groupId, { force = false } = {}) {
+  const cacheKey = `${groupId}:members`;
+  const hit = groupCache.get(cacheKey);
+  if (!force && hit && Date.now() - hit.ts < GROUP_CACHE_TTL_MS) return hit.data;
+
   const ctx = await getCloudContext();
   if (!ctx) return [];
   const { collection, getDocs } = ctx.fsMod;
   const snap = await getDocs(collection(ctx.db, GROUPS_COLLECTION, groupId, "members"));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  groupCache.set(cacheKey, { ts: Date.now(), data });
+  return data;
 }
 
-export async function fetchGroupPredictions(groupId, { onlySelf = false } = {}) {
+export async function fetchGroupPredictions(groupId, { onlySelf = false, force = false } = {}) {
+  const cacheKey = `${groupId}:preds:${onlySelf ? "self" : "all"}`;
+  const hit = groupCache.get(cacheKey);
+  if (!force && hit && Date.now() - hit.ts < GROUP_CACHE_TTL_MS) return hit.data;
+
   const ctx = await getCloudContext();
   if (!ctx) return [];
   const { collection, doc, getDoc, getDocs } = ctx.fsMod;
   if (onlySelf) {
     if (!ctx.auth?.currentUser) return [];
     const snap = await getDoc(doc(ctx.db, GROUPS_COLLECTION, groupId, "predictions", ctx.auth.currentUser.uid));
-    return snap.exists() ? [{ id: snap.id, ...snap.data() }] : [];
+    const data = snap.exists() ? [{ id: snap.id, ...snap.data() }] : [];
+    groupCache.set(cacheKey, { ts: Date.now(), data });
+    return data;
   }
   const snap = await getDocs(collection(ctx.db, GROUPS_COLLECTION, groupId, "predictions"));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const data = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  groupCache.set(cacheKey, { ts: Date.now(), data });
+  return data;
 }
 
 export async function fetchGroupLeaderboardSnapshot(groupId) {
