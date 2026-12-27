@@ -2568,7 +2568,6 @@
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <div class="tv-lower-third" id="tv-lower-third" hidden aria-live="polite"></div>
 
-  <script src="./assets/vendor/echarts.min.js"></script>
   <script>
     const FALLBACK_TEAMS = [
       {"id":"CAP","name":"Athletico-PR","kind":"club","country":"BR","logo":"assets/escudos/athletico-pr.png","color":"#c8102e"},
@@ -4427,7 +4426,15 @@
       };
     }
 
-    async function loadStats() {
+    const STATS_CACHE_TTL_MS = 60_000;
+    let statsCache = null;
+    let statsCacheTs = 0;
+
+    async function loadStats({ force = false } = {}) {
+      if (!force && statsCache && Date.now() - statsCacheTs < STATS_CACHE_TTL_MS) {
+        return statsCache;
+      }
+
       // 1) Snapshot único em nuvem (Firestore: 1 leitura, com timeout de 6s)
       try {
         const ctx = await withTimeout(getCloudContext(), 6000);
@@ -4439,11 +4446,10 @@
           if (snap.exists()) {
             const data = snap.data();
             if (isValidStatsPayload(data)) {
-              return {
-                stats: data,
-                source: "firestore",
-                updatedAt: data.updatedAt || null,
-              };
+              const result = { stats: data, source: "firestore", updatedAt: data.updatedAt || null };
+              statsCache = result;
+              statsCacheTs = Date.now();
+              return result;
             }
           }
         }
@@ -4467,18 +4473,17 @@
         if (res?.ok) {
           const data = await res.json();
           if (isValidStatsPayload(data)) {
-            return {
-              stats: data,
-              source: "local-json",
-              updatedAt: data.updatedAt || null,
-            };
+            const result = { stats: data, source: "local-json", updatedAt: data.updatedAt || null };
+            statsCache = result;
+            statsCacheTs = Date.now();
+            return result;
           }
         }
       } catch {
         // Segue para fallback do simulador
       }
 
-      // 3) Fallback derivado de simulation.js
+      // 3) Fallback derivado de simulation.js (não cacheia para tentar recuperar na próxima chamada)
       return {
         stats: null,
         source: "simulation-fallback",
@@ -4499,7 +4504,15 @@
 
     function generateInviteCode(name = "BARFC") {
       const prefix = normalizeInviteCode(name).slice(0, 5) || "BARFC";
-      const suffix = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "7");
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let suffix = "";
+      if (typeof globalThis.crypto?.getRandomValues === "function") {
+        const bytes = new Uint8Array(4);
+        globalThis.crypto.getRandomValues(bytes);
+        for (let i = 0; i < bytes.length; i++) suffix += alphabet[bytes[i] % alphabet.length];
+      } else {
+        suffix = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "7");
+      }
       return normalizeInviteCode(`${prefix}${suffix}`).slice(0, 12);
     }
 
@@ -5973,9 +5986,31 @@
     }
 
     const chartInstances = new Map();
+    let echartsLoadPromise = null;
 
     function hasECharts() {
       return typeof globalThis.echarts?.init === "function";
+    }
+
+    function ensureEChartsLoaded(src = "./assets/vendor/echarts.min.js") {
+      if (hasECharts()) return Promise.resolve(true);
+      if (typeof document === "undefined" || typeof document.createElement !== "function") {
+        return Promise.resolve(false);
+      }
+      if (!echartsLoadPromise) {
+        echartsLoadPromise = new Promise((resolve) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve(hasECharts());
+          s.onerror = () => {
+            echartsLoadPromise = null;
+            resolve(false);
+          };
+          document.head.appendChild(s);
+        });
+      }
+      return echartsLoadPromise;
     }
 
     function getChartThemeTokens() {
@@ -7233,6 +7268,9 @@
         return;
       }
 
+      if (!hasECharts()) {
+        ensureEChartsLoaded().then((ok) => { if (ok) renderUserBarAndRanking(); });
+      }
       const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById, state.stats);
       renderRadarChartView(radarCanvas, radarData);
 
@@ -7846,7 +7884,7 @@
 
     let loadExternalSeq = 0;
 
-    async function loadExternalData() {
+    async function loadExternalData({ forceStats = false } = {}) {
       if (typeof fetch !== "function") return;
       const seq = ++loadExternalSeq;
       const reloadBtn = document.getElementById("btnReload");
@@ -7857,7 +7895,7 @@
         const [teamsRes, idxRes, statsResult] = await Promise.all([
           fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
           fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
-          loadStats(),
+          loadStats({ force: forceStats }),
         ]);
         if (seq !== loadExternalSeq) return;
         if (statsResult.stats || !state.stats) {
@@ -7894,7 +7932,7 @@
       }
     }
 
-    document.getElementById("btnReload").addEventListener("click", loadExternalData);
+    document.getElementById("btnReload").addEventListener("click", () => loadExternalData({ forceStats: true }));
 
     document.getElementById("btn-share-link").addEventListener("click", async () => {
       const btn = document.getElementById("btn-share-link");

@@ -72,7 +72,7 @@ import { computeClubRadarMetrics, computeTopProbBars } from "./charts/chart-data
 import { renderEvolutionSmartView } from "./charts/bump-chart.js";
 import { renderRadarChartView } from "./charts/radar-chart.js";
 import { renderProbsBarChartView } from "./charts/probs-bar-chart.js";
-import { getChartThemeTokens } from "./charts/chart-adapter.js";
+import { getChartThemeTokens, hasECharts, ensureEChartsLoaded } from "./charts/chart-adapter.js";
 import { renderHeadToHeadView } from "./components/head-to-head-view.js";
 
 function showToast(message, variant = "ok") {
@@ -941,6 +941,9 @@ function renderAnalyticsPanel(comp, picks) {
     return;
   }
 
+  if (!hasECharts()) {
+    ensureEChartsLoaded().then((ok) => { if (ok) renderUserBarAndRanking(); });
+  }
   const radarData = computeClubRadarMetrics(state.radarHomeId, state.radarAwayId, comp, picks, state.teamsById, state.stats);
   renderRadarChartView(radarCanvas, radarData);
 
@@ -1554,7 +1557,7 @@ function updateStatsBadge({ loading = false } = {}) {
 
 let loadExternalSeq = 0;
 
-async function loadExternalData() {
+async function loadExternalData({ forceStats = false } = {}) {
   if (typeof fetch !== "function") return;
   const seq = ++loadExternalSeq;
   const reloadBtn = document.getElementById("btnReload");
@@ -1565,7 +1568,7 @@ async function loadExternalData() {
     const [teamsRes, idxRes, statsResult] = await Promise.all([
       fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
       fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
-      loadStats(),
+      loadStats({ force: forceStats }),
     ]);
     if (seq !== loadExternalSeq) return;
     if (statsResult.stats || !state.stats) {
@@ -1602,7 +1605,7 @@ async function loadExternalData() {
   }
 }
 
-document.getElementById("btnReload").addEventListener("click", loadExternalData);
+document.getElementById("btnReload").addEventListener("click", () => loadExternalData({ forceStats: true }));
 
 document.getElementById("btn-share-link").addEventListener("click", async () => {
   const btn = document.getElementById("btn-share-link");

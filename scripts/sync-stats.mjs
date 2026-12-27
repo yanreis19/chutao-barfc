@@ -681,7 +681,25 @@ function loadServiceAccountFromEnv() {
   return JSON.parse(fs.readFileSync(resolved, "utf8"));
 }
 
-async function publishToFirestore(docPayload, docPath, logger) {
+export function buildKickoffsMap(competition, geRoundMatches = []) {
+  const kickoffs = {};
+  const addMatch = (m) => {
+    if (!m?.id) return;
+    if (m.status === "LIVE" || m.status === "FINISHED") {
+      kickoffs[m.id] = 0;
+      return;
+    }
+    if (m.date) {
+      const ts = Date.parse(m.date);
+      if (Number.isFinite(ts)) kickoffs[m.id] = ts;
+    }
+  };
+  for (const m of competition?.matches || []) addMatch(m);
+  for (const m of geRoundMatches || []) addMatch(m);
+  return kickoffs;
+}
+
+async function publishToFirestore(docPayload, docPath, logger, { kickoffsDoc = null } = {}) {
   const sa = loadServiceAccountFromEnv();
   if (!sa) {
     logger.log("[SKIP] Firestore: nenhuma credencial configurada (defina FIREBASE_SERVICE_ACCOUNT_PATH ou GOOGLE_APPLICATION_CREDENTIALS no .env).");
@@ -691,24 +709,26 @@ async function publishToFirestore(docPayload, docPath, logger) {
   if (!projectId) throw new Error("project_id ausente na credencial do Firestore.");
 
   const accessToken = await getServiceAccountAccessToken(sa);
-  const cleanDocPath = docPath.replace(/^\/+/, "");
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${cleanDocPath}`;
-  const body = JSON.stringify({ fields: toFirestoreValue(docPayload).mapValue.fields });
+  const headers = {
+    Authorization: `Bearer ${accessToken}`,
+    "Content-Type": "application/json",
+  };
+  const writeDoc = async (targetPath, data) => {
+    const cleanDocPath = targetPath.replace(/^\/+/, "");
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${cleanDocPath}`;
+    const body = JSON.stringify({ fields: toFirestoreValue(data).mapValue.fields });
+    const res = await fetch(url, { method: "PATCH", headers, body, signal: AbortSignal.timeout(12000) });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Firestore HTTP ${res.status} (${cleanDocPath}): ${errText.slice(0, 200)}`);
+    }
+    logger.log(`[OK] Firestore atualizado: ${projectId}/${cleanDocPath}`);
+  };
 
-  const res = await fetch(url, {
-    method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body,
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Firestore HTTP ${res.status}: ${errText.slice(0, 200)}`);
+  await writeDoc(docPath, docPayload);
+  if (kickoffsDoc?.path && kickoffsDoc?.data) {
+    await writeDoc(kickoffsDoc.path, kickoffsDoc.data);
   }
-  logger.log(`[OK] Firestore atualizado: ${projectId}/${cleanDocPath}`);
   return true;
 }
 
@@ -840,7 +860,14 @@ async function main() {
   console.log(`[OK] Snapshot salvo em ${path.relative(ROOT_DIR, opts.outPath)} (${clubCount} clubes, source=${payload.source}, rodada=${payload.round}).`);
 
   try {
-    await publishToFirestore(finalDoc, firestoreDoc, console);
+    const kickoffs = buildKickoffsMap(effectiveComp, geSnapshot?.roundMatches || []);
+    const compId = effectiveComp?.id || `brasileirao-serie-a-${targetSeason}`;
+    await publishToFirestore(finalDoc, firestoreDoc, console, {
+      kickoffsDoc: {
+        path: `competitions/${compId}`,
+        data: { season: targetSeason, updatedAt: finalDoc.updatedAt, kickoffs },
+      },
+    });
   } catch (err) {
     console.error(`[WARN] JSON local salvo, mas falha ao enviar para o Firestore: ${err.message}`);
   }

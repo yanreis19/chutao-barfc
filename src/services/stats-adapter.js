@@ -71,7 +71,15 @@ export function getStatsBadgeMeta({ source = "simulation-fallback", updatedAt = 
   };
 }
 
-export async function loadStats() {
+const STATS_CACHE_TTL_MS = 60_000;
+let statsCache = null;
+let statsCacheTs = 0;
+
+export async function loadStats({ force = false } = {}) {
+  if (!force && statsCache && Date.now() - statsCacheTs < STATS_CACHE_TTL_MS) {
+    return statsCache;
+  }
+
   // 1) Snapshot único em nuvem (Firestore: 1 leitura, com timeout de 6s)
   try {
     const ctx = await withTimeout(getCloudContext(), 6000);
@@ -83,11 +91,10 @@ export async function loadStats() {
       if (snap.exists()) {
         const data = snap.data();
         if (isValidStatsPayload(data)) {
-          return {
-            stats: data,
-            source: "firestore",
-            updatedAt: data.updatedAt || null,
-          };
+          const result = { stats: data, source: "firestore", updatedAt: data.updatedAt || null };
+          statsCache = result;
+          statsCacheTs = Date.now();
+          return result;
         }
       }
     }
@@ -111,18 +118,17 @@ export async function loadStats() {
     if (res?.ok) {
       const data = await res.json();
       if (isValidStatsPayload(data)) {
-        return {
-          stats: data,
-          source: "local-json",
-          updatedAt: data.updatedAt || null,
-        };
+        const result = { stats: data, source: "local-json", updatedAt: data.updatedAt || null };
+        statsCache = result;
+        statsCacheTs = Date.now();
+        return result;
       }
     }
   } catch {
     // Segue para fallback do simulador
   }
 
-  // 3) Fallback derivado de simulation.js
+  // 3) Fallback derivado de simulation.js (não cacheia para tentar recuperar na próxima chamada)
   return {
     stats: null,
     source: "simulation-fallback",

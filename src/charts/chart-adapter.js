@@ -1,7 +1,29 @@
 const chartInstances = new Map();
+let echartsLoadPromise = null;
 
 export function hasECharts() {
   return typeof globalThis.echarts?.init === "function";
+}
+
+export function ensureEChartsLoaded(src = "./assets/vendor/echarts.min.js") {
+  if (hasECharts()) return Promise.resolve(true);
+  if (typeof document === "undefined" || typeof document.createElement !== "function") {
+    return Promise.resolve(false);
+  }
+  if (!echartsLoadPromise) {
+    echartsLoadPromise = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve(hasECharts());
+      s.onerror = () => {
+        echartsLoadPromise = null;
+        resolve(false);
+      };
+      document.head.appendChild(s);
+    });
+  }
+  return echartsLoadPromise;
 }
 
 export function getChartThemeTokens() {

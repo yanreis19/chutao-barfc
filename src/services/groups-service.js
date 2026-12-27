@@ -14,7 +14,15 @@ export function normalizeInviteCode(raw) {
 
 export function generateInviteCode(name = "BARFC") {
   const prefix = normalizeInviteCode(name).slice(0, 5) || "BARFC";
-  const suffix = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "7");
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  if (typeof globalThis.crypto?.getRandomValues === "function") {
+    const bytes = new Uint8Array(4);
+    globalThis.crypto.getRandomValues(bytes);
+    for (let i = 0; i < bytes.length; i++) suffix += alphabet[bytes[i] % alphabet.length];
+  } else {
+    suffix = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "7");
+  }
   return normalizeInviteCode(`${prefix}${suffix}`).slice(0, 12);
 }
 

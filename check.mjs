@@ -449,7 +449,7 @@ assert.ok(html.includes("startViewTransition") && html.includes("barfcFlipUp") &
 
 // 15) Fase 3: Dados dos gráficos ECharts + fallback SVG
 assert.ok(fs.existsSync(new URL("./assets/vendor/echarts.min.js", import.meta.url)));
-assert.ok(html.includes('src="./assets/vendor/echarts.min.js"'));
+assert.ok(html.includes("ensureEChartsLoaded") && html.includes("./assets/vendor/echarts.min.js"));
 assert.ok(html.includes('data-tab="analytics"') && html.includes('data-scene="6"'));
 assert.equal(resolveBroadcastClubColor("#222222", true), "#cbd5e1");
 assert.equal(resolveBroadcastClubColor("#0033a0", true), "#0033a0");

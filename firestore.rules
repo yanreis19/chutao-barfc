@@ -102,6 +102,18 @@ service cloud.firestore {
         && (url.size() == 0 || url.matches("^https?://.*"));
     }
 
+    // Verifica se a partida ainda está aberta para palpites com base em /competitions/{compId}.kickoffs.
+    // Quando não há horário confirmado (doc ausente, chave ausente ou null), mantém aberto.
+    // Quando LIVE/FINISHED, o script grava timestamp 0 para travar imediatamente no servidor.
+    function isMatchOpen(compId, matchId) {
+      let compPath = /databases/$(database)/documents/competitions/$(compId);
+      return !exists(compPath)
+        || !("kickoffs" in get(compPath).data)
+        || !(matchId in get(compPath).data.kickoffs)
+        || get(compPath).data.kickoffs[matchId] == null
+        || request.time.toMillis() < get(compPath).data.kickoffs[matchId];
+    }
+
     // ---------------------------------------------------------------
     // Validadores de Domínio (aplicados em create e update)
     // ---------------------------------------------------------------
@@ -386,6 +398,28 @@ service cloud.firestore {
           && isValidPredictionData(request.resource.data);
 
         allow delete: if false;
+
+        match /matches/{matchId} {
+          allow read: if isSignedIn() && (
+            predId == request.auth.uid
+            || isGroupAdmin(groupId)
+            || (
+              exists(/databases/$(database)/documents/groups/$(groupId))
+              && get(/databases/$(database)/documents/groups/$(groupId)).data.hideOpenPicks == false
+            )
+          );
+          allow create, update: if isSignedIn()
+            && predId == request.auth.uid
+            && exists(/databases/$(database)/documents/groups/$(groupId))
+            && request.resource.data.keys().hasAll(["home", "away", "updatedAt"])
+            && request.resource.data.keys().hasOnly(["home", "away", "updatedAt", "competitionId"])
+            && isValidIsoString(request.resource.data.updatedAt)
+            && isMatchOpen(
+              "competitionId" in request.resource.data ? request.resource.data.competitionId : "brasileirao-serie-a-2027",
+              matchId
+            );
+          allow delete: if false;
+        }
       }
 
       // Snapshot público do ranking do grupo.
