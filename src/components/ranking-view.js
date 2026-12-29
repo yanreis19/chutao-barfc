@@ -98,16 +98,16 @@ export function renderRankingView({
   if (head) {
     head.innerHTML = `
       <tr>
-        <th>#</th>
-        <th title="Variação desde a última rodada encerrada">Δ</th>
-        <th class="left">Participante</th>
-        <th>Pts</th>
-        <th>🎯 Cravadas (${sc.cravada})</th>
-        <th>✅ Vencedores (${sc.vencedor})</th>
-        <th>❌ Isoladas (${sc.isolada})</th>
-        <th>Média</th>
-        <th title="Últimos 5 palpites avaliados">Ú5</th>
-        <th>Palpites</th>
+        <th scope="col">#</th>
+        <th scope="col" title="Variação desde a última rodada encerrada">Δ</th>
+        <th scope="col" class="left">Participante</th>
+        <th scope="col">Pts</th>
+        <th scope="col">🎯 Cravadas (${sc.cravada})</th>
+        <th scope="col">✅ Vencedores (${sc.vencedor})</th>
+        <th scope="col">❌ Isoladas (${sc.isolada})</th>
+        <th scope="col">Média</th>
+        <th scope="col" title="Últimos 5 palpites avaliados">Ú5</th>
+        <th scope="col">Palpites</th>
       </tr>
     `;
   }

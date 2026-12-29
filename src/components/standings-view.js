@@ -59,14 +59,14 @@ export function renderStandingsView({
   if (thead) {
     thead.innerHTML =
       `<tr>` +
-      `<th title="Posição">#</th>` +
-      `<th title="Variação em relação à classificação oficial">Δ</th>` +
-      `<th class="left">Equipe</th>` +
-      `<th title="Pontos">Pts</th><th title="Jogos">J</th><th title="Vitórias">V</th>` +
-      `<th title="Empates">E</th><th title="Derrotas">D</th><th title="Gols Pró">GP</th>` +
-      `<th title="Gols Contra">GC</th><th title="Saldo de Gols">SG</th><th title="Aproveitamento">%</th>` +
-      `<th title="Últimos 5 jogos">Ú5</th>` +
-      (showProbs ? `<th title="Chance de título (Monte Carlo)">% Tít</th><th title="Chance de ${esc(primaryZoneLabel)}">% ${esc(primaryZoneLabel)}</th><th title="Chance de Z-4">% Z-4</th>` : "") +
+      `<th scope="col" title="Posição">#</th>` +
+      `<th scope="col" title="Variação em relação à classificação oficial">Δ</th>` +
+      `<th scope="col" class="left">Equipe</th>` +
+      `<th scope="col" title="Pontos">Pts</th><th scope="col" title="Jogos">J</th><th scope="col" title="Vitórias">V</th>` +
+      `<th scope="col" title="Empates">E</th><th scope="col" title="Derrotas">D</th><th scope="col" title="Gols Pró">GP</th>` +
+      `<th scope="col" title="Gols Contra">GC</th><th scope="col" title="Saldo de Gols">SG</th><th scope="col" title="Aproveitamento">%</th>` +
+      `<th scope="col" title="Últimos 5 jogos">Ú5</th>` +
+      (showProbs ? `<th scope="col" title="Chance de título (Monte Carlo)">% Tít</th><th scope="col" title="Chance de ${esc(primaryZoneLabel)}">% ${esc(primaryZoneLabel)}</th><th scope="col" title="Chance de Z-4">% Z-4</th>` : "") +
       `</tr>`;
   }
 
