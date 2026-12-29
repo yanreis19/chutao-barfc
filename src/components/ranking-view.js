@@ -135,7 +135,7 @@ export function renderRankingView({
         <td>${r.cravadas}</td>
         <td>${r.vencedores}</td>
         <td>${r.isoladas}</td>
-        <td>${r.mediaPts.toFixed(2)}</td>
+        <td>${Number(r.mediaPts ?? 0).toFixed(2)}</td>
         <td>${renderParticipantForm(meta.form)}</td>
         <td>${r.totalPicks}/${r.totalMatches}</td>
       </tr>

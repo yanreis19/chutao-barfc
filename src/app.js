@@ -32,6 +32,7 @@ import {
   encodeStoreToHashAsync,
   decodeStoreFromHashAsync,
   mergeStores,
+  clonePlain,
 } from "./domain/storage.js";
 import {
   initCloudSync,
@@ -692,8 +693,11 @@ function renderUserBarAndRanking() {
   const rows = state.rankingScope === "global"
     ? computeGlobalScoreboard(users, state.competitions)
     : computeUserScoreboard(users, comp, state.rankingScope === "round" ? state.activeRound : null);
-  const deltas = state.rankingScope === "all" ? computeRankingDeltas(users, comp) : {};
-  const highlights = computeRoundHighlights(users, comp, state.rankingScope === "round" ? state.activeRound : null);
+  const isTableTab = state.rankingTab === "table";
+  const deltas = isTableTab && state.rankingScope === "all" ? computeRankingDeltas(users, comp) : {};
+  const highlights = isTableTab
+    ? computeRoundHighlights(users, comp, state.rankingScope === "round" ? state.activeRound : null)
+    : null;
   const formAndBadges = computeUserFormAndBadges(users, comp, {
     activeRound: state.activeRound,
     teamsById: state.teamsById,
@@ -2124,7 +2128,7 @@ async function saveActiveGroupPicks() {
       competitionId: state.activeCompetitionId,
       lockedMatchIds: lockedIds,
     });
-    groupLbState.predictionsById[cloudState.user.uid] = JSON.parse(JSON.stringify(groupState.myPicksByCompetition || {}));
+    groupLbState.predictionsById[cloudState.user.uid] = clonePlain(groupState.myPicksByCompetition || {});
     groupState.dirty = false;
     groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
     showToast(`☁️ Palpites salvos em ${g.name}!`);
@@ -2180,7 +2184,7 @@ function renderTvGroupSelect() {
   sel.innerHTML = opts.join("");
 }
 
-async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferSnapshot = false } = {}) {
+async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferSnapshot = false, force = false } = {}) {
   if (!group?.id) return;
   groupLbState.groupId = group.id;
   groupLbState.loading = true;
@@ -2198,17 +2202,17 @@ async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferS
       groupLbState.isAdmin = isLikelyOwner || Boolean(cloudState.user && Array.isArray(group.adminIds) && group.adminIds.includes(cloudState.user.uid));
       return;
     }
-    const members = await fetchGroupMembers(group.id);
+    const members = await fetchGroupMembers(group.id, { force });
     const myMember = cloudState.user ? members.find((m) => m.id === cloudState.user.uid) : null;
     const isAdmin = isLikelyOwner || myMember?.role === "owner" || myMember?.role === "admin";
     groupLbState.isAdmin = isAdmin;
     groupLbState.myGroupName = myMember?.displayName || "";
-    const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
+    const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin), force });
     groupLbState.predictionsById = Object.fromEntries(preds.map((p) => [p.id, p.picksByCompetition || {}]));
     if (cloudState.user && groupState.activeGroup?.id === group.id && !groupState.dirty) {
       const mine = groupLbState.predictionsById[cloudState.user.uid];
       if (mine) {
-        groupState.myPicksByCompetition = JSON.parse(JSON.stringify(mine));
+        groupState.myPicksByCompetition = clonePlain(mine);
         renderMatches();
         renderStandings();
         renderGroupSaveFooter();
@@ -2267,7 +2271,7 @@ document.getElementById("group-leaderboard-panel")?.addEventListener("click", as
       return;
     }
     lastLbRefreshMs = now;
-    await refreshGroupLeaderboard(groupState.activeGroup);
+    await refreshGroupLeaderboard(groupState.activeGroup, { force: true });
     return;
   }
   if (btn.id === "btn-group-lb-publish") {

@@ -4177,13 +4177,19 @@
       return Object.values(store.users[0].picksByCompetition || {}).every((p) => !Object.keys(p || {}).length);
     }
 
+    function clonePlain(val) {
+      return typeof globalThis.structuredClone === "function"
+        ? globalThis.structuredClone(val)
+        : JSON.parse(JSON.stringify(val));
+    }
+
     function mergeStores(currentStore, importedStore) {
       if (!importedStore?.users?.length) return currentStore;
       if (isUntouchedDefaultStore(currentStore)) return importedStore;
 
       const mergedUsers = currentStore.users.map((u) => ({
         ...u,
-        picksByCompetition: JSON.parse(JSON.stringify(u.picksByCompetition || {})),
+        picksByCompetition: clonePlain(u.picksByCompetition || {}),
       }));
       let nextActiveId = currentStore.activeUserId;
 
@@ -4436,8 +4442,35 @@
     }
 
     const STATS_CACHE_TTL_MS = 60_000;
+    const STATS_STORAGE_KEY = "barfc_stats_cache_v1";
     let statsCache = null;
     let statsCacheTs = 0;
+
+    function persistStatsLocal(result) {
+      try {
+        globalThis.localStorage?.setItem(STATS_STORAGE_KEY, JSON.stringify(result));
+      } catch {
+        // Ignora quota/modo privado
+      }
+    }
+
+    function readStatsLocal() {
+      try {
+        const raw = globalThis.localStorage?.getItem(STATS_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && isValidStatsPayload(parsed.stats)) {
+          return {
+            stats: parsed.stats,
+            source: parsed.source === "firestore" ? "local-json" : (parsed.source || "local-json"),
+            updatedAt: parsed.updatedAt || parsed.stats.updatedAt || null,
+          };
+        }
+      } catch {
+        // Ignora cache corrompido
+      }
+      return null;
+    }
 
     async function loadStats({ force = false } = {}) {
       if (!force && statsCache && Date.now() - statsCacheTs < STATS_CACHE_TTL_MS) {
@@ -4458,6 +4491,7 @@
               const result = { stats: data, source: "firestore", updatedAt: data.updatedAt || null };
               statsCache = result;
               statsCacheTs = Date.now();
+              persistStatsLocal(result);
               return result;
             }
           }
@@ -4485,11 +4519,20 @@
             const result = { stats: data, source: "local-json", updatedAt: data.updatedAt || null };
             statsCache = result;
             statsCacheTs = Date.now();
+            persistStatsLocal(result);
             return result;
           }
         }
       } catch {
-        // Segue para fallback do simulador
+        // Segue para último snapshot salvo em localStorage ou fallback do simulador
+      }
+
+      // 2b) Último snapshot válido persistido no navegador (útil em F5 offline / file://)
+      const stored = readStatsLocal();
+      if (stored) {
+        statsCache = stored;
+        statsCacheTs = Date.now();
+        return stored;
       }
 
       // 3) Fallback derivado de simulation.js (não cacheia para tentar recuperar na próxima chamada)
@@ -4793,33 +4836,48 @@
         ? globalThis.requestAnimationFrame
         : (cb) => cb();
 
+      // Passagem 1: lê todas as posições finais (sem intercalar escrita/reflow)
+      const moves = [];
       nextRows.forEach((row, idx) => {
         const prev = prevState.get(row.dataset.teamId);
         if (!prev) return;
         const rect = row.getBoundingClientRect?.();
         const deltaY = prev.top - (rect?.top ?? 0);
+        moves.push({ row, idx, prevIdx: prev.idx, deltaY });
+      });
 
-        if (prev.idx > idx) row.classList?.add("flip-up");
-        else if (prev.idx < idx) row.classList?.add("flip-down");
+      // Passagem 2: aplica classes e transform inicial
+      const animated = [];
+      for (const m of moves) {
+        if (m.prevIdx > m.idx) m.row.classList?.add("flip-up");
+        else if (m.prevIdx < m.idx) m.row.classList?.add("flip-down");
+        if (Math.abs(m.deltaY) >= 2 && m.row.style) {
+          m.row.style.transition = "none";
+          m.row.style.transform = `translateY(${m.deltaY}px)`;
+          animated.push(m.row);
+        }
+      }
 
-        if (Math.abs(deltaY) >= 2 && row.style) {
-          row.style.transition = "none";
-          row.style.transform = `translateY(${deltaY}px)`;
-          // Força reflow para o navegador registrar a posição inicial antes do glide.
-          void row.offsetWidth;
-          raf(() => {
+      // Passagem 3: 1 único reflow forçado na tabela inteira e 1 único rAF
+      if (animated.length) {
+        void tbody.offsetWidth;
+        raf(() => {
+          for (const row of animated) {
             row.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
             row.style.transform = "";
-          });
-        }
+          }
+        });
+      }
 
-        if (prev.idx !== idx) {
-          setTimeout(() => {
+      const changedRows = moves.filter((m) => m.prevIdx !== m.idx).map((m) => m.row);
+      if (changedRows.length) {
+        setTimeout(() => {
+          for (const row of changedRows) {
             row.classList?.remove("flip-up", "flip-down");
             if (row.style) row.style.transition = "";
-          }, 900);
-        }
-      });
+          }
+        }, 900);
+      }
     }
 
     const TEAM_LOGO_SIZES = { sm: 20, md: 28, lg: 34 };
@@ -5842,7 +5900,7 @@
             <td>${r.cravadas}</td>
             <td>${r.vencedores}</td>
             <td>${r.isoladas}</td>
-            <td>${r.mediaPts.toFixed(2)}</td>
+            <td>${Number(r.mediaPts ?? 0).toFixed(2)}</td>
             <td>${renderParticipantForm(meta.form)}</td>
             <td>${r.totalPicks}/${r.totalMatches}</td>
           </tr>
@@ -6101,7 +6159,17 @@
     }
 
     if (typeof globalThis.window?.addEventListener === "function") {
-      globalThis.window.addEventListener("resize", () => resizeAllCharts());
+      let resizeRaf = 0;
+      globalThis.window.addEventListener("resize", () => {
+        if (resizeRaf) return;
+        const schedule = typeof globalThis.requestAnimationFrame === "function"
+          ? globalThis.requestAnimationFrame
+          : (cb) => setTimeout(cb, 100);
+        resizeRaf = schedule(() => {
+          resizeRaf = 0;
+          resizeAllCharts();
+        });
+      });
     }
 
     function renderEvolutionSmartView({ evolution, mode = "points" }) {
@@ -7054,8 +7122,11 @@
       const rows = state.rankingScope === "global"
         ? computeGlobalScoreboard(users, state.competitions)
         : computeUserScoreboard(users, comp, state.rankingScope === "round" ? state.activeRound : null);
-      const deltas = state.rankingScope === "all" ? computeRankingDeltas(users, comp) : {};
-      const highlights = computeRoundHighlights(users, comp, state.rankingScope === "round" ? state.activeRound : null);
+      const isTableTab = state.rankingTab === "table";
+      const deltas = isTableTab && state.rankingScope === "all" ? computeRankingDeltas(users, comp) : {};
+      const highlights = isTableTab
+        ? computeRoundHighlights(users, comp, state.rankingScope === "round" ? state.activeRound : null)
+        : null;
       const formAndBadges = computeUserFormAndBadges(users, comp, {
         activeRound: state.activeRound,
         teamsById: state.teamsById,
@@ -8486,7 +8557,7 @@
           competitionId: state.activeCompetitionId,
           lockedMatchIds: lockedIds,
         });
-        groupLbState.predictionsById[cloudState.user.uid] = JSON.parse(JSON.stringify(groupState.myPicksByCompetition || {}));
+        groupLbState.predictionsById[cloudState.user.uid] = clonePlain(groupState.myPicksByCompetition || {});
         groupState.dirty = false;
         groupState.statusMsg = `Palpites salvos no grupo "${g.name}"!`;
         showToast(`☁️ Palpites salvos em ${g.name}!`);
@@ -8542,7 +8613,7 @@
       sel.innerHTML = opts.join("");
     }
 
-    async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferSnapshot = false } = {}) {
+    async function refreshGroupLeaderboard(group = groupState.activeGroup, { preferSnapshot = false, force = false } = {}) {
       if (!group?.id) return;
       groupLbState.groupId = group.id;
       groupLbState.loading = true;
@@ -8560,17 +8631,17 @@
           groupLbState.isAdmin = isLikelyOwner || Boolean(cloudState.user && Array.isArray(group.adminIds) && group.adminIds.includes(cloudState.user.uid));
           return;
         }
-        const members = await fetchGroupMembers(group.id);
+        const members = await fetchGroupMembers(group.id, { force });
         const myMember = cloudState.user ? members.find((m) => m.id === cloudState.user.uid) : null;
         const isAdmin = isLikelyOwner || myMember?.role === "owner" || myMember?.role === "admin";
         groupLbState.isAdmin = isAdmin;
         groupLbState.myGroupName = myMember?.displayName || "";
-        const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin) });
+        const preds = await fetchGroupPredictions(group.id, { onlySelf: Boolean(group.hideOpenPicks && !isAdmin), force });
         groupLbState.predictionsById = Object.fromEntries(preds.map((p) => [p.id, p.picksByCompetition || {}]));
         if (cloudState.user && groupState.activeGroup?.id === group.id && !groupState.dirty) {
           const mine = groupLbState.predictionsById[cloudState.user.uid];
           if (mine) {
-            groupState.myPicksByCompetition = JSON.parse(JSON.stringify(mine));
+            groupState.myPicksByCompetition = clonePlain(mine);
             renderMatches();
             renderStandings();
             renderGroupSaveFooter();
@@ -8629,7 +8700,7 @@
           return;
         }
         lastLbRefreshMs = now;
-        await refreshGroupLeaderboard(groupState.activeGroup);
+        await refreshGroupLeaderboard(groupState.activeGroup, { force: true });
         return;
       }
       if (btn.id === "btn-group-lb-publish") {

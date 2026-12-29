@@ -41,31 +41,46 @@ export function animateStandingsReorder(renderFn, tbodyId = "standings-body") {
     ? globalThis.requestAnimationFrame
     : (cb) => cb();
 
+  // Passagem 1: lê todas as posições finais (sem intercalar escrita/reflow)
+  const moves = [];
   nextRows.forEach((row, idx) => {
     const prev = prevState.get(row.dataset.teamId);
     if (!prev) return;
     const rect = row.getBoundingClientRect?.();
     const deltaY = prev.top - (rect?.top ?? 0);
+    moves.push({ row, idx, prevIdx: prev.idx, deltaY });
+  });
 
-    if (prev.idx > idx) row.classList?.add("flip-up");
-    else if (prev.idx < idx) row.classList?.add("flip-down");
+  // Passagem 2: aplica classes e transform inicial
+  const animated = [];
+  for (const m of moves) {
+    if (m.prevIdx > m.idx) m.row.classList?.add("flip-up");
+    else if (m.prevIdx < m.idx) m.row.classList?.add("flip-down");
+    if (Math.abs(m.deltaY) >= 2 && m.row.style) {
+      m.row.style.transition = "none";
+      m.row.style.transform = `translateY(${m.deltaY}px)`;
+      animated.push(m.row);
+    }
+  }
 
-    if (Math.abs(deltaY) >= 2 && row.style) {
-      row.style.transition = "none";
-      row.style.transform = `translateY(${deltaY}px)`;
-      // Força reflow para o navegador registrar a posição inicial antes do glide.
-      void row.offsetWidth;
-      raf(() => {
+  // Passagem 3: 1 único reflow forçado na tabela inteira e 1 único rAF
+  if (animated.length) {
+    void tbody.offsetWidth;
+    raf(() => {
+      for (const row of animated) {
         row.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
         row.style.transform = "";
-      });
-    }
+      }
+    });
+  }
 
-    if (prev.idx !== idx) {
-      setTimeout(() => {
+  const changedRows = moves.filter((m) => m.prevIdx !== m.idx).map((m) => m.row);
+  if (changedRows.length) {
+    setTimeout(() => {
+      for (const row of changedRows) {
         row.classList?.remove("flip-up", "flip-down");
         if (row.style) row.style.transition = "";
-      }, 900);
-    }
-  });
+      }
+    }, 900);
+  }
 }

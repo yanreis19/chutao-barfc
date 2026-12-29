@@ -79,5 +79,15 @@ export function resizeAllCharts() {
 }
 
 if (typeof globalThis.window?.addEventListener === "function") {
-  globalThis.window.addEventListener("resize", () => resizeAllCharts());
+  let resizeRaf = 0;
+  globalThis.window.addEventListener("resize", () => {
+    if (resizeRaf) return;
+    const schedule = typeof globalThis.requestAnimationFrame === "function"
+      ? globalThis.requestAnimationFrame
+      : (cb) => setTimeout(cb, 100);
+    resizeRaf = schedule(() => {
+      resizeRaf = 0;
+      resizeAllCharts();
+    });
+  });
 }

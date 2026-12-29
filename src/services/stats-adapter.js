@@ -72,8 +72,35 @@ export function getStatsBadgeMeta({ source = "simulation-fallback", updatedAt = 
 }
 
 const STATS_CACHE_TTL_MS = 60_000;
+const STATS_STORAGE_KEY = "barfc_stats_cache_v1";
 let statsCache = null;
 let statsCacheTs = 0;
+
+function persistStatsLocal(result) {
+  try {
+    globalThis.localStorage?.setItem(STATS_STORAGE_KEY, JSON.stringify(result));
+  } catch {
+    // Ignora quota/modo privado
+  }
+}
+
+function readStatsLocal() {
+  try {
+    const raw = globalThis.localStorage?.getItem(STATS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && isValidStatsPayload(parsed.stats)) {
+      return {
+        stats: parsed.stats,
+        source: parsed.source === "firestore" ? "local-json" : (parsed.source || "local-json"),
+        updatedAt: parsed.updatedAt || parsed.stats.updatedAt || null,
+      };
+    }
+  } catch {
+    // Ignora cache corrompido
+  }
+  return null;
+}
 
 export async function loadStats({ force = false } = {}) {
   if (!force && statsCache && Date.now() - statsCacheTs < STATS_CACHE_TTL_MS) {
@@ -94,6 +121,7 @@ export async function loadStats({ force = false } = {}) {
           const result = { stats: data, source: "firestore", updatedAt: data.updatedAt || null };
           statsCache = result;
           statsCacheTs = Date.now();
+          persistStatsLocal(result);
           return result;
         }
       }
@@ -121,11 +149,20 @@ export async function loadStats({ force = false } = {}) {
         const result = { stats: data, source: "local-json", updatedAt: data.updatedAt || null };
         statsCache = result;
         statsCacheTs = Date.now();
+        persistStatsLocal(result);
         return result;
       }
     }
   } catch {
-    // Segue para fallback do simulador
+    // Segue para último snapshot salvo em localStorage ou fallback do simulador
+  }
+
+  // 2b) Último snapshot válido persistido no navegador (útil em F5 offline / file://)
+  const stored = readStatsLocal();
+  if (stored) {
+    statsCache = stored;
+    statsCacheTs = Date.now();
+    return stored;
   }
 
   // 3) Fallback derivado de simulation.js (não cacheia para tentar recuperar na próxima chamada)

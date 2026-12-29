@@ -250,13 +250,19 @@ export function isUntouchedDefaultStore(store) {
   return Object.values(store.users[0].picksByCompetition || {}).every((p) => !Object.keys(p || {}).length);
 }
 
+export function clonePlain(val) {
+  return typeof globalThis.structuredClone === "function"
+    ? globalThis.structuredClone(val)
+    : JSON.parse(JSON.stringify(val));
+}
+
 export function mergeStores(currentStore, importedStore) {
   if (!importedStore?.users?.length) return currentStore;
   if (isUntouchedDefaultStore(currentStore)) return importedStore;
 
   const mergedUsers = currentStore.users.map((u) => ({
     ...u,
-    picksByCompetition: JSON.parse(JSON.stringify(u.picksByCompetition || {})),
+    picksByCompetition: clonePlain(u.picksByCompetition || {}),
   }));
   let nextActiveId = currentStore.activeUserId;
 
