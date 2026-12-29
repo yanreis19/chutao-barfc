@@ -9,7 +9,9 @@
   <title>BAR FC — Simulador &amp; Bolão Multi-Campeonato</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <style>
     :root {
       --bar-lime: #bbce00;
@@ -240,6 +242,7 @@
       flex-direction: column;
       align-items: stretch;
       gap: 12px;
+      min-height: 112px;
     }
 
     .method-banner {
@@ -617,6 +620,7 @@
       align-items: center;
       gap: 8px;
       padding-top: 10px;
+      min-height: 40px;
       border-top: 1px solid var(--border-subtle);
     }
     .user-bar label {
@@ -948,7 +952,8 @@
       border: 0;
       background: transparent;
       color: var(--text-secondary);
-      width: 22px;
+      width: 26px;
+      min-width: 26px;
       height: 34px;
       font-size: 0.9rem;
       font-weight: 800;
@@ -1337,6 +1342,12 @@
       background: var(--surface-alt);
       color: var(--text-muted);
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #main-content {
+      min-height: 620px;
     }
     .stats-badge .stats-dot {
       width: 7px;
