@@ -271,7 +271,11 @@ function extractGeV2Block(html, blockName) {
 }
 
 async function fetchGeV2Snapshot(pageUrl, resolveTeamId, logger, { faseSlug = null } = {}) {
-  const res = await fetch(pageUrl, {
+  const parsedUrl = new URL(pageUrl);
+  if (parsedUrl.protocol !== "https:") {
+    throw new Error(`URL insegura para ge.globo v2 (esperado https://): ${pageUrl}`);
+  }
+  const res = await fetch(parsedUrl.toString(), {
     headers: {
       "User-Agent": DEFAULT_HEADERS["User-Agent"],
       Accept: "text/html,application/xhtml+xml",
@@ -917,10 +921,17 @@ function parseCliArgs(argv) {
   return opts;
 }
 
-function comparableSnapshot(doc) {
+export function comparableSnapshot(doc) {
   if (!doc) return null;
-  const { updatedAt, ...rest } = doc;
+  const { updatedAt, competitionId, ...rest } = doc;
   return JSON.stringify(rest);
+}
+
+function writeJsonAtomic(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  fs.renameSync(tmpPath, filePath);
 }
 
 export function patchCompetitionMatchesFromGe(comp, roundMatches = [], currentRound = null) {
@@ -946,10 +957,10 @@ export function patchCompetitionMatchesFromGe(comp, roundMatches = [], currentRo
       ensureClone();
       next.date = hit.dataRealizacao;
     }
-    const hasValidScores = hit.homeScore != null && hit.awayScore != null && Number.isFinite(Number(hit.homeScore)) && Number.isFinite(Number(hit.awayScore));
+    const hg = Number(hit.homeScore);
+    const ag = Number(hit.awayScore);
+    const hasValidScores = hit.homeScore != null && hit.awayScore != null && Number.isInteger(hg) && Number.isInteger(ag) && hg >= 0 && ag >= 0;
     if (hasValidScores && (hit.status === "LIVE" || hit.status === "FINISHED")) {
-      const hg = Number(hit.homeScore);
-      const ag = Number(hit.awayScore);
       if (m.score?.regular?.home !== hg || m.score?.regular?.away !== ag) {
         ensureClone();
         next.score.regular = { home: hg, away: ag };
@@ -1067,9 +1078,7 @@ async function main() {
     if (compPatched.changed) {
       effectiveComp = compPatched.updatedComp;
       if (!opts.dryRun) {
-        const compTmp = `${compCfg.compPath}.tmp`;
-        fs.writeFileSync(compTmp, `${JSON.stringify(effectiveComp, null, 2)}\n`, "utf8");
-        fs.renameSync(compTmp, compCfg.compPath);
+        writeJsonAtomic(compCfg.compPath, effectiveComp);
         console.log(`[OK] ${path.relative(ROOT_DIR, compCfg.compPath)} atualizado (${compPatched.patchedCount} jogo(s), rodada ${effectiveComp.currentRound}).`);
       } else {
         console.log(`[DRY-RUN] Patch previsto em ${path.relative(ROOT_DIR, compCfg.compPath)}: ${compPatched.patchedCount} jogo(s).`);
@@ -1130,10 +1139,7 @@ async function main() {
   }
 
   // Escrita atômica local para evitar JSON truncado se o processo for interrompido
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  const tmpPath = `${outPath}.tmp`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(finalDoc, null, 2)}\n`, "utf8");
-  fs.renameSync(tmpPath, outPath);
+  writeJsonAtomic(outPath, finalDoc);
   console.log(`[OK] Snapshot salvo em ${path.relative(ROOT_DIR, outPath)} (${clubCount} clubes, source=${payload.source}, rodada=${payload.round}).`);
 
   try {
