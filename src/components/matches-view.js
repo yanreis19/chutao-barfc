@@ -216,8 +216,7 @@ export function renderMatchesView({
       <div class="match-row ${active} ${stateClass} ${draftFocus}${clubTone}" data-id="${esc(m.id)}" style="--home-color:${homeColor};--away-color:${awayColor}">
         <div class="match-grid">
           <div class="side home">
-            <span>${esc(h.name)}</span>
-            ${posH}
+            <span class="team-name-wrap"><span>${esc(h.name)}</span>${posH}</span>
             ${renderTeamLogo(h, "md")}
           </div>
           <div class="score-box">
@@ -235,8 +234,7 @@ export function renderMatchesView({
           </div>
           <div class="side away">
             ${renderTeamLogo(a, "md")}
-            ${posA}
-            <span>${esc(a.name)}</span>
+            <span class="team-name-wrap">${posA}<span>${esc(a.name)}</span></span>
           </div>
         </div>
         <div class="match-meta">
