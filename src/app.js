@@ -371,6 +371,7 @@ const state = {
   tvGroupSnapshot: null,
   evoMode: "position",
   probChartMode: "title",
+  heroMatchId: null,
   radarHomeId: null,
   radarAwayId: null,
 };
@@ -455,6 +456,7 @@ function buildLiveSnapshot(extra = {}) {
     tvGroupSnapshot: state.tvGroupSnapshot,
     evoMode: state.evoMode,
     probChartMode: state.probChartMode,
+    heroMatchId: state.heroMatchId,
     radarHomeId: state.radarHomeId,
     radarAwayId: state.radarAwayId,
     theme,
@@ -499,6 +501,8 @@ function applyTvAttributes() {
   if (tvBtn) tvBtn.classList.toggle("btn-primary", state.tvBarOpen || state.tvMode);
   const exitPreviewBtn = document.getElementById("btn-exit-tv-preview");
   if (exitPreviewBtn) exitPreviewBtn.hidden = !(state.tvMode && !isStandaloneTvTab);
+  const shortcutsHint = document.getElementById("tv-shortcuts-hint");
+  if (shortcutsHint) shortcutsHint.hidden = !(state.tvMode && isStandaloneTvTab);
   const sceneBtns = document.getElementById("tv-scene-buttons");
   if (sceneBtns?.querySelectorAll) {
     sceneBtns.querySelectorAll(".filter-pill[data-scene]").forEach((p) => {
@@ -516,6 +520,11 @@ function setTvScene(scene, { broadcast = true } = {}) {
   state.tvScene = s;
   if (SCENE_TO_TAB[s]) {
     state.rankingTab = s === "3" && state.tvGroupSource !== "studio" ? "groups" : SCENE_TO_TAB[s];
+  }
+  if (isStandaloneTvTab && typeof history !== "undefined" && typeof location !== "undefined") {
+    const qs = new URLSearchParams(location.search);
+    qs.set("scene", s);
+    try { history.replaceState(null, "", `${location.pathname}?${qs.toString()}${location.hash || ""}`); } catch { /* noop */ }
   }
   const apply = () => {
     applyTvAttributes();
@@ -550,7 +559,7 @@ function applyRemoteSnapshot(msg) {
       if (msg.tvGroupSnapshot !== undefined) state.tvGroupSnapshot = msg.tvGroupSnapshot;
       if (msg.zonePreset !== undefined) state.zonePreset = msg.zonePreset;
       if (msg.rankingScope) state.rankingScope = msg.rankingScope;
-      if (msg.rankingTab) state.rankingTab = msg.rankingTab;
+      if (!isStandaloneTvTab && msg.rankingTab) state.rankingTab = msg.rankingTab;
       if (msg.matchFilter) state.matchFilter = msg.matchFilter;
       if (msg.h2hUserAId !== undefined) state.h2hUserAId = msg.h2hUserAId;
       if (msg.h2hUserBId !== undefined) state.h2hUserBId = msg.h2hUserBId;
@@ -562,9 +571,10 @@ function applyRemoteSnapshot(msg) {
       if (msg.tvScale === "lg" || msg.tvScale === "normal") state.tvScale = msg.tvScale;
       if (msg.evoMode) state.evoMode = msg.evoMode;
       if (msg.probChartMode) state.probChartMode = msg.probChartMode;
+      if (msg.heroMatchId !== undefined) state.heroMatchId = msg.heroMatchId;
       if (msg.radarHomeId !== undefined) state.radarHomeId = msg.radarHomeId;
       if (msg.radarAwayId !== undefined) state.radarAwayId = msg.radarAwayId;
-      if (msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
+      if (!isStandaloneTvTab && msg.tvScene !== undefined) state.tvScene = String(msg.tvScene);
       if (msg.theme && document.documentElement?.setAttribute) {
         document.documentElement.setAttribute("data-theme", msg.theme === "light" ? "light" : "dark");
       }
@@ -844,7 +854,9 @@ function renderAnalyticsPanel(comp, picks) {
 
   const { table: officialTable } = getOfficialStandings("all");
   const officialPosById = Object.fromEntries(officialTable.map((t, i) => [t.id, i + 1]));
-  const featured = pickFeaturedRoundMatch(comp, state.activeRound, officialPosById);
+  const roundMatches = (comp.matches || []).filter((m) => m.round === state.activeRound && m.home && m.away);
+  const featured = roundMatches.find((m) => m.id === state.heroMatchId)
+    || pickFeaturedRoundMatch(comp, state.activeRound, officialPosById);
   const ids = comp.teamIds || [];
   if (!state.radarHomeId || !ids.includes(state.radarHomeId)) state.radarHomeId = featured?.home || ids[0] || "";
   if (!state.radarAwayId || !ids.includes(state.radarAwayId)) state.radarAwayId = featured?.away || ids[1] || ids[0] || "";
@@ -874,6 +886,13 @@ function renderAnalyticsPanel(comp, picks) {
     heroChips.push(`Posse: ${fHomeStats.possessionPct}% × ${fAwayStats.possessionPct}%`);
   }
   const heroExtraHtml = heroChips.length ? `<span>${esc(heroChips.join(" • "))}</span>` : "";
+  const heroMatchOpts = roundMatches.length > 1
+    ? `<select id="hero-match-select" class="hero-match-select" aria-label="Escolher jogo da rodada">${roundMatches.map((m) => {
+        const hm = state.teamsById[m.home]?.name || m.home;
+        const am = state.teamsById[m.away]?.name || m.away;
+        return `<option value="${esc(m.id)}" ${m.id === featured?.id ? "selected" : ""}>${esc(hm)} × ${esc(am)}</option>`;
+      }).join("")}</select>`
+    : "";
   const heroHtml = featured && fHome && fAway ? `
     <div class="hero-duel" style="--home-color:${resolveBroadcastClubColor(fHome.color, isDark)};--away-color:${resolveBroadcastClubColor(fAway.color, isDark, "#38bdf8")}">
       <span class="hero-kicker">🔥 Duelo da ${state.activeRound}ª Rodada</span>
@@ -885,6 +904,7 @@ function renderAnalyticsPanel(comp, picks) {
       <div class="hero-meta">
         <span>${esc(featured.dateLabel || "")}</span>
         ${heroExtraHtml}
+        ${heroMatchOpts}
         <button type="button" class="filter-pill hero-btn" id="btn-hero-radar" data-home="${esc(fHome.id)}" data-away="${esc(fAway.id)}">🎯 Comparar no Radar</button>
       </div>
     </div>
@@ -1068,6 +1088,40 @@ function renderDraftPanel() {
   });
 }
 
+function renderTvTicker() {
+  const el = document.getElementById("tv-ticker");
+  if (!el) return;
+  const show = Boolean(state.tvMode && ["1", "3"].includes(String(state.tvScene)));
+  if (!show) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const comp = getActiveCompetition();
+  const picks = getActivePicks();
+  const roundMatches = (comp?.matches || []).filter((m) => m.round === state.activeRound && m.home && m.away);
+  if (!roundMatches.length) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const items = roundMatches.map((m) => {
+    const h = state.teamsById[m.home] || { id: m.home, name: m.home };
+    const a = state.teamsById[m.away] || { id: m.away, name: m.away };
+    const s = getMatchScore(m, picks);
+    const hasScore = s.home !== "" && s.away !== "";
+    const scoreTxt = hasScore ? `${s.home}×${s.away}` : "×";
+    const status = m.status === "LIVE"
+      ? `<span class="tv-tk-badge live">AO VIVO</span>`
+      : m.status === "FINISHED"
+        ? `<span class="tv-tk-badge">FINAL</span>`
+        : "";
+    return `<span class="tv-tk-item">${renderTeamLogo(h, "sm")}<strong>${esc(h.id)}</strong><span class="tv-tk-score">${esc(scoreTxt)}</span><strong>${esc(a.id)}</strong>${renderTeamLogo(a, "sm")}${status}</span>`;
+  }).join("");
+  el.innerHTML = `<div class="tv-tk-label">${esc(comp.name)} • R${esc(state.activeRound)}</div><div class="tv-tk-viewport"><div class="tv-tk-track">${items}${items}</div></div>`;
+  el.hidden = false;
+}
+
 function renderAll() {
   syncDraftActiveUser();
   renderCompetitionSelect();
@@ -1077,6 +1131,7 @@ function renderAll() {
   renderDraftPanel();
   renderMatches();
   renderStandings();
+  renderTvTicker();
   broadcastLiveState();
 }
 
@@ -1097,6 +1152,7 @@ function resetDraft() {
 
 function setActiveRound(round) {
   state.activeRound = round;
+  state.heroMatchId = null;
   state.userChangedRound = true;
   resetDraft();
   renderAll();
@@ -1157,6 +1213,7 @@ function setActiveCompetition(compId) {
   state.zonePreset = comp.rules?.defaultZonePreset || null;
   state.clubFilter = null;
   state.clubPage = 1;
+  state.heroMatchId = null;
   state.probs = null;
   state.userChangedRound = false;
   syncActiveStatsFromCache(comp);
@@ -1974,9 +2031,20 @@ document.getElementById("analytics-panel").addEventListener("click", (e) => {
 });
 
 document.getElementById("analytics-panel").addEventListener("change", (e) => {
-  if (e.target.id === "radar-home-select") state.radarHomeId = e.target.value;
-  else if (e.target.id === "radar-away-select") state.radarAwayId = e.target.value;
-  else return;
+  if (e.target.id === "hero-match-select") {
+    const comp = getActiveCompetition();
+    const picked = (comp?.matches || []).find((m) => m.id === e.target.value);
+    if (!picked) return;
+    state.heroMatchId = picked.id;
+    state.radarHomeId = picked.home;
+    state.radarAwayId = picked.away;
+  } else if (e.target.id === "radar-home-select") {
+    state.radarHomeId = e.target.value;
+  } else if (e.target.id === "radar-away-select") {
+    state.radarAwayId = e.target.value;
+  } else {
+    return;
+  }
   renderUserBarAndRanking();
   broadcastLiveState();
 });
@@ -2720,4 +2788,26 @@ if (state.tvMode && liveChannel) {
   if (groupState.pendingInviteCode) {
     resolvePendingInvite(groupState.pendingInviteCode, { openModal: true });
   }
+}
+
+// Spotlight sutil nos cards (.hero-duel, .highlight-card, .ko-tie-card) — 1 listener delegado, só desktop hover.
+if (
+  typeof document !== "undefined" &&
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(hover: hover) and (prefers-reduced-motion: no-preference)").matches
+) {
+  let spotRaf = 0;
+  document.addEventListener("pointermove", (e) => {
+    if (state.tvMode) return;
+    const card = e.target?.closest?.(".hero-duel, .highlight-card, .ko-tie-card");
+    if (!card) return;
+    const { clientX, clientY } = e;
+    if (spotRaf) return;
+    spotRaf = requestAnimationFrame(() => {
+      spotRaf = 0;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${clientX - rect.left}px`);
+      card.style.setProperty("--my", `${clientY - rect.top}px`);
+    });
+  }, { passive: true });
 }

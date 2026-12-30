@@ -2433,3 +2433,319 @@ html[data-tv="true"] .group-save-footer {
   font-size: 0.66rem;
   color: var(--text-muted);
 }
+
+/* =====================================================================
+ * Polimento visual enxuto (Lote 1 + Lote 2) — CSS puro, zero WebGL
+ * ===================================================================== */
+
+/* 1) Grão e Brilho (glow ambiente visível em ::before + grão fino em ::after) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(60rem 30rem at 12% -6%, rgba(187, 206, 0, 0.13), transparent 62%),
+    radial-gradient(50rem 28rem at 92% 2%, rgba(56, 189, 248, 0.11), transparent 60%),
+    radial-gradient(45rem 26rem at 50% 108%, rgba(187, 206, 0, 0.08), transparent 65%);
+}
+[data-theme="dark"] body::before {
+  background-image:
+    radial-gradient(60rem 30rem at 12% -6%, rgba(187, 206, 0, 0.18), transparent 62%),
+    radial-gradient(50rem 28rem at 92% 2%, rgba(56, 189, 248, 0.15), transparent 60%),
+    radial-gradient(45rem 26rem at 50% 108%, rgba(187, 206, 0, 0.10), transparent 65%);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+[data-theme="dark"] body::after {
+  opacity: 0.16;
+}
+html[data-tv="true"][data-bg="transparent"] body::before,
+html[data-tv="true"][data-bg="transparent"] body::after,
+html[data-tv="true"][data-bg="chroma"] body::before,
+html[data-tv="true"][data-bg="chroma"] body::after {
+  display: none;
+}
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+/* 2) Botão Brilho na Borda (shimmer mais nítido no hover/focus, zero loop) */
+.btn-primary,
+#btn-sim-season {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.22s ease;
+}
+.btn-primary::after,
+#btn-sim-season::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 12%,
+    rgba(255, 255, 255, 0.68) 46%,
+    rgba(255, 255, 255, 0.22) 56%,
+    transparent 84%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+}
+#btn-sim-season::after {
+  background: linear-gradient(
+    115deg,
+    transparent 14%,
+    rgba(187, 206, 0, 0.42) 48%,
+    rgba(255, 255, 255, 0.2) 58%,
+    transparent 84%
+  );
+}
+.btn-primary:hover::after,
+.btn-primary:focus-visible::after,
+#btn-sim-season:hover::after,
+#btn-sim-season:focus-visible::after {
+  transform: translateX(130%);
+}
+.btn-primary:hover,
+#btn-sim-season:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px rgba(187, 206, 0, 0.55), 0 8px 24px rgba(187, 206, 0, 0.34);
+}
+.btn-primary:active,
+#btn-sim-season:active {
+  transform: scale(0.95);
+}
+
+/* 3) Barra Pílula Elástica (pop elástico visível ao ativar aba/filtro) */
+@keyframes pillPop {
+  0% { transform: scale(0.91); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.filter-pill {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.18s ease,
+    transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.22s ease;
+}
+.filter-pill:active {
+  transform: scale(0.92);
+}
+.filter-pill.active {
+  animation: pillPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 0 1px rgba(187, 206, 0, 0.42), 0 4px 14px rgba(187, 206, 0, 0.34);
+}
+
+/* 4) Cards com Holofote (spotlight sutil via --mx / --my no desktop) */
+@media (hover: hover) {
+  html:not([data-tv="true"]) .hero-duel,
+  html:not([data-tv="true"]) .highlight-card,
+  html:not([data-tv="true"]) .ko-tie-card {
+    position: relative;
+    overflow: hidden;
+  }
+  html:not([data-tv="true"]) .hero-duel::before,
+  html:not([data-tv="true"]) .highlight-card::before,
+  html:not([data-tv="true"]) .ko-tie-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(187, 206, 0, 0.14),
+      transparent 65%
+    );
+    transition: opacity 0.25s ease;
+  }
+  html:not([data-tv="true"]) .hero-duel:hover::before,
+  html:not([data-tv="true"]) .highlight-card:hover::before,
+  html:not([data-tv="true"]) .ko-tie-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* 5) Faixa Rolante Infinita (Ticker de jogos exclusivo do Modo TV) */
+.tv-ticker,
+.tv-ticker[hidden] {
+  display: none !important;
+}
+@keyframes tvTickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+html[data-tv="true"] .tv-ticker:not([hidden]) {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: 40px;
+  display: flex !important;
+  align-items: center;
+  background: rgba(10, 18, 22, 0.94);
+  border-top: 2px solid var(--bar-lime);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  font-size: 0.82rem;
+  color: #f1f5f9;
+}
+.tv-tk-label {
+  flex: 0 0 auto;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--bar-lime);
+  color: #132025;
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.tv-tk-viewport {
+  flex: 1 1 auto;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.tv-tk-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-left: 28px;
+  white-space: nowrap;
+  animation: tvTickerScroll 28s linear infinite;
+  will-change: transform;
+}
+.tv-tk-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.tv-tk-score {
+  font-weight: 800;
+  color: var(--bar-lime);
+}
+.tv-tk-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+.tv-tk-badge.live {
+  background: #ef4444;
+  color: #fff;
+}
+html[data-tv="true"][data-scene="1"] .container,
+html[data-tv="true"][data-scene="3"] .container {
+  padding-bottom: 52px;
+}
+
+/* Indicador discreto de atalhos no Modo TV (oculto em overlay transparente/chroma) */
+.tv-shortcuts-hint,
+.tv-shortcuts-hint[hidden] {
+  display: none !important;
+}
+html[data-tv="true"] .tv-shortcuts-hint:not([hidden]) {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 45;
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 18, 22, 0.78);
+  color: #e2e8f0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+html[data-tv="true"] .tv-shortcuts-hint:hover {
+  opacity: 1;
+}
+.tv-shortcuts-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(187, 206, 0, 0.2);
+  border: 1px solid rgba(187, 206, 0, 0.45);
+  color: var(--bar-lime);
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+html[data-tv="true"][data-bg="transparent"] .tv-shortcuts-hint,
+html[data-tv="true"][data-bg="chroma"] .tv-shortcuts-hint {
+  display: none !important;
+}
+
+.hero-match-select {
+  height: 28px;
+  max-width: 240px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-tv="true"] .hero-match-select {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    background-image: none;
+  }
+  .btn-primary::after,
+  #btn-sim-season::after,
+  .hero-duel::before,
+  .highlight-card::before,
+  .ko-tie-card::before {
+    display: none !important;
+  }
+  .btn-primary,
+  #btn-sim-season,
+  .filter-pill {
+    transition: none !important;
+  }
+  .filter-pill.active,
+  .tv-tk-track {
+    animation: none !important;
+  }
+}
