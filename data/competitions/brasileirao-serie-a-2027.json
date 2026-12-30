@@ -6,8 +6,8 @@
   "type": "league",
   "category": "men",
   "status": "upcoming",
-  "updatedAt": "2026-12-20T10:17:35-03:00",
-  "source": "tabela-basica-cbf-2027",
+  "updatedAt": "2026-12-30T11:18:03.723Z",
+  "source": "espn",
   "currentStageId": "regular",
   "currentRound": 1,
   "teamIds": [
@@ -377,9 +377,9 @@
       "home": "FLU",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Estadio do Maracana, Rio de Janeiro",
       "score": {
         "regular": {
           "home": null,
@@ -399,9 +399,9 @@
       "home": "VAS",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Estádio São Januário, Rio de Janeiro",
       "score": {
         "regular": {
           "home": null,
@@ -421,9 +421,9 @@
       "home": "PAL",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Allianz Parque, Sao Paulo",
       "score": {
         "regular": {
           "home": null,
@@ -443,9 +443,9 @@
       "home": "SAO",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Estádio Cícero Pompeu de Toledo, Sao Paulo",
       "score": {
         "regular": {
           "home": null,
@@ -465,9 +465,9 @@
       "home": "NOV",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Estádio Dr. Jorge Ismael de Biasi, Novo Horizonte",
       "score": {
         "regular": {
           "home": null,
@@ -487,9 +487,9 @@
       "home": "CAM",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Arena MRV, Belo Horizonte",
       "score": {
         "regular": {
           "home": null,
@@ -509,9 +509,9 @@
       "home": "GRE",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Arena do Grêmio, Porto Alegre",
       "score": {
         "regular": {
           "home": null,
@@ -531,9 +531,9 @@
       "home": "CAP",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Arena da Baixada, Curitiba",
       "score": {
         "regular": {
           "home": null,
@@ -553,9 +553,9 @@
       "home": "VIT",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Estadio Manoel Barradas, Salvador",
       "score": {
         "regular": {
           "home": null,
@@ -575,9 +575,9 @@
       "home": "VNO",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
+      "date": "2027-01-27T20:00Z",
       "dateLabel": "27/01 ou 28/01",
-      "venue": "",
+      "venue": "Estádio Onésio Brasileiro Alvarenga, Goiãnia",
       "score": {
         "regular": {
           "home": null,
