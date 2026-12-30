@@ -923,6 +923,68 @@ function comparableSnapshot(doc) {
   return JSON.stringify(rest);
 }
 
+export function patchCompetitionMatchesFromGe(comp, roundMatches = [], currentRound = null) {
+  if (!comp || !Array.isArray(comp.matches) || !Array.isArray(roundMatches) || !roundMatches.length) {
+    return { updatedComp: comp, patchedCount: 0, changed: false };
+  }
+  const byKey = new Map();
+  for (const rm of roundMatches) {
+    if (!rm?.home || !rm?.away) continue;
+    byKey.set(`${rm.round || ""}-${rm.home}-${rm.away}`, rm);
+    byKey.set(`${rm.home}-${rm.away}`, rm);
+  }
+
+  let patchedCount = 0;
+  let changed = false;
+  const nextMatches = comp.matches.map((m) => {
+    const hit = byKey.get(`${m.round || ""}-${m.home}-${m.away}`) || byKey.get(`${m.home}-${m.away}`);
+    if (!hit) return m;
+    let next = m;
+    const ensureClone = () => { if (next === m) next = { ...m, score: { ...(m.score || {}), regular: { ...(m.score?.regular || { home: null, away: null }) } } }; };
+
+    if (hit.dataRealizacao && hit.dataRealizacao !== m.date && Number.isFinite(Date.parse(hit.dataRealizacao))) {
+      ensureClone();
+      next.date = hit.dataRealizacao;
+    }
+    const hasValidScores = hit.homeScore != null && hit.awayScore != null && Number.isFinite(Number(hit.homeScore)) && Number.isFinite(Number(hit.awayScore));
+    if (hasValidScores && (hit.status === "LIVE" || hit.status === "FINISHED")) {
+      const hg = Number(hit.homeScore);
+      const ag = Number(hit.awayScore);
+      if (m.score?.regular?.home !== hg || m.score?.regular?.away !== ag) {
+        ensureClone();
+        next.score.regular = { home: hg, away: ag };
+      }
+      if (m.status !== hit.status && !(m.status === "FINISHED" && hit.status !== "FINISHED")) {
+        ensureClone();
+        next.status = hit.status;
+      }
+    }
+    if (next !== m) {
+      patchedCount++;
+      changed = true;
+    }
+    return next;
+  });
+
+  const nextRound = Number.isFinite(Number(currentRound)) && Number(currentRound) > 0
+    ? Number(currentRound)
+    : comp.currentRound;
+  const roundChanged = nextRound !== comp.currentRound;
+  if (roundChanged) changed = true;
+
+  if (!changed) return { updatedComp: comp, patchedCount: 0, changed: false };
+  return {
+    updatedComp: {
+      ...comp,
+      currentRound: nextRound,
+      updatedAt: new Date().toISOString(),
+      matches: nextMatches,
+    },
+    patchedCount,
+    changed: true,
+  };
+}
+
 async function main() {
   loadEnvFile();
   const opts = parseCliArgs(process.argv.slice(2));
@@ -998,7 +1060,22 @@ async function main() {
     }
   }
 
-  const effectiveComp = targetSeason === compSeason ? comp : { ...comp, season: targetSeason, matches: [] };
+  let effectiveComp = targetSeason === compSeason ? comp : { ...comp, season: targetSeason, matches: [] };
+  let compPatched = { patchedCount: 0, changed: false };
+  if (targetSeason === compSeason && syncCfg.gePageUrl && geSnapshot?.roundMatches?.length) {
+    compPatched = patchCompetitionMatchesFromGe(comp, geSnapshot.roundMatches, geSnapshot.round);
+    if (compPatched.changed) {
+      effectiveComp = compPatched.updatedComp;
+      if (!opts.dryRun) {
+        const compTmp = `${compCfg.compPath}.tmp`;
+        fs.writeFileSync(compTmp, `${JSON.stringify(effectiveComp, null, 2)}\n`, "utf8");
+        fs.renameSync(compTmp, compCfg.compPath);
+        console.log(`[OK] ${path.relative(ROOT_DIR, compCfg.compPath)} atualizado (${compPatched.patchedCount} jogo(s), rodada ${effectiveComp.currentRound}).`);
+      } else {
+        console.log(`[DRY-RUN] Patch previsto em ${path.relative(ROOT_DIR, compCfg.compPath)}: ${compPatched.patchedCount} jogo(s).`);
+      }
+    }
+  }
   const effectiveSource = sourcesUsed.length ? `derived-local+${sourcesUsed.join("+")}` : "derived-local";
   const payload = buildStatsPayload({
     competition: effectiveComp,

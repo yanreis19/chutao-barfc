@@ -1,4 +1,4 @@
-name: Atualizar dados do Brasileirão
+name: Atualizar dados (Brasileirão + Baianão)
 
 on:
   schedule:
@@ -25,16 +25,26 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Sincronizar dados das competições
+      - name: Sincronizar jogos do Brasileirão
         id: sync
+        continue-on-error: true
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           SEASON: ${{ github.event.inputs.season || vars.BRASILEIRAO_SEASON }}
         run: node scripts/sync-brasileirao.mjs
 
-      - name: Atualizar estatísticas (data/stats.json)
-        run: node scripts/sync-stats.mjs
+      - name: Atualizar estatísticas do Brasileirão (JSON + Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/sync-stats.mjs --comp=brasileirao-serie-a-2027
+
+      - name: Atualizar jogos e estatísticas do Baianão (JSON + Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/sync-stats.mjs --comp=baianao-2027
 
       - name: Validar dados e simulador
         run: npm run check
