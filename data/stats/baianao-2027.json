@@ -1,0 +1,293 @@
+{
+  "competitionId": "baianao-2027",
+  "updatedAt": "2026-12-30T04:20:05.859Z",
+  "season": 2027,
+  "source": "derived-local+ge-globo-v2",
+  "round": 1,
+  "lockedMatchIds": [],
+  "clubs": {
+    "BAH": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "VIT": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "FFC": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "FLF": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "GAL": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "JCP": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "JEQ": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "JUA": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "PSC": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    },
+    "SSA": {
+      "played": 0,
+      "cleanSheets": 0,
+      "btts": 0,
+      "home": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "away": {
+        "j": 0,
+        "gf": 0,
+        "ga": 0
+      },
+      "last5": []
+    }
+  },
+  "h2h": {},
+  "standings": [
+    {
+      "teamId": "BAH",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "FFC",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "FLF",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "GAL",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "JCP",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "JEQ",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "JUA",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "PSC",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "SSA",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    },
+    {
+      "teamId": "VIT",
+      "pos": 1,
+      "pts": 0,
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0,
+      "sg": 0
+    }
+  ]
+}

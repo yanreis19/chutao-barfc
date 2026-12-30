@@ -7,7 +7,19 @@
       "name": "Brasileirão Série A",
       "season": 2027,
       "type": "league",
-      "status": "upcoming"
+      "status": "upcoming",
+      "statsFile": "data/stats.json",
+      "firestoreStatsDoc": "public_data/brasileirao_stats"
+    },
+    {
+      "id": "baianao-2027",
+      "file": "data/competitions/baianao-2027.json",
+      "name": "Campeonato Baiano",
+      "season": 2027,
+      "type": "league_knockout",
+      "status": "upcoming",
+      "statsFile": "data/stats/baianao-2027.json",
+      "firestoreStatsDoc": "public_data/baianao_2027_stats"
     }
   ]
 }

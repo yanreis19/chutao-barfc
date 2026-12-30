@@ -8,3 +8,4 @@ firestore.rules.local
 !.env.example
 *service-account*.json
 firebase-admin*.json
+.backups/

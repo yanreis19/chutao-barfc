@@ -2,6 +2,7 @@ import { DEFAULT_SCORING, esc, resolveBroadcastClubColor } from "./domain/utils.
 import {
   isMatchLocked,
   getActiveZones,
+  getRelegationLabel,
   resolveCompetitionTeams,
   computeStandings,
 } from "./domain/league.js";
@@ -41,7 +42,7 @@ import {
   publishCloudStore,
   cancelPendingPublish,
 } from "./services/cloud-sync.js";
-import { loadStats, getStatsBadgeMeta } from "./services/stats-adapter.js";
+import { loadStats, getStatsBadgeMeta, resolveStatsTarget } from "./services/stats-adapter.js";
 import {
   normalizeInviteCode,
   createGroup,
@@ -354,6 +355,9 @@ const state = {
   probs: null,
   stats: null,
   statsMeta: { source: "simulation-fallback", updatedAt: null },
+  statsByCompId: {},
+  statsMetaByCompId: {},
+  compIndexMetaById: {},
   userChangedRound: false,
   store: initialStore,
   restoredFromLink,
@@ -890,8 +894,9 @@ function renderAnalyticsPanel(comp, picks) {
     .map((id) => `<option value="${esc(id)}" ${id === selId ? "selected" : ""}>${esc(state.teamsById[id]?.name || id)}</option>`)
     .join("");
 
+  const relLabel = getRelegationLabel(comp, ids.length);
   const pMode = state.probChartMode || "title";
-  const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
+  const pLabel = pMode === "z4" ? `Risco de ${relLabel}` : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
 
   const finishedCount = (comp.matches || []).filter((m) => m.status === "FINISHED").length;
   const simPicksCount = Object.values(picks || {}).filter((p) => p && p.home !== "" && p.away !== "").length;
@@ -927,7 +932,7 @@ function renderAnalyticsPanel(comp, picks) {
           <div class="chart-mode-pills" id="prob-mode-pills" role="group" aria-label="Métrica de probabilidade">
             <button type="button" class="filter-pill ${pMode === "title" ? "active" : ""}" data-prob-mode="title">Título</button>
             <button type="button" class="filter-pill ${pMode === "lib" ? "active" : ""}" data-prob-mode="lib">${esc(state.zonePreset || "G-6")}</button>
-            <button type="button" class="filter-pill ${pMode === "z4" ? "active" : ""}" data-prob-mode="z4">Z-4</button>
+            <button type="button" class="filter-pill ${pMode === "z4" ? "active" : ""}" data-prob-mode="z4">${esc(relLabel)}</button>
           </div>
         </div>
         <div id="echarts-probs-canvas" class="echarts-box"></div>
@@ -992,6 +997,8 @@ function renderStandings() {
       activeRound: state.activeRound,
       simulatedRoundMatches,
       standingsMode: state.standingsMode,
+      teamsById: state.teamsById,
+      picks,
     });
   });
 }
@@ -1095,6 +1102,51 @@ function setActiveRound(round) {
   renderAll();
 }
 
+function getCompetitionStatsMeta(comp = getActiveCompetition()) {
+  const id = comp?.id || state.activeCompetitionId;
+  return state.compIndexMetaById[id] || comp || { id };
+}
+
+function syncActiveStatsFromCache(comp = getActiveCompetition()) {
+  const id = comp?.id || state.activeCompetitionId;
+  state.stats = state.statsByCompId[id] ?? null;
+  state.statsMeta = state.statsMetaByCompId[id] || { source: "simulation-fallback", updatedAt: null };
+}
+
+let statsLoadSeq = 0;
+
+async function refreshActiveCompStats({ force = false } = {}) {
+  const comp = getActiveCompetition();
+  if (!comp) return;
+  const seq = ++statsLoadSeq;
+  const targetMeta = getCompetitionStatsMeta(comp);
+  const compId = comp.id;
+  const prevStats = state.statsByCompId[compId] ?? null;
+  updateStatsBadge({ loading: true });
+  const statsResult = await loadStats({
+    force,
+    competitionId: compId,
+    statsFile: targetMeta.statsFile || null,
+    firestoreStatsDoc: targetMeta.firestoreStatsDoc || null,
+  });
+  if (statsResult.stats || !state.statsByCompId[compId]) {
+    state.statsByCompId[compId] = statsResult.stats;
+    state.statsMetaByCompId[compId] = {
+      source: statsResult.source,
+      updatedAt: statsResult.updatedAt,
+      docPath: statsResult.docPath,
+      statsFile: statsResult.statsFile,
+    };
+  }
+  if (seq !== statsLoadSeq || state.activeCompetitionId !== compId) return;
+  syncActiveStatsFromCache(comp);
+  updateStatsBadge();
+  if (state.stats !== prevStats) {
+    state.probs = null;
+    renderAll();
+  }
+}
+
 function setActiveCompetition(compId) {
   const comp = state.competitions.find((c) => c.id === compId);
   if (!comp) return;
@@ -1107,9 +1159,14 @@ function setActiveCompetition(compId) {
   state.clubPage = 1;
   state.probs = null;
   state.userChangedRound = false;
+  syncActiveStatsFromCache(comp);
   resetDraft();
   persistStore(state.store, { silent: true });
+  updateStatsBadge();
   renderAll();
+  if (typeof fetch === "function") {
+    refreshActiveCompStats({ force: false }).catch(() => {});
+  }
 }
 
 function fillActiveRound(fn) {
@@ -1151,7 +1208,7 @@ function refreshMonteCarlo() {
     const comp = getActiveCompetition();
     const picks = getActivePicks();
     const zones = getActiveZones(comp, state.zonePreset);
-    state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
+    state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById, externalStats: state.stats });
     syncMonteCarloBtn();
     renderStandings();
     broadcastLiveState();
@@ -1544,10 +1601,13 @@ function updateStatsBadge({ loading = false } = {}) {
   const badge = document.getElementById("stats-source-badge");
   if (!badge) return;
   badge.hidden = Boolean(state.tvMode);
+  const target = resolveStatsTarget(getCompetitionStatsMeta());
   const meta = getStatsBadgeMeta({
     source: state.statsMeta?.source,
     updatedAt: state.statsMeta?.updatedAt,
     loading,
+    docPath: state.statsMeta?.docPath || target.docPath,
+    statsFile: state.statsMeta?.statsFile || target.statsFile,
   });
   badge.className = `stats-badge ${meta.cls}`;
   badge.title = meta.title;
@@ -1569,31 +1629,48 @@ async function loadExternalData({ forceStats = false } = {}) {
   updateStatsBadge({ loading: true });
   try {
     const ts = Date.now();
+    const requestedCompId = state.activeCompetitionId;
+    const activeTargetMeta = getCompetitionStatsMeta();
     const [teamsRes, idxRes, statsResult] = await Promise.all([
       fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
       fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
-      loadStats({ force: forceStats }),
+      loadStats({
+        force: forceStats,
+        competitionId: requestedCompId,
+        statsFile: activeTargetMeta.statsFile || null,
+        firestoreStatsDoc: activeTargetMeta.firestoreStatsDoc || null,
+      }),
     ]);
     if (seq !== loadExternalSeq) return;
-    if (statsResult.stats || !state.stats) {
-      state.stats = statsResult.stats;
-      state.statsMeta = { source: statsResult.source, updatedAt: statsResult.updatedAt };
+    if (statsResult.stats || !state.statsByCompId[requestedCompId]) {
+      state.statsByCompId[requestedCompId] = statsResult.stats;
+      state.statsMetaByCompId[requestedCompId] = {
+        source: statsResult.source,
+        updatedAt: statsResult.updatedAt,
+        docPath: statsResult.docPath,
+        statsFile: statsResult.statsFile,
+      };
+      if (state.activeCompetitionId === requestedCompId) syncActiveStatsFromCache();
     }
     updateStatsBadge();
     if (!teamsRes.ok || !idxRes.ok) return;
     const teamsJson = await teamsRes.json();
     const indexJson = await idxRes.json();
+    const nextMetaMap = {};
     const loadedComps = [];
     for (const entry of indexJson.competitions || []) {
+      if (entry?.id) nextMetaMap[entry.id] = entry;
       const r = await fetch(`./${entry.file}?t=${ts}`, { cache: "no-store" });
       if (r.ok) loadedComps.push(await r.json());
     }
     if (seq !== loadExternalSeq) return;
     if (Array.isArray(teamsJson) && loadedComps.length) {
+      state.compIndexMetaById = nextMetaMap;
       state.teamsById = Object.fromEntries(teamsJson.map((t) => [t.id, t]));
       state.competitions = loadedComps;
       const activeComp = getActiveCompetition();
       state.activeCompetitionId = activeComp.id;
+      syncActiveStatsFromCache(activeComp);
       const rounds = getRounds();
       const preferred = getLatestCompletedRound(activeComp);
       if (!rounds.includes(state.activeRound) || (!state.userChangedRound && preferred != null)) {

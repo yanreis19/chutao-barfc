@@ -125,7 +125,7 @@ function loadEnvFile(envPath = DEFAULT_ENV_PATH) {
   }
 }
 
-export function buildTeamResolver(teams = []) {
+export function buildTeamResolver(teams = [], { aliases = TEAM_ALIASES, espnIdMap = ESPN_TEAM_ID_TO_CODE, geIdMap = GE_TEAM_ID_TO_CODE } = {}) {
   const validIds = new Set(teams.map((t) => t.id));
   const lookup = new Map();
 
@@ -133,18 +133,18 @@ export function buildTeamResolver(teams = []) {
     lookup.set(normalizeTeamKey(t.id), t.id);
     lookup.set(normalizeTeamKey(t.name), t.id);
   }
-  for (const [alias, code] of Object.entries(TEAM_ALIASES)) {
+  for (const [alias, code] of Object.entries(aliases || {})) {
     if (validIds.has(code)) {
       lookup.set(normalizeTeamKey(alias), code);
     }
   }
 
   return function resolveTeamId({ espnId, geId, sigla, abbreviation, shortName, name } = {}) {
-    if (espnId != null && ESPN_TEAM_ID_TO_CODE[Number(espnId)] && validIds.has(ESPN_TEAM_ID_TO_CODE[Number(espnId)])) {
-      return ESPN_TEAM_ID_TO_CODE[Number(espnId)];
+    if (espnId != null && espnIdMap?.[Number(espnId)] && validIds.has(espnIdMap[Number(espnId)])) {
+      return espnIdMap[Number(espnId)];
     }
-    if (geId != null && GE_TEAM_ID_TO_CODE[Number(geId)] && validIds.has(GE_TEAM_ID_TO_CODE[Number(geId)])) {
-      return GE_TEAM_ID_TO_CODE[Number(geId)];
+    if (geId != null && geIdMap?.[Number(geId)] && validIds.has(geIdMap[Number(geId)])) {
+      return geIdMap[Number(geId)];
     }
     for (const raw of [sigla, abbreviation, shortName, name]) {
       if (!raw) continue;
@@ -233,9 +233,146 @@ function normalizeGeLast5(arr) {
     .slice(-5);
 }
 
-async function fetchGeSnapshot(season, resolveTeamId, logger) {
-  const faseSlug = process.env.GE_GLOBO_FASE_SLUG || `fase-unica-campeonato-brasileiro-${season}`;
-  const uuid = process.env.GE_GLOBO_TABELA_UUID || GE_TABELA_UUID;
+function extractBalancedJson(str, startIdx) {
+  let depth = 0;
+  let inStr = false;
+  let escaped = false;
+  for (let i = startIdx; i < str.length; i++) {
+    const ch = str[i];
+    if (inStr) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inStr = false;
+    } else {
+      if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) return str.slice(startIdx, i + 1);
+      }
+    }
+  }
+  return null;
+}
+
+function extractGeV2Block(html, blockName) {
+  const marker = `"${blockName}":{"status":200`;
+  const idx = html.indexOf(marker);
+  if (idx < 0) return null;
+  const start = html.indexOf("{", idx);
+  if (start < 0) return null;
+  const raw = extractBalancedJson(html, start);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw)?.body || null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchGeV2Snapshot(pageUrl, resolveTeamId, logger, { faseSlug = null } = {}) {
+  const res = await fetch(pageUrl, {
+    headers: {
+      "User-Agent": DEFAULT_HEADERS["User-Agent"],
+      Accept: "text/html,application/xhtml+xml",
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} em ${pageUrl}`);
+  const html = await res.text();
+  const standingBody = extractGeV2Block(html, "getStandingData");
+  const phases = standingBody?.standings?.multisportStandings;
+  if (!Array.isArray(phases) || !phases.length) {
+    logger.warn(`[WARN] ge.globo v2 sem classificação embutida em ${pageUrl}.`);
+    return null;
+  }
+
+  const targetPhase = (faseSlug && phases.find((p) => p.phase?.slug === faseSlug))
+    || phases.find((p) => p.phase?.typeID === "1")
+    || phases[0];
+  const rows = targetPhase?.standing?.[0]?.standings || [];
+  if (!rows.length) {
+    logger.warn(`[WARN] ge.globo v2 retornou tabela vazia para fase ${targetPhase?.phase?.slug || "?"}.`);
+    return null;
+  }
+
+  const colVal = (row, slug) => Number((row.standingColumns || []).find((c) => c.slug === slug)?.value) || 0;
+  const standings = [];
+  const last5ById = {};
+  const unmapped = [];
+
+  for (const row of rows) {
+    const cd = row?.contestant?.contestantData || {};
+    const teamId = resolveTeamId({
+      geId: cd.id,
+      sigla: cd.abbreviation,
+      name: cd.popularName || cd.name,
+    });
+    if (!teamId) {
+      unmapped.push(`${cd.popularName || cd.name || "?"} (${cd.abbreviation || cd.id || "?"})`);
+      continue;
+    }
+    standings.push({
+      teamId,
+      pos: Number(row.order) || 0,
+      pts: colVal(row, "pontos"),
+      j: colVal(row, "jogos"),
+      v: colVal(row, "vitorias"),
+      e: colVal(row, "empates"),
+      d: colVal(row, "derrotas"),
+      gp: colVal(row, "gols-pro"),
+      gc: colVal(row, "gols-contra"),
+      sg: colVal(row, "saldo-de-gols"),
+    });
+    const hist = Array.isArray(row.lastMatches) ? mapGeForm(row.lastMatches) : [];
+    if (hist.length) last5ById[teamId] = hist;
+  }
+
+  for (const name of unmapped) logger.warn(`[WARN] Clube não mapeado (ge.globo v2): ${name}`);
+
+  const matchesBody = extractGeV2Block(html, "getMatchListData");
+  const currentRound = Number(standingBody?.standings?.championshipEdition?.currentRound) || 1;
+  const roundMatches = [];
+  for (const grp of matchesBody?.matches || []) {
+    if (faseSlug && grp.phaseSlug && grp.phaseSlug !== faseSlug) continue;
+    for (const item of grp.items || []) {
+      const m = item?.match;
+      if (!m) continue;
+      const home = resolveTeamId({
+        geId: m.firstContestant?.id,
+        sigla: m.firstContestant?.abbreviation,
+        name: m.firstContestant?.popularName || m.firstContestant?.name,
+      });
+      const away = resolveTeamId({
+        geId: m.secondContestant?.id,
+        sigla: m.secondContestant?.abbreviation,
+        name: m.secondContestant?.popularName || m.secondContestant?.name,
+      });
+      if (!home || !away) continue;
+      const status = m.moment === "FINISHED" ? "FINISHED" : (m.moment === "NOW" ? "LIVE" : "SCHEDULED");
+      const isoDate = m.startDate
+        ? (m.startHour ? `${m.startDate}T${m.startHour}-03:00` : `${m.startDate}T00:00:00-03:00`)
+        : null;
+      roundMatches.push({
+        round: Number(m.round) || Number(grp.round) || currentRound,
+        home,
+        away,
+        homeScore: m.scoreboard?.home ?? null,
+        awayScore: m.scoreboard?.away ?? null,
+        status,
+        dataRealizacao: isoDate,
+      });
+    }
+  }
+
+  logger.log(`[OK] ge.globo v2: ${standings.length} clubes mapeados | Rodada ${currentRound} (${roundMatches.length} jogos)`);
+  return { round: currentRound, standings, last5ById, roundMatches };
+}
+
+async function fetchGeSnapshot(season, resolveTeamId, logger, { uuid: customUuid = null, faseSlug: customFaseSlug = null } = {}) {
+  const faseSlug = customFaseSlug || process.env.GE_GLOBO_FASE_SLUG || `fase-unica-campeonato-brasileiro-${season}`;
+  const uuid = customUuid || process.env.GE_GLOBO_TABELA_UUID || GE_TABELA_UUID;
+  if (!uuid) return null;
   const classifUrl = `${GE_API_BASE}/tabela/${uuid}/fase/${faseSlug}/classificacao/`;
   const payload = await fetchApiJson(classifUrl, { allow404: true });
   if (!payload || !Array.isArray(payload.classificacao) || !payload.classificacao.length) {
@@ -732,17 +869,47 @@ async function publishToFirestore(docPayload, docPath, logger, { kickoffsDoc = n
   return true;
 }
 
+function resolveCompetitionConfig(compIdArg = null) {
+  const idxPath = path.resolve(ROOT_DIR, "data", "competitions", "index.json");
+  if (!fs.existsSync(idxPath)) {
+    return {
+      compId: compIdArg || "brasileirao-serie-a-2027",
+      compPath: DEFAULT_COMP_PATH,
+      outPath: DEFAULT_OUT_PATH,
+      firestoreDoc: DEFAULT_FIRESTORE_DOC_PATH,
+      isDefault: true,
+    };
+  }
+  const idx = JSON.parse(fs.readFileSync(idxPath, "utf8"));
+  const targetId = compIdArg || idx.defaultCompetitionId || "brasileirao-serie-a-2027";
+  const entry = (idx.competitions || []).find((c) => c.id === targetId);
+  if (!entry) {
+    throw new Error(`Competição "${targetId}" não encontrada em data/competitions/index.json.`);
+  }
+  const isDefault = targetId === (idx.defaultCompetitionId || "brasileirao-serie-a-2027");
+  const slug = targetId.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+  return {
+    compId: targetId,
+    compPath: path.resolve(ROOT_DIR, entry.file),
+    outPath: path.resolve(ROOT_DIR, entry.statsFile || (isDefault ? "data/stats.json" : `data/stats/${targetId}.json`)),
+    firestoreDoc: entry.firestoreStatsDoc || (isDefault ? DEFAULT_FIRESTORE_DOC_PATH : `public_data/${slug}_stats`),
+    isDefault,
+  };
+}
+
 function parseCliArgs(argv) {
   const opts = {
+    compId: null,
     dryRun: false,
     season: null,
     forceSeason: false,
-    outPath: DEFAULT_OUT_PATH,
+    outPath: null,
     firestoreDoc: null,
   };
   for (const arg of argv) {
     if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--force-season") opts.forceSeason = true;
+    else if (arg.startsWith("--comp=")) opts.compId = arg.split("=")[1].trim();
     else if (arg.startsWith("--season=")) opts.season = Number(arg.split("=")[1]);
     else if (arg.startsWith("--out=")) opts.outPath = path.resolve(ROOT_DIR, arg.split("=")[1]);
     else if (arg.startsWith("--firestore-doc=")) opts.firestoreDoc = arg.split("=")[1];
@@ -759,44 +926,75 @@ function comparableSnapshot(doc) {
 async function main() {
   loadEnvFile();
   const opts = parseCliArgs(process.argv.slice(2));
-  const firestoreDoc = opts.firestoreDoc || process.env.FIRESTORE_STATS_DOC_PATH || DEFAULT_FIRESTORE_DOC_PATH;
+  const compCfg = resolveCompetitionConfig(opts.compId);
+  const outPath = opts.outPath || compCfg.outPath;
+  const defaultOutForComp = compCfg.outPath;
+  const firestoreDoc = opts.firestoreDoc || (compCfg.isDefault ? process.env.FIRESTORE_STATS_DOC_PATH : null) || compCfg.firestoreDoc;
 
-  const comp = JSON.parse(fs.readFileSync(DEFAULT_COMP_PATH, "utf8"));
-  const teams = JSON.parse(fs.readFileSync(DEFAULT_TEAMS_PATH, "utf8"));
-  const prev = fs.existsSync(opts.outPath) ? JSON.parse(fs.readFileSync(opts.outPath, "utf8")) : null;
+  const comp = JSON.parse(fs.readFileSync(compCfg.compPath, "utf8"));
+  const allTeams = JSON.parse(fs.readFileSync(DEFAULT_TEAMS_PATH, "utf8"));
+  const compTeamSet = Array.isArray(comp.teamIds) && comp.teamIds.length ? new Set(comp.teamIds) : null;
+  const teams = compTeamSet ? allTeams.filter((t) => compTeamSet.has(t.id)) : allTeams;
+  const prev = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, "utf8")) : null;
   const compSeason = Number(comp.season) || 2027;
   const targetSeason = Number.isFinite(opts.season) && opts.season > 2000 ? opts.season : compSeason;
-  const resolveTeamId = buildTeamResolver(teams);
+  const syncCfg = comp.sync || {};
+  const isBrasileiraoDefault = compCfg.isDefault && !syncCfg.geTabelaUuid && !syncCfg.espnLeague;
+  const resolveTeamId = buildTeamResolver(teams, {
+    aliases: { ...(isBrasileiraoDefault ? TEAM_ALIASES : {}), ...(syncCfg.aliases || {}) },
+    espnIdMap: syncCfg.espnTeamIdMap || (isBrasileiraoDefault ? ESPN_TEAM_ID_TO_CODE : {}),
+    geIdMap: syncCfg.geTeamIdMap || (isBrasileiraoDefault ? GE_TEAM_ID_TO_CODE : {}),
+  });
 
-  console.log(`[INFO] Sincronizando estatísticas do Brasileirão ${targetSeason}${opts.dryRun ? " (DRY-RUN)" : ""}...`);
+  console.log(`[INFO] Sincronizando estatísticas de ${comp.name || compCfg.compId} ${targetSeason}${opts.dryRun ? " (DRY-RUN)" : ""}...`);
 
   const sourcesUsed = [];
   let geSnapshot = null;
   let espnCore = { clubStats: {}, splitsById: {}, leaders: { goals: [], assists: [] } };
 
-  try {
-    geSnapshot = await fetchGeSnapshot(targetSeason, resolveTeamId, console);
-    if (geSnapshot) sourcesUsed.push("ge-globo");
-  } catch (err) {
-    console.warn(`[WARN] Falha ao consultar ge.globo: ${err.message}`);
-  }
-
-  try {
-    espnCore = await fetchEspnCoreSnapshot(targetSeason, resolveTeamId, console);
-    if (Object.keys(espnCore.clubStats).length || espnCore.leaders.goals.length) {
-      sourcesUsed.push("espn-core");
+  if (syncCfg.gePageUrl) {
+    try {
+      geSnapshot = await fetchGeV2Snapshot(syncCfg.gePageUrl, resolveTeamId, console, {
+        faseSlug: syncCfg.geFaseSlug || null,
+      });
+      if (geSnapshot) sourcesUsed.push("ge-globo-v2");
+    } catch (err) {
+      console.warn(`[WARN] Falha ao consultar ge.globo v2: ${err.message}`);
     }
-  } catch (err) {
-    console.warn(`[WARN] Falha ao consultar ESPN Core API: ${err.message}`);
+  } else if (syncCfg.geTabelaUuid || isBrasileiraoDefault) {
+    try {
+      geSnapshot = await fetchGeSnapshot(targetSeason, resolveTeamId, console, {
+        uuid: syncCfg.geTabelaUuid || null,
+        faseSlug: syncCfg.geFaseSlug || null,
+      });
+      if (geSnapshot) sourcesUsed.push("ge-globo");
+    } catch (err) {
+      console.warn(`[WARN] Falha ao consultar ge.globo: ${err.message}`);
+    }
+  } else {
+    console.log(`[INFO] ge.globo não configurado para ${compCfg.compId} (sync.gePageUrl/geTabelaUuid ausente).`);
   }
 
-  // Fallback para o comportamento antigo da ESPN site API apenas se ESPN Core não trouxe stats coletivas
-  let espnClubStats = espnCore.clubStats;
-  if (!Object.keys(espnClubStats).length) {
-    const fallbackStats = await fetchEspnClubStats(targetSeason, new Set(teams.map((t) => t.id)));
-    if (Object.keys(fallbackStats).length) {
-      espnClubStats = fallbackStats;
-      sourcesUsed.push("espn");
+  let espnClubStats = {};
+  // ESPN Core/Site base URLs hoje apontam exclusivamente para bra.1 (Série A).
+  if (isBrasileiraoDefault) {
+    try {
+      espnCore = await fetchEspnCoreSnapshot(targetSeason, resolveTeamId, console);
+      if (Object.keys(espnCore.clubStats).length || espnCore.leaders.goals.length) {
+        sourcesUsed.push("espn-core");
+      }
+    } catch (err) {
+      console.warn(`[WARN] Falha ao consultar ESPN Core API: ${err.message}`);
+    }
+
+    // Fallback para o comportamento antigo da ESPN site API apenas se ESPN Core não trouxe stats coletivas
+    espnClubStats = espnCore.clubStats;
+    if (!Object.keys(espnClubStats).length) {
+      const fallbackStats = await fetchEspnClubStats(targetSeason, new Set(teams.map((t) => t.id)));
+      if (Object.keys(fallbackStats).length) {
+        espnClubStats = fallbackStats;
+        sourcesUsed.push("espn");
+      }
     }
   }
 
@@ -825,12 +1023,12 @@ async function main() {
     return;
   }
 
-  const finalDoc = { updatedAt: new Date().toISOString(), ...payload };
+  const finalDoc = { competitionId: compCfg.compId, updatedAt: new Date().toISOString(), ...payload };
   const sampleId = Object.keys(payload.clubs).find((id) => payload.clubs[id].xgPerGame != null || payload.clubs[id].played > 0) || teams[0]?.id;
   const sampleClub = sampleId ? payload.clubs[sampleId] : null;
 
   if (opts.dryRun) {
-    console.log(`[DRY-RUN] Snapshot validado (${clubCount} clubes, source=${payload.source}, rodada=${payload.round}).`);
+    console.log(`[DRY-RUN] Snapshot validado (${clubCount} clubes, comp=${compCfg.compId}, source=${payload.source}, rodada=${payload.round}).`);
     console.log(`[DRY-RUN] Amostra (${sampleId}): ${JSON.stringify(sampleClub)}`);
     if (payload.leaders?.goals?.length) {
       console.log(`[DRY-RUN] Artilheiro líder: ${JSON.stringify(payload.leaders.goals[0])}`);
@@ -838,30 +1036,32 @@ async function main() {
     if (payload.leaders?.assists?.length) {
       console.log(`[DRY-RUN] Assistências líder: ${JSON.stringify(payload.leaders.assists[0])}`);
     }
+    console.log(`[DRY-RUN] Destinos previstos: local=${path.relative(ROOT_DIR, outPath)} | firestore=${firestoreDoc}`);
     console.log(`[DRY-RUN] Nenhum arquivo local ou documento do Firestore (${firestoreDoc}) foi modificado.`);
     return;
   }
 
-  if (targetSeason !== compSeason && !opts.forceSeason && opts.outPath === DEFAULT_OUT_PATH) {
+  if (targetSeason !== compSeason && !opts.forceSeason && outPath === defaultOutForComp) {
     console.warn(`[WARN] --season=${targetSeason} difere da temporada do projeto (${compSeason}). Use --dry-run, --out=arquivo.json ou --force-season para gravar.`);
     return;
   }
 
   const changed = comparableSnapshot(payload) !== comparableSnapshot(prev);
   if (!changed) {
-    console.log("[SKIP] Nenhum dado alterado em data/stats.json.");
+    console.log(`[SKIP] Nenhum dado alterado em ${path.relative(ROOT_DIR, outPath)}.`);
     return;
   }
 
   // Escrita atômica local para evitar JSON truncado se o processo for interrompido
-  const tmpPath = `${opts.outPath}.tmp`;
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const tmpPath = `${outPath}.tmp`;
   fs.writeFileSync(tmpPath, `${JSON.stringify(finalDoc, null, 2)}\n`, "utf8");
-  fs.renameSync(tmpPath, opts.outPath);
-  console.log(`[OK] Snapshot salvo em ${path.relative(ROOT_DIR, opts.outPath)} (${clubCount} clubes, source=${payload.source}, rodada=${payload.round}).`);
+  fs.renameSync(tmpPath, outPath);
+  console.log(`[OK] Snapshot salvo em ${path.relative(ROOT_DIR, outPath)} (${clubCount} clubes, source=${payload.source}, rodada=${payload.round}).`);
 
   try {
     const kickoffs = buildKickoffsMap(effectiveComp, geSnapshot?.roundMatches || []);
-    const compId = effectiveComp?.id || `brasileirao-serie-a-${targetSeason}`;
+    const compId = effectiveComp?.id || compCfg.compId;
     await publishToFirestore(finalDoc, firestoreDoc, console, {
       kickoffsDoc: {
         path: `competitions/${compId}`,

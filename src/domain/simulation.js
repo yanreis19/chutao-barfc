@@ -50,16 +50,30 @@ export function runMonteCarlo(competition, picks = {}, iterations = 1000, zonesO
   const n = base.table.length;
   const idxById = Object.fromEntries(base.table.map((t, i) => [t.id, i]));
 
+  const zoneList = Array.isArray(zonesOrLibSlots) ? zonesOrLibSlots : [];
+  const primaryZones = zoneList.filter((z) => z.id === "lib" || z.id === "pre");
+  const knockoutZones = zoneList.filter((z) => /^(semi|qf|playoff|knockout|classif|g\d+)$/i.test(z.id || "") || z.rowClass === "zone-lib");
+  const sulaZones = zoneList.filter((z) => z.id === "sula");
+  const relZones = zoneList.filter((z) => z.rowClass === "zone-z4" || /^(z\d+|reb)/i.test(z.id || ""));
+
   const libSlots = typeof zonesOrLibSlots === "number"
     ? zonesOrLibSlots
-    : Math.max(...(zonesOrLibSlots || []).filter((z) => z.id === "lib" || z.id === "pre").map((z) => z.to), 6);
+    : (primaryZones.length
+        ? Math.max(...primaryZones.map((z) => z.to))
+        : (knockoutZones.length ? Math.max(...knockoutZones.map((z) => z.to)) : 0));
   const sulaEnd = typeof zonesOrLibSlots === "number"
     ? zonesOrLibSlots + 6
-    : Math.max(...(zonesOrLibSlots || []).filter((z) => z.id === "sula").map((z) => z.to), libSlots + 6);
-  const z4From = rules.relegationStart ?? 17;
+    : (sulaZones.length ? Math.max(...sulaZones.map((z) => z.to)) : 0);
+  const z4From = rules.relegationStart ?? (
+    typeof zonesOrLibSlots === "number"
+      ? 17
+      : (relZones.length ? Math.min(...relZones.map((z) => z.from)) : n + 1)
+  );
 
   const openMatches = [];
+  const isHybrid = competition?.type === "league_knockout";
   (competition?.matches || []).forEach((m) => {
+    if (isHybrid && m.stageId && m.stageId !== "regular") return;
     const off = getMatchRegularGoals(m);
     const hasOfficial = isMatchLocked(m) && off.home != null && off.away != null;
     const p = picks[m.id];

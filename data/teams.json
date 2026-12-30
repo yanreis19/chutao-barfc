@@ -158,5 +158,69 @@
     "country": "BR",
     "logo": "assets/escudos/vitoria.png",
     "color": "#c8102e"
+  },
+  {
+    "id": "FFC",
+    "name": "Feira FC",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/feira-fc.svg",
+    "color": "#b91c1c"
+  },
+  {
+    "id": "FLF",
+    "name": "Fluminense de Feira",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/fluminense-de-feira.svg",
+    "color": "#14532d"
+  },
+  {
+    "id": "GAL",
+    "name": "Galícia",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/galicia.svg",
+    "color": "#1d4ed8"
+  },
+  {
+    "id": "JCP",
+    "name": "Jacuipense",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/jacuipense.svg",
+    "color": "#991b1b"
+  },
+  {
+    "id": "JEQ",
+    "name": "Jequié",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/jequie.svg",
+    "color": "#eab308"
+  },
+  {
+    "id": "JUA",
+    "name": "Juazeirense",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/juazeirense.svg",
+    "color": "#1e3a8a"
+  },
+  {
+    "id": "PSC",
+    "name": "Porto-BA",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/porto-ba.svg",
+    "color": "#1e40af"
+  },
+  {
+    "id": "SSA",
+    "name": "SSA FC",
+    "kind": "club",
+    "country": "BR",
+    "logo": "assets/escudos/ssa-fc.svg",
+    "color": "#0284c7"
   }
 ]

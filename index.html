@@ -2338,6 +2338,117 @@
       font-size: 0.76rem;
       font-weight: 600;
     }
+
+    /* Chaveamento de Mata-mata (competições league_knockout, ex.: Baianão) */
+    .knockout-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .knockout-panel[hidden] {
+      display: none !important;
+    }
+    .ko-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ko-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-text);
+    }
+    .ko-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .ko-stage {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .ko-stage-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .ko-stage-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .ko-stage-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+    .ko-ties {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ko-tie-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .ko-tie-card.is-projected {
+      border-style: dashed;
+    }
+    .ko-team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 0;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+    .ko-team-row.ko-winner .ko-team-name,
+    .ko-team-row.ko-winner .ko-score {
+      color: var(--accent-text);
+      font-weight: 800;
+    }
+    .ko-team-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .ko-seed {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 22px;
+    }
+    .ko-team-name,
+    .ko-tbd {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ko-tbd {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    .ko-score {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .ko-tie-note {
+      margin-top: 3px;
+      padding-top: 3px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -2483,6 +2594,7 @@
           <div class="legend-item"><span class="legend-dot" style="background:var(--sula-color)"></span> 7º–12º Sul-Americana</div>
           <div class="legend-item"><span class="legend-dot" style="background:var(--z4-color)"></span> 17º–20º Rebaixamento (Z-4)</div>
         </div>
+        <div class="knockout-panel" id="knockout-panel" aria-label="Chaveamento do mata-mata" hidden></div>
       </section>
 
       <section class="card" id="card-matches">
@@ -2621,6 +2733,14 @@
       {"id":"VAS","name":"Vasco da Gama","kind":"club","country":"BR","logo":"assets/escudos/vasco-da-gama.png","color":"#222222"},
       {"id":"VNO","name":"Vila Nova","kind":"club","country":"BR","logo":"assets/escudos/vila-nova.png","color":"#c8102e"},
       {"id":"VIT","name":"Vitória","kind":"club","country":"BR","logo":"assets/escudos/vitoria.png","color":"#c8102e"},
+      {"id":"FFC","name":"Feira FC","kind":"club","country":"BR","logo":"assets/escudos/feira-fc.svg","color":"#b91c1c"},
+      {"id":"FLF","name":"Fluminense de Feira","kind":"club","country":"BR","logo":"assets/escudos/fluminense-de-feira.svg","color":"#14532d"},
+      {"id":"GAL","name":"Galícia","kind":"club","country":"BR","logo":"assets/escudos/galicia.svg","color":"#1d4ed8"},
+      {"id":"JCP","name":"Jacuipense","kind":"club","country":"BR","logo":"assets/escudos/jacuipense.svg","color":"#991b1b"},
+      {"id":"JEQ","name":"Jequié","kind":"club","country":"BR","logo":"assets/escudos/jequie.svg","color":"#eab308"},
+      {"id":"JUA","name":"Juazeirense","kind":"club","country":"BR","logo":"assets/escudos/juazeirense.svg","color":"#1e3a8a"},
+      {"id":"PSC","name":"Porto-BA","kind":"club","country":"BR","logo":"assets/escudos/porto-ba.svg","color":"#1e40af"},
+      {"id":"SSA","name":"SSA FC","kind":"club","country":"BR","logo":"assets/escudos/ssa-fc.svg","color":"#0284c7"},
     ];
 
     const FALLBACK_COMPETITIONS = [
@@ -3009,6 +3129,56 @@
           {"id":"38-FOR-SAO","competitionId":"brasileirao-serie-a-2027","stageId":"regular","round":38,"leg":null,"tieId":null,"home":"FOR","away":"SAO","status":"SCHEDULED","date":null,"dateLabel":"01/12","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
         ],
       },
+      {
+        ...{"id":"baianao-2027","slug":"baianao","name":"Campeonato Baiano","season":2027,"type":"league_knockout","category":"men","status":"upcoming","updatedAt":"2026-12-30T03:38:12.384Z","source":"base-local-embutida","currentStageId":"regular","currentRound":1,"teamIds":["BAH","FFC","FLF","GAL","JCP","JEQ","JUA","PSC","SSA","VIT"],"baseStats":{"BAH":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"FFC":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"FLF":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"GAL":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"JCP":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"JEQ":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"JUA":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"PSC":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"SSA":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0},"VIT":{"j":0,"v":0,"e":0,"d":0,"gp":0,"gc":0}},"sync":{"gePageUrl":"https://ge.globo.com/ba/futebol/campeonato-baiano/","geEditionId":7313,"geFaseSlug":"primeira-fase-2027","geTeamIdMap":{"265":"BAH","287":"VIT","333":"FLF","334":"GAL","3306":"JUA","3583":"JCP","4529":"JEQ","9140":"PSC","10023":"SSA","10061":"FFC"},"aliases":{"feira forte":"FFC","feira forte club":"FFC","feira fc":"FFC","fluminense":"FLF","fluminense de feira":"FLF","fluminense ba":"FLF","galicia":"GAL","jacuipense":"JCP","jequie":"JEQ","juazeirense":"JUA","porto":"PSC","porto ba":"PSC","porto sport club":"PSC","ssa":"SSA","ssa fc":"SSA","bahia":"BAH","vitoria":"VIT","ec vitoria":"VIT"}},"rules":{"pointsWin":3,"pointsDraw":1,"tieBreakers":["pts","wins","gd","gf","h2h"],"allowExtraTime":false,"allowPenalties":true,"relegationStart":9,"relegationLabel":"Z-2","turnSplitRound":null,"defaultZonePreset":"G-4","zonePresets":{"G-4":[{"id":"semi","label":"1º–4º Semifinais","from":1,"to":4,"colorVar":"--lib-color","rowClass":"zone-lib"},{"id":"z2","label":"9º–10º Rebaixamento (Z-2)","from":9,"to":10,"colorVar":"--z4-color","rowClass":"zone-z4"}]},"zones":[{"id":"semi","label":"1º–4º Semifinais","from":1,"to":4,"colorVar":"--lib-color","rowClass":"zone-lib"},{"id":"z2","label":"9º–10º Rebaixamento (Z-2)","from":9,"to":10,"colorVar":"--z4-color","rowClass":"zone-z4"}],"scoring":{"cravada":3,"vencedor":1,"isolada":0},"scoringMultiplierByStage":{"regular":1,"semi":1.5,"final":2},"criteriaLabel":"Pontos → Vitórias → Saldo → Gols Pró → Confronto Direto"},"stages":[{"id":"regular","name":"Primeira Fase","type":"league","order":1,"rounds":9},{"id":"semi","name":"Semifinais","type":"knockout","order":2,"legs":1,"dateLabel":"27/02 ou 28/02"},{"id":"final","name":"Final","type":"knockout","order":3,"legs":1,"dateLabel":"06/03 ou 07/03"}]},
+        matches: [
+          {"id":"1-VIT-FFC","competitionId":"baianao-2027","stageId":"regular","round":1,"leg":null,"tieId":null,"home":"VIT","away":"FFC","status":"SCHEDULED","date":"2027-01-09T16:00:00-03:00","dateLabel":"Sáb 09/01 • 16:00","venue":"Barradão","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"1-FLF-JUA","competitionId":"baianao-2027","stageId":"regular","round":1,"leg":null,"tieId":null,"home":"FLF","away":"JUA","status":"SCHEDULED","date":"2027-01-09T18:30:00-03:00","dateLabel":"Sáb 09/01 • 18:30","venue":"Joia da Princesa","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"1-JEQ-GAL","competitionId":"baianao-2027","stageId":"regular","round":1,"leg":null,"tieId":null,"home":"JEQ","away":"GAL","status":"SCHEDULED","date":"2027-01-09T21:00:00-03:00","dateLabel":"Sáb 09/01 • 21:00","venue":"Waldomiro Borges","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"1-BAH-SSA","competitionId":"baianao-2027","stageId":"regular","round":1,"leg":null,"tieId":null,"home":"BAH","away":"SSA","status":"SCHEDULED","date":"2027-01-10T16:00:00-03:00","dateLabel":"Dom 10/01 • 16:00","venue":"Arena Fonte Nova","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"1-PSC-JCP","competitionId":"baianao-2027","stageId":"regular","round":1,"leg":null,"tieId":null,"home":"PSC","away":"JCP","status":"SCHEDULED","date":"2027-01-10T18:30:00-03:00","dateLabel":"Dom 10/01 • 18:30","venue":"Agnaldo Bento","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"2-FFC-JEQ","competitionId":"baianao-2027","stageId":"regular","round":2,"leg":null,"tieId":null,"home":"FFC","away":"JEQ","status":"SCHEDULED","date":"2027-01-12T19:15:00-03:00","dateLabel":"Ter 12/01 • 19:15","venue":"Arena Cajueiro","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"2-JCP-BAH","competitionId":"baianao-2027","stageId":"regular","round":2,"leg":null,"tieId":null,"home":"JCP","away":"BAH","status":"SCHEDULED","date":"2027-01-13T19:15:00-03:00","dateLabel":"Qua 13/01 • 19:15","venue":"Joia da Princesa","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"2-SSA-FLF","competitionId":"baianao-2027","stageId":"regular","round":2,"leg":null,"tieId":null,"home":"SSA","away":"FLF","status":"SCHEDULED","date":"2027-01-13T21:30:00-03:00","dateLabel":"Qua 13/01 • 21:30","venue":"Antônio Carneiro","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"2-GAL-PSC","competitionId":"baianao-2027","stageId":"regular","round":2,"leg":null,"tieId":null,"home":"GAL","away":"PSC","status":"SCHEDULED","date":"2027-01-14T19:15:00-03:00","dateLabel":"Qui 14/01 • 19:15","venue":"Arena Cajueiro","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"2-JUA-VIT","competitionId":"baianao-2027","stageId":"regular","round":2,"leg":null,"tieId":null,"home":"JUA","away":"VIT","status":"SCHEDULED","date":"2027-01-14T21:30:00-03:00","dateLabel":"Qui 14/01 • 21:30","venue":"Adauto Moraes","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"3-JEQ-BAH","competitionId":"baianao-2027","stageId":"regular","round":3,"leg":null,"tieId":null,"home":"JEQ","away":"BAH","status":"SCHEDULED","date":"2027-01-16T16:00:00-03:00","dateLabel":"Sáb 16/01 • 16:00","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"3-JCP-SSA","competitionId":"baianao-2027","stageId":"regular","round":3,"leg":null,"tieId":null,"home":"JCP","away":"SSA","status":"SCHEDULED","date":"2027-01-16T18:30:00-03:00","dateLabel":"Sáb 16/01 • 18:30","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"3-FLF-GAL","competitionId":"baianao-2027","stageId":"regular","round":3,"leg":null,"tieId":null,"home":"FLF","away":"GAL","status":"SCHEDULED","date":"2027-01-17T16:00:00-03:00","dateLabel":"Dom 17/01 • 16:00","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"3-VIT-PSC","competitionId":"baianao-2027","stageId":"regular","round":3,"leg":null,"tieId":null,"home":"VIT","away":"PSC","status":"SCHEDULED","date":"2027-01-17T18:30:00-03:00","dateLabel":"Dom 17/01 • 18:30","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"3-JUA-FFC","competitionId":"baianao-2027","stageId":"regular","round":3,"leg":null,"tieId":null,"home":"JUA","away":"FFC","status":"SCHEDULED","date":"2027-01-17T21:00:00-03:00","dateLabel":"Dom 17/01 • 21:00","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"4-JEQ-SSA","competitionId":"baianao-2027","stageId":"regular","round":4,"leg":null,"tieId":null,"home":"JEQ","away":"SSA","status":"SCHEDULED","date":"2027-01-19T19:15:00-03:00","dateLabel":"Ter 19/01 • 19:15","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"4-PSC-FLF","competitionId":"baianao-2027","stageId":"regular","round":4,"leg":null,"tieId":null,"home":"PSC","away":"FLF","status":"SCHEDULED","date":"2027-01-20T17:00:00-03:00","dateLabel":"Qua 20/01 • 17:00","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"4-VIT-JCP","competitionId":"baianao-2027","stageId":"regular","round":4,"leg":null,"tieId":null,"home":"VIT","away":"JCP","status":"SCHEDULED","date":"2027-01-20T19:15:00-03:00","dateLabel":"Qua 20/01 • 19:15","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"4-GAL-FFC","competitionId":"baianao-2027","stageId":"regular","round":4,"leg":null,"tieId":null,"home":"GAL","away":"FFC","status":"SCHEDULED","date":"2027-01-20T21:30:00-03:00","dateLabel":"Qua 20/01 • 21:30","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"4-BAH-JUA","competitionId":"baianao-2027","stageId":"regular","round":4,"leg":null,"tieId":null,"home":"BAH","away":"JUA","status":"SCHEDULED","date":"2027-01-21T19:15:00-03:00","dateLabel":"Qui 21/01 • 19:15","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"5-FLF-JEQ","competitionId":"baianao-2027","stageId":"regular","round":5,"leg":null,"tieId":null,"home":"FLF","away":"JEQ","status":"SCHEDULED","date":null,"dateLabel":"23/01 ou 24/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"5-BAH-VIT","competitionId":"baianao-2027","stageId":"regular","round":5,"leg":null,"tieId":null,"home":"BAH","away":"VIT","status":"SCHEDULED","date":null,"dateLabel":"23/01 ou 24/01 • a definir","venue":"Arena Fonte Nova","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"5-FFC-PSC","competitionId":"baianao-2027","stageId":"regular","round":5,"leg":null,"tieId":null,"home":"FFC","away":"PSC","status":"SCHEDULED","date":null,"dateLabel":"23/01 ou 24/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"5-JCP-JUA","competitionId":"baianao-2027","stageId":"regular","round":5,"leg":null,"tieId":null,"home":"JCP","away":"JUA","status":"SCHEDULED","date":null,"dateLabel":"23/01 ou 24/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"5-SSA-GAL","competitionId":"baianao-2027","stageId":"regular","round":5,"leg":null,"tieId":null,"home":"SSA","away":"GAL","status":"SCHEDULED","date":null,"dateLabel":"23/01 ou 24/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"6-FFC-FLF","competitionId":"baianao-2027","stageId":"regular","round":6,"leg":null,"tieId":null,"home":"FFC","away":"FLF","status":"SCHEDULED","date":null,"dateLabel":"30/01 ou 31/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"6-PSC-BAH","competitionId":"baianao-2027","stageId":"regular","round":6,"leg":null,"tieId":null,"home":"PSC","away":"BAH","status":"SCHEDULED","date":null,"dateLabel":"30/01 ou 31/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"6-JUA-SSA","competitionId":"baianao-2027","stageId":"regular","round":6,"leg":null,"tieId":null,"home":"JUA","away":"SSA","status":"SCHEDULED","date":null,"dateLabel":"30/01 ou 31/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"6-GAL-JCP","competitionId":"baianao-2027","stageId":"regular","round":6,"leg":null,"tieId":null,"home":"GAL","away":"JCP","status":"SCHEDULED","date":null,"dateLabel":"30/01 ou 31/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"6-VIT-JEQ","competitionId":"baianao-2027","stageId":"regular","round":6,"leg":null,"tieId":null,"home":"VIT","away":"JEQ","status":"SCHEDULED","date":null,"dateLabel":"30/01 ou 31/01 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"7-FLF-VIT","competitionId":"baianao-2027","stageId":"regular","round":7,"leg":null,"tieId":null,"home":"FLF","away":"VIT","status":"SCHEDULED","date":null,"dateLabel":"06/02 ou 07/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"7-BAH-GAL","competitionId":"baianao-2027","stageId":"regular","round":7,"leg":null,"tieId":null,"home":"BAH","away":"GAL","status":"SCHEDULED","date":null,"dateLabel":"06/02 ou 07/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"7-JCP-FFC","competitionId":"baianao-2027","stageId":"regular","round":7,"leg":null,"tieId":null,"home":"JCP","away":"FFC","status":"SCHEDULED","date":null,"dateLabel":"06/02 ou 07/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"7-JEQ-JUA","competitionId":"baianao-2027","stageId":"regular","round":7,"leg":null,"tieId":null,"home":"JEQ","away":"JUA","status":"SCHEDULED","date":null,"dateLabel":"06/02 ou 07/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"7-SSA-PSC","competitionId":"baianao-2027","stageId":"regular","round":7,"leg":null,"tieId":null,"home":"SSA","away":"PSC","status":"SCHEDULED","date":null,"dateLabel":"06/02 ou 07/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"8-FFC-BAH","competitionId":"baianao-2027","stageId":"regular","round":8,"leg":null,"tieId":null,"home":"FFC","away":"BAH","status":"SCHEDULED","date":null,"dateLabel":"13/02 ou 14/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"8-JCP-FLF","competitionId":"baianao-2027","stageId":"regular","round":8,"leg":null,"tieId":null,"home":"JCP","away":"FLF","status":"SCHEDULED","date":null,"dateLabel":"13/02 ou 14/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"8-PSC-JEQ","competitionId":"baianao-2027","stageId":"regular","round":8,"leg":null,"tieId":null,"home":"PSC","away":"JEQ","status":"SCHEDULED","date":null,"dateLabel":"13/02 ou 14/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"8-JUA-GAL","competitionId":"baianao-2027","stageId":"regular","round":8,"leg":null,"tieId":null,"home":"JUA","away":"GAL","status":"SCHEDULED","date":null,"dateLabel":"13/02 ou 14/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"8-VIT-SSA","competitionId":"baianao-2027","stageId":"regular","round":8,"leg":null,"tieId":null,"home":"VIT","away":"SSA","status":"SCHEDULED","date":null,"dateLabel":"13/02 ou 14/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"9-BAH-FLF","competitionId":"baianao-2027","stageId":"regular","round":9,"leg":null,"tieId":null,"home":"BAH","away":"FLF","status":"SCHEDULED","date":null,"dateLabel":"Dom 21/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"9-JEQ-JCP","competitionId":"baianao-2027","stageId":"regular","round":9,"leg":null,"tieId":null,"home":"JEQ","away":"JCP","status":"SCHEDULED","date":null,"dateLabel":"Dom 21/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"9-JUA-PSC","competitionId":"baianao-2027","stageId":"regular","round":9,"leg":null,"tieId":null,"home":"JUA","away":"PSC","status":"SCHEDULED","date":null,"dateLabel":"Dom 21/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"9-SSA-FFC","competitionId":"baianao-2027","stageId":"regular","round":9,"leg":null,"tieId":null,"home":"SSA","away":"FFC","status":"SCHEDULED","date":null,"dateLabel":"Dom 21/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+          {"id":"9-GAL-VIT","competitionId":"baianao-2027","stageId":"regular","round":9,"leg":null,"tieId":null,"home":"GAL","away":"VIT","status":"SCHEDULED","date":null,"dateLabel":"Dom 21/02 • a definir","venue":"","score":{"regular":{"home":null,"away":null},"extraTime":null,"penalties":null}},
+        ],
+      },
     ];
 
     const DEFAULT_SCORING = { cravada: 3, vencedor: 1, isolada: 0, bonusQualifier: 0 };
@@ -3105,6 +3275,15 @@
         return rules.zonePresets[rules.defaultZonePreset];
       }
       return Array.isArray(rules.zones) ? rules.zones : [];
+    }
+
+    function getRelegationLabel(competition, totalTeams = 0) {
+      const rules = competition?.rules || {};
+      if (rules.relegationLabel) return rules.relegationLabel;
+      if (rules.relegationStart && totalTeams >= rules.relegationStart) {
+        return `Z-${totalTeams - rules.relegationStart + 1}`;
+      }
+      return "Z-4";
     }
 
     function zoneClass(pos, zonesOrLibSlots = []) {
@@ -3291,7 +3470,8 @@
         }
       }
 
-      if (view === "all" && (competition?.type === "league" || !competition?.type)) {
+      const isLeagueStage = !competition?.type || competition.type === "league" || competition.type === "league_knockout";
+      if (view === "all" && isLeagueStage && (!stageId || stageId === "regular")) {
         computeMathTags(scopedMatches, table, picks, rules);
       }
 
@@ -3426,16 +3606,30 @@
       const n = base.table.length;
       const idxById = Object.fromEntries(base.table.map((t, i) => [t.id, i]));
 
+      const zoneList = Array.isArray(zonesOrLibSlots) ? zonesOrLibSlots : [];
+      const primaryZones = zoneList.filter((z) => z.id === "lib" || z.id === "pre");
+      const knockoutZones = zoneList.filter((z) => /^(semi|qf|playoff|knockout|classif|g\d+)$/i.test(z.id || "") || z.rowClass === "zone-lib");
+      const sulaZones = zoneList.filter((z) => z.id === "sula");
+      const relZones = zoneList.filter((z) => z.rowClass === "zone-z4" || /^(z\d+|reb)/i.test(z.id || ""));
+
       const libSlots = typeof zonesOrLibSlots === "number"
         ? zonesOrLibSlots
-        : Math.max(...(zonesOrLibSlots || []).filter((z) => z.id === "lib" || z.id === "pre").map((z) => z.to), 6);
+        : (primaryZones.length
+            ? Math.max(...primaryZones.map((z) => z.to))
+            : (knockoutZones.length ? Math.max(...knockoutZones.map((z) => z.to)) : 0));
       const sulaEnd = typeof zonesOrLibSlots === "number"
         ? zonesOrLibSlots + 6
-        : Math.max(...(zonesOrLibSlots || []).filter((z) => z.id === "sula").map((z) => z.to), libSlots + 6);
-      const z4From = rules.relegationStart ?? 17;
+        : (sulaZones.length ? Math.max(...sulaZones.map((z) => z.to)) : 0);
+      const z4From = rules.relegationStart ?? (
+        typeof zonesOrLibSlots === "number"
+          ? 17
+          : (relZones.length ? Math.min(...relZones.map((z) => z.from)) : n + 1)
+      );
 
       const openMatches = [];
+      const isHybrid = competition?.type === "league_knockout";
       (competition?.matches || []).forEach((m) => {
+        if (isHybrid && m.stageId && m.stageId !== "regular") return;
         const off = getMatchRegularGoals(m);
         const hasOfficial = isMatchLocked(m) && off.home != null && off.away != null;
         const p = picks[m.id];
@@ -4394,6 +4588,39 @@
 
     const STATS_COLLECTION = "public_data";
     const STATS_DOC_ID = "brasileirao_stats";
+    const DEFAULT_STATS_COMP_ID = "brasileirao-serie-a-2027";
+    const STATS_CACHE_TTL_MS = 60_000;
+    const STATS_STORAGE_KEY = "barfc_stats_cache_v1";
+
+    const statsCacheByComp = new Map();
+
+    function sanitizeDocSlug(compId) {
+      return String(compId || DEFAULT_STATS_COMP_ID)
+        .toLowerCase()
+        .replace(/[^a-z0-9_]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "brasileirao";
+    }
+
+    function resolveStatsTarget(compOrMeta = null) {
+      const compId = typeof compOrMeta === "string"
+        ? compOrMeta
+        : (compOrMeta?.id || compOrMeta?.competitionId || DEFAULT_STATS_COMP_ID);
+      const isDefault = compId === DEFAULT_STATS_COMP_ID;
+      const rawDoc = compOrMeta?.firestoreStatsDoc || (isDefault ? `${STATS_COLLECTION}/${STATS_DOC_ID}` : `${STATS_COLLECTION}/${sanitizeDocSlug(compId)}_stats`);
+      const parts = String(rawDoc).split("/").filter(Boolean);
+      const collection = parts.length >= 2 ? parts[0] : STATS_COLLECTION;
+      const docId = parts.length >= 2 ? parts.slice(1).join("/") : (parts[0] || STATS_DOC_ID);
+      const statsFile = String(compOrMeta?.statsFile || (isDefault ? "data/stats.json" : `data/stats/${compId}.json`)).replace(/^\.\//, "");
+      const storageKey = isDefault ? STATS_STORAGE_KEY : `${STATS_STORAGE_KEY}:${compId}`;
+      return {
+        compId,
+        collection,
+        docId,
+        docPath: `${collection}/${docId}`,
+        statsFile,
+        storageKey,
+      };
+    }
 
     function isValidStatsPayload(data) {
       return Boolean(
@@ -4425,7 +4652,13 @@
       return `${dayMonth} às ${time}`;
     }
 
-    function getStatsBadgeMeta({ source = "simulation-fallback", updatedAt = null, loading = false } = {}) {
+    function getStatsBadgeMeta({
+      source = "simulation-fallback",
+      updatedAt = null,
+      loading = false,
+      docPath = `${STATS_COLLECTION}/${STATS_DOC_ID}`,
+      statsFile = "data/stats.json",
+    } = {}) {
       if (loading) {
         return {
           cls: "loading",
@@ -4441,8 +4674,8 @@
           label: "Dados: Nuvem (Firestore)",
           detail: formatted ? `Atualizado em ${formatted}` : "",
           title: formatted
-            ? `Conectado ao snapshot em nuvem (${STATS_COLLECTION}/${STATS_DOC_ID}) • Atualizado em ${formatted}`
-            : `Conectado ao snapshot em nuvem (${STATS_COLLECTION}/${STATS_DOC_ID})`,
+            ? `Conectado ao snapshot em nuvem (${docPath}) • Atualizado em ${formatted}`
+            : `Conectado ao snapshot em nuvem (${docPath})`,
         };
       }
       if (source === "local-json") {
@@ -4451,8 +4684,8 @@
           label: "Dados: Backup Local (JSON)",
           detail: formatted ? `Atualizado em ${formatted}` : "",
           title: formatted
-            ? `Sem conexão com o Firestore — usando backup local (data/stats.json) • ${formatted}`
-            : "Sem conexão com o Firestore — usando backup local (data/stats.json)",
+            ? `Sem conexão com o Firestore — usando backup local (${statsFile}) • ${formatted}`
+            : `Sem conexão com o Firestore — usando backup local (${statsFile})`,
         };
       }
       return {
@@ -4463,22 +4696,17 @@
       };
     }
 
-    const STATS_CACHE_TTL_MS = 60_000;
-    const STATS_STORAGE_KEY = "barfc_stats_cache_v1";
-    let statsCache = null;
-    let statsCacheTs = 0;
-
-    function persistStatsLocal(result) {
+    function persistStatsLocal(storageKey, result) {
       try {
-        globalThis.localStorage?.setItem(STATS_STORAGE_KEY, JSON.stringify(result));
+        globalThis.localStorage?.setItem(storageKey, JSON.stringify(result));
       } catch {
         // Ignora quota/modo privado
       }
     }
 
-    function readStatsLocal() {
+    function readStatsLocal(storageKey) {
       try {
-        const raw = globalThis.localStorage?.getItem(STATS_STORAGE_KEY);
+        const raw = globalThis.localStorage?.getItem(storageKey);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (parsed && isValidStatsPayload(parsed.stats)) {
@@ -4494,9 +4722,22 @@
       return null;
     }
 
-    async function loadStats({ force = false } = {}) {
-      if (!force && statsCache && Date.now() - statsCacheTs < STATS_CACHE_TTL_MS) {
-        return statsCache;
+    function clearStatsCache(compId = null) {
+      if (compId) statsCacheByComp.delete(compId);
+      else statsCacheByComp.clear();
+    }
+
+    async function loadStats({ force = false, competition = null, competitionId = null, statsFile = null, firestoreStatsDoc = null } = {}) {
+      const meta = {
+        ...(competition && typeof competition === "object" ? competition : {}),
+        ...(competitionId ? { id: competitionId } : {}),
+        ...(statsFile ? { statsFile } : {}),
+        ...(firestoreStatsDoc ? { firestoreStatsDoc } : {}),
+      };
+      const target = resolveStatsTarget(Object.keys(meta).length ? meta : DEFAULT_STATS_COMP_ID);
+      const cached = statsCacheByComp.get(target.compId);
+      if (!force && cached && Date.now() - cached.ts < STATS_CACHE_TTL_MS) {
+        return cached.result;
       }
 
       // 1) Snapshot único em nuvem (Firestore: 1 leitura, com timeout de 6s)
@@ -4504,16 +4745,22 @@
         const ctx = await withTimeout(getCloudContext(), 6000);
         if (ctx?.db && ctx?.fsMod?.doc && ctx?.fsMod?.getDoc) {
           const snap = await withTimeout(
-            ctx.fsMod.getDoc(ctx.fsMod.doc(ctx.db, STATS_COLLECTION, STATS_DOC_ID)),
+            ctx.fsMod.getDoc(ctx.fsMod.doc(ctx.db, target.collection, target.docId)),
             6000
           );
           if (snap.exists()) {
             const data = snap.data();
             if (isValidStatsPayload(data)) {
-              const result = { stats: data, source: "firestore", updatedAt: data.updatedAt || null };
-              statsCache = result;
-              statsCacheTs = Date.now();
-              persistStatsLocal(result);
+              const result = {
+                stats: data,
+                source: "firestore",
+                updatedAt: data.updatedAt || null,
+                compId: target.compId,
+                docPath: target.docPath,
+                statsFile: target.statsFile,
+              };
+              statsCacheByComp.set(target.compId, { result, ts: Date.now() });
+              persistStatsLocal(target.storageKey, result);
               return result;
             }
           }
@@ -4522,11 +4769,11 @@
         // Segue para backup local sem interromper a live
       }
 
-      // 2) Backup local em data/stats.json (timeout de 5s)
+      // 2) Backup local da competição (timeout de 5s)
       try {
         const ctrl = typeof AbortController === "function" ? new AbortController() : null;
         const res = await withTimeout(
-          fetch(`./data/stats.json?t=${Date.now()}`, {
+          fetch(`./${target.statsFile}?t=${Date.now()}`, {
             cache: "no-store",
             ...(ctrl ? { signal: ctrl.signal } : {}),
           }).finally(() => {}),
@@ -4538,10 +4785,16 @@
         if (res?.ok) {
           const data = await res.json();
           if (isValidStatsPayload(data)) {
-            const result = { stats: data, source: "local-json", updatedAt: data.updatedAt || null };
-            statsCache = result;
-            statsCacheTs = Date.now();
-            persistStatsLocal(result);
+            const result = {
+              stats: data,
+              source: "local-json",
+              updatedAt: data.updatedAt || null,
+              compId: target.compId,
+              docPath: target.docPath,
+              statsFile: target.statsFile,
+            };
+            statsCacheByComp.set(target.compId, { result, ts: Date.now() });
+            persistStatsLocal(target.storageKey, result);
             return result;
           }
         }
@@ -4550,11 +4803,16 @@
       }
 
       // 2b) Último snapshot válido persistido no navegador (útil em F5 offline / file://)
-      const stored = readStatsLocal();
+      const stored = readStatsLocal(target.storageKey);
       if (stored) {
-        statsCache = stored;
-        statsCacheTs = Date.now();
-        return stored;
+        const result = {
+          ...stored,
+          compId: target.compId,
+          docPath: target.docPath,
+          statsFile: target.statsFile,
+        };
+        statsCacheByComp.set(target.compId, { result, ts: Date.now() });
+        return result;
       }
 
       // 3) Fallback derivado de simulation.js (não cacheia para tentar recuperar na próxima chamada)
@@ -4562,6 +4820,9 @@
         stats: null,
         source: "simulation-fallback",
         updatedAt: null,
+        compId: target.compId,
+        docPath: target.docPath,
+        statsFile: target.statsFile,
       };
     }
 
@@ -5279,6 +5540,90 @@
       `;
     }
 
+    function renderKnockoutPanel({ competition, table, teamsById = {}, picks = {} }) {
+      const panel = document.getElementById("knockout-panel");
+      if (!panel) return;
+      const koStages = (competition?.stages || []).filter((s) => s.type === "knockout");
+      if (competition?.type !== "league_knockout" || !koStages.length) {
+        panel.hidden = true;
+        panel.innerHTML = "";
+        return;
+      }
+
+      const teamById = (id) => teamsById[id] || table.find((t) => t.id === id) || (id ? { id, name: id, color: "#334155" } : null);
+      const renderClubSlot = (team, seedLabel = "", scoreTxt = "", isWinner = false) => {
+        const cls = isWinner ? "ko-team-row ko-winner" : "ko-team-row";
+        if (!team) {
+          return `<div class="${cls}"><span class="ko-team-left"><span class="ko-seed">${esc(seedLabel || "—")}</span><span class="ko-tbd">A definir</span></span><span class="ko-score">${esc(scoreTxt)}</span></div>`;
+        }
+        return `<div class="${cls}"><span class="ko-team-left">${seedLabel ? `<span class="ko-seed">${esc(seedLabel)}</span>` : ""}${renderTeamLogo(team, "sm")}<span class="ko-team-name">${esc(team.name)}</span></span><span class="ko-score">${esc(scoreTxt)}</span></div>`;
+      };
+
+      const stagesHtml = koStages.map((stage) => {
+        const officialTies = buildKnockoutTies(competition.matches || [], stage.id, picks);
+        const legHint = stage.legs === 1 ? "Jogo único" : (stage.legs === 2 ? "Ida e volta" : "");
+        const meta = [legHint, stage.dateLabel].filter(Boolean).join(" • ");
+        let tiesHtml = "";
+
+        if (officialTies.length) {
+          tiesHtml = officialTies.map((tie) => {
+            const first = tie.matches[0];
+            const tA = teamById(first.home);
+            const tB = teamById(first.away);
+            const res = tie.result;
+            const aggA = res?.aggregate?.[first.home];
+            const aggB = res?.aggregate?.[first.away];
+            const penTxt = res?.decidedBy === "penalties" && res.penalties
+              ? `Pên. ${res.penalties[first.home]}×${res.penalties[first.away]}`
+              : "";
+            return `
+              <div class="ko-tie-card">
+                ${renderClubSlot(tA, "", aggA != null ? String(aggA) : "—", res?.winner === first.home)}
+                ${renderClubSlot(tB, "", aggB != null ? String(aggB) : "—", res?.winner === first.away)}
+                ${penTxt ? `<div class="ko-tie-note">${esc(penTxt)}</div>` : ""}
+              </div>
+            `;
+          }).join("");
+        } else if (stage.id === "semi" && table.length >= 4) {
+          const pairs = [[0, 3], [1, 2]];
+          tiesHtml = pairs.map(([hi, ai]) => `
+            <div class="ko-tie-card is-projected">
+              ${renderClubSlot(table[hi], `${hi + 1}º`, "", false)}
+              ${renderClubSlot(table[ai], `${ai + 1}º`, "", false)}
+              <div class="ko-tie-note">Mando: ${esc(table[hi].name)}</div>
+            </div>
+          `).join("");
+        } else {
+          tiesHtml = `
+            <div class="ko-tie-card is-projected">
+              ${renderClubSlot(null, "SF1", "", false)}
+              ${renderClubSlot(null, "SF2", "", false)}
+              <div class="ko-tie-note">Mando da melhor campanha</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="ko-stage">
+            <div class="ko-stage-head">
+              <span class="ko-stage-title">${esc(stage.name)}</span>
+              ${meta ? `<span class="ko-stage-meta">${esc(meta)}</span>` : ""}
+            </div>
+            <div class="ko-ties">${tiesHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      const hasOfficialKo = koStages.some((s) => (competition.matches || []).some((m) => m.stageId === s.id));
+      panel.innerHTML = `
+        <div class="ko-header">
+          <span class="ko-kicker">🏆 Mata-mata ${hasOfficialKo ? "" : "(Projeção pela classificação)"}</span>
+        </div>
+        <div class="ko-grid">${stagesHtml}</div>
+      `;
+      panel.hidden = false;
+    }
+
     function renderStandingsView({
       competition,
       table,
@@ -5293,12 +5638,15 @@
       activeRound,
       simulatedRoundMatches,
       standingsMode = "simulated",
+      teamsById = {},
+      picks = {},
     }) {
       const rules = competition.rules || {};
       const hasTurnSplit = Boolean(rules.turnSplitRound);
       const presetKeys = Object.keys(rules.zonePresets || {});
       const zones = getActiveZones(competition, zonePreset);
       const primaryZoneLabel = zonePreset || rules.defaultZonePreset || "Zonas";
+      const relegationLabel = getRelegationLabel(competition, table.length);
 
       const filtersEl = document.getElementById("standings-filters");
       if (filtersEl) {
@@ -5343,7 +5691,7 @@
           `<th scope="col" title="Empates">E</th><th scope="col" title="Derrotas">D</th><th scope="col" title="Gols Pró">GP</th>` +
           `<th scope="col" title="Gols Contra">GC</th><th scope="col" title="Saldo de Gols">SG</th><th scope="col" title="Aproveitamento">%</th>` +
           `<th scope="col" title="Últimos 5 jogos">Ú5</th>` +
-          (showProbs ? `<th scope="col" title="Chance de título (Monte Carlo)">% Tít</th><th scope="col" title="Chance de ${esc(primaryZoneLabel)}">% ${esc(primaryZoneLabel)}</th><th scope="col" title="Chance de Z-4">% Z-4</th>` : "") +
+          (showProbs ? `<th scope="col" title="Chance de título (Monte Carlo)">% Tít</th><th scope="col" title="Chance de ${esc(primaryZoneLabel)}">% ${esc(primaryZoneLabel)}</th><th scope="col" title="Chance de ${esc(relegationLabel)}">% ${esc(relegationLabel)}</th>` : "") +
           `</tr>`;
       }
 
@@ -5417,6 +5765,8 @@
           </tr>
         `;
       }).join("");
+
+      renderKnockoutPanel({ competition, table, teamsById, picks });
     }
 
     function formatCountdown(targetMs, nowMs = Date.now()) {
@@ -6805,6 +7155,9 @@
       probs: null,
       stats: null,
       statsMeta: { source: "simulation-fallback", updatedAt: null },
+      statsByCompId: {},
+      statsMetaByCompId: {},
+      compIndexMetaById: {},
       userChangedRound: false,
       store: initialStore,
       restoredFromLink,
@@ -7341,8 +7694,9 @@
         .map((id) => `<option value="${esc(id)}" ${id === selId ? "selected" : ""}>${esc(state.teamsById[id]?.name || id)}</option>`)
         .join("");
 
+      const relLabel = getRelegationLabel(comp, ids.length);
       const pMode = state.probChartMode || "title";
-      const pLabel = pMode === "z4" ? "Risco de Z-4" : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
+      const pLabel = pMode === "z4" ? `Risco de ${relLabel}` : pMode === "lib" ? `Vaga ${state.zonePreset || "G-6"}` : "Chance de Título";
 
       const finishedCount = (comp.matches || []).filter((m) => m.status === "FINISHED").length;
       const simPicksCount = Object.values(picks || {}).filter((p) => p && p.home !== "" && p.away !== "").length;
@@ -7378,7 +7732,7 @@
               <div class="chart-mode-pills" id="prob-mode-pills" role="group" aria-label="Métrica de probabilidade">
                 <button type="button" class="filter-pill ${pMode === "title" ? "active" : ""}" data-prob-mode="title">Título</button>
                 <button type="button" class="filter-pill ${pMode === "lib" ? "active" : ""}" data-prob-mode="lib">${esc(state.zonePreset || "G-6")}</button>
-                <button type="button" class="filter-pill ${pMode === "z4" ? "active" : ""}" data-prob-mode="z4">Z-4</button>
+                <button type="button" class="filter-pill ${pMode === "z4" ? "active" : ""}" data-prob-mode="z4">${esc(relLabel)}</button>
               </div>
             </div>
             <div id="echarts-probs-canvas" class="echarts-box"></div>
@@ -7443,6 +7797,8 @@
           activeRound: state.activeRound,
           simulatedRoundMatches,
           standingsMode: state.standingsMode,
+          teamsById: state.teamsById,
+          picks,
         });
       });
     }
@@ -7546,6 +7902,51 @@
       renderAll();
     }
 
+    function getCompetitionStatsMeta(comp = getActiveCompetition()) {
+      const id = comp?.id || state.activeCompetitionId;
+      return state.compIndexMetaById[id] || comp || { id };
+    }
+
+    function syncActiveStatsFromCache(comp = getActiveCompetition()) {
+      const id = comp?.id || state.activeCompetitionId;
+      state.stats = state.statsByCompId[id] ?? null;
+      state.statsMeta = state.statsMetaByCompId[id] || { source: "simulation-fallback", updatedAt: null };
+    }
+
+    let statsLoadSeq = 0;
+
+    async function refreshActiveCompStats({ force = false } = {}) {
+      const comp = getActiveCompetition();
+      if (!comp) return;
+      const seq = ++statsLoadSeq;
+      const targetMeta = getCompetitionStatsMeta(comp);
+      const compId = comp.id;
+      const prevStats = state.statsByCompId[compId] ?? null;
+      updateStatsBadge({ loading: true });
+      const statsResult = await loadStats({
+        force,
+        competitionId: compId,
+        statsFile: targetMeta.statsFile || null,
+        firestoreStatsDoc: targetMeta.firestoreStatsDoc || null,
+      });
+      if (statsResult.stats || !state.statsByCompId[compId]) {
+        state.statsByCompId[compId] = statsResult.stats;
+        state.statsMetaByCompId[compId] = {
+          source: statsResult.source,
+          updatedAt: statsResult.updatedAt,
+          docPath: statsResult.docPath,
+          statsFile: statsResult.statsFile,
+        };
+      }
+      if (seq !== statsLoadSeq || state.activeCompetitionId !== compId) return;
+      syncActiveStatsFromCache(comp);
+      updateStatsBadge();
+      if (state.stats !== prevStats) {
+        state.probs = null;
+        renderAll();
+      }
+    }
+
     function setActiveCompetition(compId) {
       const comp = state.competitions.find((c) => c.id === compId);
       if (!comp) return;
@@ -7558,9 +7959,14 @@
       state.clubPage = 1;
       state.probs = null;
       state.userChangedRound = false;
+      syncActiveStatsFromCache(comp);
       resetDraft();
       persistStore(state.store, { silent: true });
+      updateStatsBadge();
       renderAll();
+      if (typeof fetch === "function") {
+        refreshActiveCompStats({ force: false }).catch(() => {});
+      }
     }
 
     function fillActiveRound(fn) {
@@ -7602,7 +8008,7 @@
         const comp = getActiveCompetition();
         const picks = getActivePicks();
         const zones = getActiveZones(comp, state.zonePreset);
-        state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById });
+        state.probs = runMonteCarlo(comp, picks, 1000, zones, Math.random, { teamsById: state.teamsById, externalStats: state.stats });
         syncMonteCarloBtn();
         renderStandings();
         broadcastLiveState();
@@ -7995,10 +8401,13 @@
       const badge = document.getElementById("stats-source-badge");
       if (!badge) return;
       badge.hidden = Boolean(state.tvMode);
+      const target = resolveStatsTarget(getCompetitionStatsMeta());
       const meta = getStatsBadgeMeta({
         source: state.statsMeta?.source,
         updatedAt: state.statsMeta?.updatedAt,
         loading,
+        docPath: state.statsMeta?.docPath || target.docPath,
+        statsFile: state.statsMeta?.statsFile || target.statsFile,
       });
       badge.className = `stats-badge ${meta.cls}`;
       badge.title = meta.title;
@@ -8020,31 +8429,48 @@
       updateStatsBadge({ loading: true });
       try {
         const ts = Date.now();
+        const requestedCompId = state.activeCompetitionId;
+        const activeTargetMeta = getCompetitionStatsMeta();
         const [teamsRes, idxRes, statsResult] = await Promise.all([
           fetch(`./data/teams.json?t=${ts}`, { cache: "no-store" }),
           fetch(`./data/competitions/index.json?t=${ts}`, { cache: "no-store" }),
-          loadStats({ force: forceStats }),
+          loadStats({
+            force: forceStats,
+            competitionId: requestedCompId,
+            statsFile: activeTargetMeta.statsFile || null,
+            firestoreStatsDoc: activeTargetMeta.firestoreStatsDoc || null,
+          }),
         ]);
         if (seq !== loadExternalSeq) return;
-        if (statsResult.stats || !state.stats) {
-          state.stats = statsResult.stats;
-          state.statsMeta = { source: statsResult.source, updatedAt: statsResult.updatedAt };
+        if (statsResult.stats || !state.statsByCompId[requestedCompId]) {
+          state.statsByCompId[requestedCompId] = statsResult.stats;
+          state.statsMetaByCompId[requestedCompId] = {
+            source: statsResult.source,
+            updatedAt: statsResult.updatedAt,
+            docPath: statsResult.docPath,
+            statsFile: statsResult.statsFile,
+          };
+          if (state.activeCompetitionId === requestedCompId) syncActiveStatsFromCache();
         }
         updateStatsBadge();
         if (!teamsRes.ok || !idxRes.ok) return;
         const teamsJson = await teamsRes.json();
         const indexJson = await idxRes.json();
+        const nextMetaMap = {};
         const loadedComps = [];
         for (const entry of indexJson.competitions || []) {
+          if (entry?.id) nextMetaMap[entry.id] = entry;
           const r = await fetch(`./${entry.file}?t=${ts}`, { cache: "no-store" });
           if (r.ok) loadedComps.push(await r.json());
         }
         if (seq !== loadExternalSeq) return;
         if (Array.isArray(teamsJson) && loadedComps.length) {
+          state.compIndexMetaById = nextMetaMap;
           state.teamsById = Object.fromEntries(teamsJson.map((t) => [t.id, t]));
           state.competitions = loadedComps;
           const activeComp = getActiveCompetition();
           state.activeCompetitionId = activeComp.id;
+          syncActiveStatsFromCache(activeComp);
           const rounds = getRounds();
           const preferred = getLatestCompletedRound(activeComp);
           if (!rounds.includes(state.activeRound) || (!state.userChangedRound && preferred != null)) {

@@ -36,7 +36,7 @@ rules_version = '2';
 //   - joinedAt: string (obrigatório, 1..40, imutável)
 //
 // Subcoleção: /groups/{groupId}/predictions/{predId} (predId == uid)
-//   - picksByCompetition: map (obrigatório, <= 20 chaves; "brasileirao-serie-a-2027" <= 450 entradas)
+//   - picksByCompetition: map (obrigatório, <= 20 chaves; "brasileirao-serie-a-2027" <= 450 entradas, "baianao-2027" <= 60 entradas)
 //   - updatedAt: string (obrigatório, 1..40)
 //   - displayName: string (opcional, 1..48)
 //
@@ -44,7 +44,7 @@ rules_version = '2';
 //   - rows: list (obrigatório, <= 100)
 //   - updatedAt: string (obrigatório, 1..40)
 //
-// Coleção: /public_data/{docId} (ex.: "brasileirao_stats")
+// Coleção: /public_data/{docId} (ex.: "brasileirao_stats", "baianao_2027_stats")
 //   - Snapshot público único de estatísticas (leitura pública).
 //   - Escrita bloqueada no cliente (atualizado apenas via service account em scripts/sync-stats.mjs).
 //
@@ -242,6 +242,13 @@ service cloud.firestore {
             && data.picksByCompetition["brasileirao-serie-a-2027"].size() <= 450
           )
         )
+        && (
+          !("baianao-2027" in data.picksByCompetition)
+          || (
+            data.picksByCompetition["baianao-2027"] is map
+            && data.picksByCompetition["baianao-2027"].size() <= 60
+          )
+        )
         && isValidIsoString(data.updatedAt)
         && (!("displayName" in data) || (
           data.displayName is string
@@ -414,6 +421,12 @@ service cloud.firestore {
             && request.resource.data.keys().hasAll(["home", "away", "updatedAt"])
             && request.resource.data.keys().hasOnly(["home", "away", "updatedAt", "competitionId"])
             && isValidIsoString(request.resource.data.updatedAt)
+            && (!("competitionId" in request.resource.data) || (
+              request.resource.data.competitionId is string
+              && request.resource.data.competitionId.size() > 0
+              && request.resource.data.competitionId.size() <= 80
+              && request.resource.data.competitionId.matches("^[a-z0-9-]+$")
+            ))
             && isMatchOpen(
               "competitionId" in request.resource.data ? request.resource.data.competitionId : "brasileirao-serie-a-2027",
               matchId
@@ -433,7 +446,7 @@ service cloud.firestore {
       }
     }
 
-    // Snapshot público único de estatísticas (ex.: public_data/brasileirao_stats).
+    // Snapshot público único de estatísticas (ex.: public_data/brasileirao_stats, public_data/baianao_2027_stats).
     // Leitura pública para minimizar leituras no plano gratuito; escrita bloqueada
     // no cliente (feita apenas via service account em scripts/sync-stats.mjs).
     match /public_data/{docId} {

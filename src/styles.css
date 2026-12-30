@@ -2322,3 +2322,114 @@ html[data-tv="true"] .group-save-footer {
   font-size: 0.76rem;
   font-weight: 600;
 }
+
+/* Chaveamento de Mata-mata (competições league_knockout, ex.: Baianão) */
+.knockout-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+.knockout-panel[hidden] {
+  display: none !important;
+}
+.ko-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.ko-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+.ko-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.ko-stage {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.ko-stage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+.ko-stage-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.ko-stage-meta {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.ko-ties {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ko-tie-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.ko-tie-card.is-projected {
+  border-style: dashed;
+}
+.ko-team-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 0.78rem;
+  color: var(--text-primary);
+}
+.ko-team-row.ko-winner .ko-team-name,
+.ko-team-row.ko-winner .ko-score {
+  color: var(--accent-text);
+  font-weight: 800;
+}
+.ko-team-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ko-seed {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 22px;
+}
+.ko-team-name,
+.ko-tbd {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ko-tbd {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.ko-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ko-tie-note {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}

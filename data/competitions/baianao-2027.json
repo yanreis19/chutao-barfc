@@ -1,0 +1,1227 @@
+{
+  "id": "baianao-2027",
+  "slug": "baianao",
+  "name": "Campeonato Baiano",
+  "season": 2027,
+  "type": "league_knockout",
+  "category": "men",
+  "status": "upcoming",
+  "updatedAt": "2026-12-30T03:38:12.384Z",
+  "source": "ge-globo+fbf-2027",
+  "currentStageId": "regular",
+  "currentRound": 1,
+  "teamIds": [
+    "BAH",
+    "FFC",
+    "FLF",
+    "GAL",
+    "JCP",
+    "JEQ",
+    "JUA",
+    "PSC",
+    "SSA",
+    "VIT"
+  ],
+  "baseStats": {
+    "BAH": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "FFC": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "FLF": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "GAL": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "JCP": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "JEQ": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "JUA": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "PSC": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "SSA": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    },
+    "VIT": {
+      "j": 0,
+      "v": 0,
+      "e": 0,
+      "d": 0,
+      "gp": 0,
+      "gc": 0
+    }
+  },
+  "sync": {
+    "gePageUrl": "https://ge.globo.com/ba/futebol/campeonato-baiano/",
+    "geEditionId": 7313,
+    "geFaseSlug": "primeira-fase-2027",
+    "geTeamIdMap": {
+      "265": "BAH",
+      "287": "VIT",
+      "333": "FLF",
+      "334": "GAL",
+      "3306": "JUA",
+      "3583": "JCP",
+      "4529": "JEQ",
+      "9140": "PSC",
+      "10023": "SSA",
+      "10061": "FFC"
+    },
+    "aliases": {
+      "feira forte": "FFC",
+      "feira forte club": "FFC",
+      "feira fc": "FFC",
+      "fluminense": "FLF",
+      "fluminense de feira": "FLF",
+      "fluminense ba": "FLF",
+      "galicia": "GAL",
+      "jacuipense": "JCP",
+      "jequie": "JEQ",
+      "juazeirense": "JUA",
+      "porto": "PSC",
+      "porto ba": "PSC",
+      "porto sport club": "PSC",
+      "ssa": "SSA",
+      "ssa fc": "SSA",
+      "bahia": "BAH",
+      "vitoria": "VIT",
+      "ec vitoria": "VIT"
+    }
+  },
+  "rules": {
+    "pointsWin": 3,
+    "pointsDraw": 1,
+    "tieBreakers": [
+      "pts",
+      "wins",
+      "gd",
+      "gf",
+      "h2h"
+    ],
+    "allowExtraTime": false,
+    "allowPenalties": true,
+    "relegationStart": 9,
+    "relegationLabel": "Z-2",
+    "turnSplitRound": null,
+    "defaultZonePreset": "G-4",
+    "zonePresets": {
+      "G-4": [
+        {
+          "id": "semi",
+          "label": "1º–4º Semifinais",
+          "from": 1,
+          "to": 4,
+          "colorVar": "--lib-color",
+          "rowClass": "zone-lib"
+        },
+        {
+          "id": "z2",
+          "label": "9º–10º Rebaixamento (Z-2)",
+          "from": 9,
+          "to": 10,
+          "colorVar": "--z4-color",
+          "rowClass": "zone-z4"
+        }
+      ]
+    },
+    "zones": [
+      {
+        "id": "semi",
+        "label": "1º–4º Semifinais",
+        "from": 1,
+        "to": 4,
+        "colorVar": "--lib-color",
+        "rowClass": "zone-lib"
+      },
+      {
+        "id": "z2",
+        "label": "9º–10º Rebaixamento (Z-2)",
+        "from": 9,
+        "to": 10,
+        "colorVar": "--z4-color",
+        "rowClass": "zone-z4"
+      }
+    ],
+    "scoring": {
+      "cravada": 3,
+      "vencedor": 1,
+      "isolada": 0
+    },
+    "scoringMultiplierByStage": {
+      "regular": 1,
+      "semi": 1.5,
+      "final": 2
+    },
+    "criteriaLabel": "Pontos → Vitórias → Saldo → Gols Pró → Confronto Direto"
+  },
+  "stages": [
+    {
+      "id": "regular",
+      "name": "Primeira Fase",
+      "type": "league",
+      "order": 1,
+      "rounds": 9
+    },
+    {
+      "id": "semi",
+      "name": "Semifinais",
+      "type": "knockout",
+      "order": 2,
+      "legs": 1,
+      "dateLabel": "27/02 ou 28/02"
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "type": "knockout",
+      "order": 3,
+      "legs": 1,
+      "dateLabel": "06/03 ou 07/03"
+    }
+  ],
+  "matches": [
+    {
+      "id": "1-VIT-FFC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "FFC",
+      "status": "SCHEDULED",
+      "date": "2027-01-09T16:00:00-03:00",
+      "dateLabel": "Sáb 09/01 • 16:00",
+      "venue": "Barradão",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-FLF-JUA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "FLF",
+      "away": "JUA",
+      "status": "SCHEDULED",
+      "date": "2027-01-09T18:30:00-03:00",
+      "dateLabel": "Sáb 09/01 • 18:30",
+      "venue": "Joia da Princesa",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-JEQ-GAL",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "JEQ",
+      "away": "GAL",
+      "status": "SCHEDULED",
+      "date": "2027-01-09T21:00:00-03:00",
+      "dateLabel": "Sáb 09/01 • 21:00",
+      "venue": "Waldomiro Borges",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-BAH-SSA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "SSA",
+      "status": "SCHEDULED",
+      "date": "2027-01-10T16:00:00-03:00",
+      "dateLabel": "Dom 10/01 • 16:00",
+      "venue": "Arena Fonte Nova",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "1-PSC-JCP",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 1,
+      "leg": null,
+      "tieId": null,
+      "home": "PSC",
+      "away": "JCP",
+      "status": "SCHEDULED",
+      "date": "2027-01-10T18:30:00-03:00",
+      "dateLabel": "Dom 10/01 • 18:30",
+      "venue": "Agnaldo Bento",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-FFC-JEQ",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "FFC",
+      "away": "JEQ",
+      "status": "SCHEDULED",
+      "date": "2027-01-12T19:15:00-03:00",
+      "dateLabel": "Ter 12/01 • 19:15",
+      "venue": "Arena Cajueiro",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-JCP-BAH",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "JCP",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": "2027-01-13T19:15:00-03:00",
+      "dateLabel": "Qua 13/01 • 19:15",
+      "venue": "Joia da Princesa",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-SSA-FLF",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "SSA",
+      "away": "FLF",
+      "status": "SCHEDULED",
+      "date": "2027-01-13T21:30:00-03:00",
+      "dateLabel": "Qua 13/01 • 21:30",
+      "venue": "Antônio Carneiro",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-GAL-PSC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "GAL",
+      "away": "PSC",
+      "status": "SCHEDULED",
+      "date": "2027-01-14T19:15:00-03:00",
+      "dateLabel": "Qui 14/01 • 19:15",
+      "venue": "Arena Cajueiro",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "2-JUA-VIT",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 2,
+      "leg": null,
+      "tieId": null,
+      "home": "JUA",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": "2027-01-14T21:30:00-03:00",
+      "dateLabel": "Qui 14/01 • 21:30",
+      "venue": "Adauto Moraes",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-JEQ-BAH",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "JEQ",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": "2027-01-16T16:00:00-03:00",
+      "dateLabel": "Sáb 16/01 • 16:00",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-JCP-SSA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "JCP",
+      "away": "SSA",
+      "status": "SCHEDULED",
+      "date": "2027-01-16T18:30:00-03:00",
+      "dateLabel": "Sáb 16/01 • 18:30",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-FLF-GAL",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "FLF",
+      "away": "GAL",
+      "status": "SCHEDULED",
+      "date": "2027-01-17T16:00:00-03:00",
+      "dateLabel": "Dom 17/01 • 16:00",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-VIT-PSC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "PSC",
+      "status": "SCHEDULED",
+      "date": "2027-01-17T18:30:00-03:00",
+      "dateLabel": "Dom 17/01 • 18:30",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "3-JUA-FFC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 3,
+      "leg": null,
+      "tieId": null,
+      "home": "JUA",
+      "away": "FFC",
+      "status": "SCHEDULED",
+      "date": "2027-01-17T21:00:00-03:00",
+      "dateLabel": "Dom 17/01 • 21:00",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-JEQ-SSA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "JEQ",
+      "away": "SSA",
+      "status": "SCHEDULED",
+      "date": "2027-01-19T19:15:00-03:00",
+      "dateLabel": "Ter 19/01 • 19:15",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-PSC-FLF",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "PSC",
+      "away": "FLF",
+      "status": "SCHEDULED",
+      "date": "2027-01-20T17:00:00-03:00",
+      "dateLabel": "Qua 20/01 • 17:00",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-VIT-JCP",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "JCP",
+      "status": "SCHEDULED",
+      "date": "2027-01-20T19:15:00-03:00",
+      "dateLabel": "Qua 20/01 • 19:15",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-GAL-FFC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "GAL",
+      "away": "FFC",
+      "status": "SCHEDULED",
+      "date": "2027-01-20T21:30:00-03:00",
+      "dateLabel": "Qua 20/01 • 21:30",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "4-BAH-JUA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 4,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "JUA",
+      "status": "SCHEDULED",
+      "date": "2027-01-21T19:15:00-03:00",
+      "dateLabel": "Qui 21/01 • 19:15",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-FLF-JEQ",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "FLF",
+      "away": "JEQ",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/01 ou 24/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-BAH-VIT",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/01 ou 24/01 • a definir",
+      "venue": "Arena Fonte Nova",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-FFC-PSC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "FFC",
+      "away": "PSC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/01 ou 24/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-JCP-JUA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "JCP",
+      "away": "JUA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/01 ou 24/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-SSA-GAL",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "SSA",
+      "away": "GAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "23/01 ou 24/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-FFC-FLF",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "FFC",
+      "away": "FLF",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "30/01 ou 31/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-PSC-BAH",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "PSC",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "30/01 ou 31/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-JUA-SSA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "JUA",
+      "away": "SSA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "30/01 ou 31/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-GAL-JCP",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "GAL",
+      "away": "JCP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "30/01 ou 31/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "6-VIT-JEQ",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 6,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "JEQ",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "30/01 ou 31/01 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-FLF-VIT",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "FLF",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/02 ou 07/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-BAH-GAL",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "GAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/02 ou 07/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-JCP-FFC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "JCP",
+      "away": "FFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/02 ou 07/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-JEQ-JUA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "JEQ",
+      "away": "JUA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/02 ou 07/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "7-SSA-PSC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 7,
+      "leg": null,
+      "tieId": null,
+      "home": "SSA",
+      "away": "PSC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "06/02 ou 07/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-FFC-BAH",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "FFC",
+      "away": "BAH",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/02 ou 14/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-JCP-FLF",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "JCP",
+      "away": "FLF",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/02 ou 14/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-PSC-JEQ",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "PSC",
+      "away": "JEQ",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/02 ou 14/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-JUA-GAL",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "JUA",
+      "away": "GAL",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/02 ou 14/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "8-VIT-SSA",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 8,
+      "leg": null,
+      "tieId": null,
+      "home": "VIT",
+      "away": "SSA",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "13/02 ou 14/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-BAH-FLF",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "BAH",
+      "away": "FLF",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "Dom 21/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-JEQ-JCP",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "JEQ",
+      "away": "JCP",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "Dom 21/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-JUA-PSC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "JUA",
+      "away": "PSC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "Dom 21/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-SSA-FFC",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "SSA",
+      "away": "FFC",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "Dom 21/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "9-GAL-VIT",
+      "competitionId": "baianao-2027",
+      "stageId": "regular",
+      "round": 9,
+      "leg": null,
+      "tieId": null,
+      "home": "GAL",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": null,
+      "dateLabel": "Dom 21/02 • a definir",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    }
+  ]
+}

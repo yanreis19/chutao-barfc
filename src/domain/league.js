@@ -51,6 +51,15 @@ export function getActiveZones(competition, presetKey = null) {
   return Array.isArray(rules.zones) ? rules.zones : [];
 }
 
+export function getRelegationLabel(competition, totalTeams = 0) {
+  const rules = competition?.rules || {};
+  if (rules.relegationLabel) return rules.relegationLabel;
+  if (rules.relegationStart && totalTeams >= rules.relegationStart) {
+    return `Z-${totalTeams - rules.relegationStart + 1}`;
+  }
+  return "Z-4";
+}
+
 export function zoneClass(pos, zonesOrLibSlots = []) {
   if (typeof zonesOrLibSlots === "number") {
     const libSlots = zonesOrLibSlots;
@@ -235,7 +244,8 @@ export function computeStandings(competition, picks = {}, view = "all", options 
     }
   }
 
-  if (view === "all" && (competition?.type === "league" || !competition?.type)) {
+  const isLeagueStage = !competition?.type || competition.type === "league" || competition.type === "league_knockout";
+  if (view === "all" && isLeagueStage && (!stageId || stageId === "regular")) {
     computeMathTags(scopedMatches, table, picks, rules);
   }
 

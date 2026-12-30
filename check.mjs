@@ -90,16 +90,33 @@ const compIndex = JSON.parse(fs.readFileSync(new URL("./data/competitions/index.
 const comp = JSON.parse(fs.readFileSync(new URL(`./${compIndex.competitions[0].file}`, import.meta.url), "utf8"));
 
 assert.ok(html.includes("FALLBACK_COMPETITIONS") && html.includes("FALLBACK_TEAMS"));
+assert.ok(html.includes("knockout-panel") && html.includes("baianao-2027"), "HTML deve incluir painel de mata-mata e Baianão 2027");
 assert.equal((html.match(/data:image\/png;base64,/g) || []).length, 1, "Logo BAR FC embutida deve aparecer apenas 1 vez no HTML");
 
-// 1) Catálogo de clubes + competição oficial 2027
-assert.equal(teams.length, 20);
+// 1) Catálogo de clubes + competições oficiais 2027
+assert.ok(teams.length >= 20, "Catálogo deve manter os 20 clubes da Série A e aceitar estaduais");
+assert.equal(new Set(teams.map((t) => t.id)).size, teams.length, "IDs de clubes devem ser únicos");
 assert.equal(comp.id, "brasileirao-serie-a-2027");
 assert.equal(comp.season, 2027);
 assert.equal(comp.type, "league");
 assert.equal(comp.teamIds.length, 20);
 assert.equal(comp.matches.length, 380);
 assert.equal(new Set(comp.matches.map((m) => m.id)).size, 380);
+const baianaoEntry = compIndex.competitions.find((c) => c.id === "baianao-2027");
+if (baianaoEntry) {
+  const baianao = JSON.parse(fs.readFileSync(new URL(`./${baianaoEntry.file}`, import.meta.url), "utf8"));
+  assert.equal(baianao.type, "league_knockout");
+  assert.equal(baianao.teamIds.length, 10);
+  assert.equal(baianao.matches.length, 45);
+  assert.equal(new Set(baianao.matches.map((m) => m.id)).size, 45);
+  assert.equal(baianao.rules.relegationStart, 9);
+  for (const tid of baianao.teamIds) assert.ok(teamsById[tid], `Clube ausente em teams.json: ${tid}`);
+  for (let r = 1; r <= 9; r++) {
+    const rm = baianao.matches.filter((m) => m.round === r);
+    assert.equal(rm.length, 5);
+    assert.equal(new Set(rm.flatMap((m) => [m.home, m.away])).size, 10);
+  }
+}
 for (const m of comp.matches) {
   assert.equal(m.competitionId, comp.id);
   assert.equal(m.stageId, "regular");
@@ -300,12 +317,13 @@ assert.equal(af.matches[0].status, "POSTPONED");
 const applied = applySyncToCompetition(comp, af);
 assert.equal(applied.matches[0].dateLabel, "27/01 ou 28/01");
 assert.equal(applied.matches[0].competitionId, comp.id);
-assert.equal(validateDataset({ season: 2027, teams, matches: comp.matches }, comp, 2027), true);
-assert.throws(() => validateDataset({ season: 2026, teams, matches: comp.matches }, comp, 2027), /Temporada divergente/);
-assert.throws(() => validateDataset({ season: 2026, teams, matches: comp.matches }, comp, 2026), /Temporada divergente do arquivo atual/);
-assert.throws(() => validateDataset({ season: 2027, teams: [...teams.slice(0, 19), { id: "BOT", name: "Botafogo" }], matches: comp.matches }, comp, 2027), /Clubes divergentes/);
-assert.throws(() => validateDataset({ season: 2027, teams: teams.slice(0, 18), matches: comp.matches }, comp, 2027), /Quantidade de clubes/);
-assert.throws(() => validateDataset({ season: 2027, teams, matches: comp.matches.slice(0, 10) }, comp, 2027), /Resposta parcial/);
+const brTeams = teams.filter((t) => comp.teamIds.includes(t.id));
+assert.equal(validateDataset({ season: 2027, teams: brTeams, matches: comp.matches }, comp, 2027), true);
+assert.throws(() => validateDataset({ season: 2026, teams: brTeams, matches: comp.matches }, comp, 2027), /Temporada divergente/);
+assert.throws(() => validateDataset({ season: 2026, teams: brTeams, matches: comp.matches }, comp, 2026), /Temporada divergente do arquivo atual/);
+assert.throws(() => validateDataset({ season: 2027, teams: [...brTeams.slice(0, 19), { id: "BOT", name: "Botafogo" }], matches: comp.matches }, comp, 2027), /Clubes divergentes/);
+assert.throws(() => validateDataset({ season: 2027, teams: brTeams.slice(0, 18), matches: comp.matches }, comp, 2027), /Quantidade de clubes/);
+assert.throws(() => validateDataset({ season: 2027, teams: brTeams, matches: comp.matches.slice(0, 10) }, comp, 2027), /Resposta parcial/);
 assert.equal(hasCompetitionChanges(comp, { ...comp, updatedAt: "2099-01-01T00:00:00Z" }), false);
 assert.equal(hasCompetitionChanges(comp, { ...comp, currentRound: 2 }), true);
 const rPartial = { matches: [{ round: 1, status: "FINISHED" }, { round: 1, status: "SCHEDULED" }] };
