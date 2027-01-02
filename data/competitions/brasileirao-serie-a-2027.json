@@ -6,8 +6,8 @@
   "type": "league",
   "category": "men",
   "status": "upcoming",
-  "updatedAt": "2026-12-30T11:18:03.723Z",
-  "source": "espn",
+  "updatedAt": "2027-01-02T14:20:47.440Z",
+  "source": "football-data.org",
   "currentStageId": "regular",
   "currentRound": 1,
   "teamIds": [
@@ -377,8 +377,7 @@
       "home": "FLU",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Estadio do Maracana, Rio de Janeiro",
       "score": {
         "regular": {
@@ -399,8 +398,7 @@
       "home": "VAS",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Estádio São Januário, Rio de Janeiro",
       "score": {
         "regular": {
@@ -421,8 +419,7 @@
       "home": "PAL",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Allianz Parque, Sao Paulo",
       "score": {
         "regular": {
@@ -443,8 +440,7 @@
       "home": "SAO",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Estádio Cícero Pompeu de Toledo, Sao Paulo",
       "score": {
         "regular": {
@@ -465,8 +461,7 @@
       "home": "NOV",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Estádio Dr. Jorge Ismael de Biasi, Novo Horizonte",
       "score": {
         "regular": {
@@ -487,8 +482,7 @@
       "home": "CAM",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Arena MRV, Belo Horizonte",
       "score": {
         "regular": {
@@ -509,8 +503,7 @@
       "home": "GRE",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Arena do Grêmio, Porto Alegre",
       "score": {
         "regular": {
@@ -531,8 +524,7 @@
       "home": "CAP",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Arena da Baixada, Curitiba",
       "score": {
         "regular": {
@@ -553,8 +545,7 @@
       "home": "VIT",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Estadio Manoel Barradas, Salvador",
       "score": {
         "regular": {
@@ -575,8 +566,7 @@
       "home": "VNO",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": "2027-01-27T20:00Z",
-      "dateLabel": "27/01 ou 28/01",
+      "date": "2027-01-27T00:00:00Z",
       "venue": "Estádio Onésio Brasileiro Alvarenga, Goiãnia",
       "score": {
         "regular": {
@@ -597,8 +587,7 @@
       "home": "FLA",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -619,8 +608,7 @@
       "home": "RBB",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -641,8 +629,7 @@
       "home": "COR",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -663,8 +650,7 @@
       "home": "SAN",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -685,8 +671,7 @@
       "home": "MIR",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -707,8 +692,7 @@
       "home": "CRU",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -729,8 +713,7 @@
       "home": "JUV",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -751,8 +734,7 @@
       "home": "CFC",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -773,8 +755,7 @@
       "home": "BAH",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -795,8 +776,7 @@
       "home": "FOR",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/02 ou 04/02",
+      "date": "2027-02-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -817,8 +797,7 @@
       "home": "FLU",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -839,8 +818,7 @@
       "home": "RBB",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -861,8 +839,7 @@
       "home": "PAL",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -883,8 +860,7 @@
       "home": "SAO",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -905,8 +881,7 @@
       "home": "NOV",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -927,8 +902,7 @@
       "home": "CAM",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -949,8 +923,7 @@
       "home": "GRE",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -971,8 +944,7 @@
       "home": "CAP",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -993,8 +965,7 @@
       "home": "VIT",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1015,8 +986,7 @@
       "home": "FOR",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/02 ou 11/02",
+      "date": "2027-02-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1037,8 +1007,7 @@
       "home": "FLA",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1059,8 +1028,7 @@
       "home": "VAS",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1081,8 +1049,7 @@
       "home": "COR",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1103,8 +1070,7 @@
       "home": "SAN",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1125,8 +1091,7 @@
       "home": "MIR",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1147,8 +1112,7 @@
       "home": "CRU",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1169,8 +1133,7 @@
       "home": "JUV",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1191,8 +1154,7 @@
       "home": "CFC",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1213,8 +1175,7 @@
       "home": "BAH",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1235,162 +1196,7 @@
       "home": "VNO",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/02 ou 18/02",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-FLU-GRE",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "FLU",
-      "away": "GRE",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-VAS-FLA",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "VAS",
-      "away": "FLA",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-PAL-MIR",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "PAL",
-      "away": "MIR",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-SAO-COR",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "SAO",
-      "away": "COR",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-NOV-RBB",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "NOV",
-      "away": "RBB",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-CAM-CRU",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "CAM",
-      "away": "CRU",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "5-JUV-VNO",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 5,
-      "leg": null,
-      "tieId": null,
-      "home": "JUV",
-      "away": "VNO",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
+      "date": "2027-02-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1411,8 +1217,7 @@
       "home": "CAP",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
+      "date": "2027-03-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1433,8 +1238,7 @@
       "home": "BAH",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
+      "date": "2027-03-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1455,8 +1259,154 @@
       "home": "FOR",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/03 ou 11/03",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-FLU-GRE",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "FLU",
+      "away": "GRE",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-VAS-FLA",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "FLA",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-PAL-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-SAO-COR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "SAO",
+      "away": "COR",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-NOV-RBB",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "NOV",
+      "away": "RBB",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-CAM-CRU",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "CAM",
+      "away": "CRU",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "5-JUV-VNO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 5,
+      "leg": null,
+      "tieId": null,
+      "home": "JUV",
+      "away": "VNO",
+      "status": "SCHEDULED",
+      "date": "2027-03-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1477,8 +1427,7 @@
       "home": "FLA",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1499,8 +1448,7 @@
       "home": "RBB",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1521,8 +1469,7 @@
       "home": "COR",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1543,8 +1490,7 @@
       "home": "SAN",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1565,8 +1511,7 @@
       "home": "MIR",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1587,8 +1532,7 @@
       "home": "CRU",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1609,8 +1553,7 @@
       "home": "GRE",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1631,8 +1574,7 @@
       "home": "CAP",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1653,8 +1595,7 @@
       "home": "VIT",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1675,8 +1616,7 @@
       "home": "VNO",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "13/03, 14/03 ou 15/03",
+      "date": "2027-03-13T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1697,8 +1637,7 @@
       "home": "FLU",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1719,8 +1658,7 @@
       "home": "VAS",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1741,8 +1679,7 @@
       "home": "PAL",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1763,8 +1700,7 @@
       "home": "SAO",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1785,8 +1721,7 @@
       "home": "NOV",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1807,8 +1742,7 @@
       "home": "CAM",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1829,8 +1763,7 @@
       "home": "JUV",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1851,8 +1784,7 @@
       "home": "CFC",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1873,8 +1805,7 @@
       "home": "BAH",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1895,8 +1826,7 @@
       "home": "FOR",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/03 ou 21/03",
+      "date": "2027-03-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1917,8 +1847,7 @@
       "home": "FLU",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1939,8 +1868,7 @@
       "home": "RBB",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1961,8 +1889,7 @@
       "home": "COR",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -1983,8 +1910,7 @@
       "home": "SAN",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2005,8 +1931,7 @@
       "home": "MIR",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2027,8 +1952,7 @@
       "home": "CRU",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2049,8 +1973,7 @@
       "home": "GRE",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2071,8 +1994,7 @@
       "home": "CAP",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2093,8 +2015,7 @@
       "home": "VIT",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2115,8 +2036,7 @@
       "home": "VNO",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/03 ou 01/04",
+      "date": "2027-03-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2137,8 +2057,7 @@
       "home": "FLA",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2159,8 +2078,7 @@
       "home": "VAS",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2181,8 +2099,7 @@
       "home": "PAL",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2203,8 +2120,7 @@
       "home": "SAN",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2225,8 +2141,7 @@
       "home": "NOV",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2247,8 +2162,7 @@
       "home": "CAM",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2269,8 +2183,7 @@
       "home": "JUV",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2291,8 +2204,7 @@
       "home": "CFC",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2313,8 +2225,7 @@
       "home": "BAH",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2335,8 +2246,7 @@
       "home": "FOR",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/04, 04/04 ou 05/04",
+      "date": "2027-04-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2357,8 +2267,7 @@
       "home": "FLU",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2379,8 +2288,7 @@
       "home": "RBB",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2401,8 +2309,7 @@
       "home": "PAL",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2423,8 +2330,7 @@
       "home": "SAO",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2445,8 +2351,7 @@
       "home": "MIR",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2467,8 +2372,7 @@
       "home": "CAM",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2489,8 +2393,7 @@
       "home": "GRE",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2511,8 +2414,7 @@
       "home": "CAP",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2533,8 +2435,7 @@
       "home": "VIT",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2555,8 +2456,7 @@
       "home": "VNO",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "10/04, 11/04 ou 12/04",
+      "date": "2027-04-10T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2577,8 +2477,7 @@
       "home": "FLA",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2599,8 +2498,7 @@
       "home": "VAS",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2621,8 +2519,7 @@
       "home": "COR",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2643,8 +2540,7 @@
       "home": "SAN",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2665,8 +2561,7 @@
       "home": "NOV",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2687,8 +2582,7 @@
       "home": "CRU",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2709,8 +2603,7 @@
       "home": "JUV",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2731,8 +2624,7 @@
       "home": "CFC",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2753,8 +2645,7 @@
       "home": "BAH",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2775,8 +2666,7 @@
       "home": "FOR",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "17/04, 18/04 ou 19/04",
+      "date": "2027-04-17T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2797,8 +2687,7 @@
       "home": "FLU",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2819,8 +2708,7 @@
       "home": "RBB",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2841,8 +2729,7 @@
       "home": "COR",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2863,8 +2750,7 @@
       "home": "SAO",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2885,8 +2771,7 @@
       "home": "MIR",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2907,8 +2792,7 @@
       "home": "CAM",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2929,8 +2813,7 @@
       "home": "GRE",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2951,8 +2834,7 @@
       "home": "CFC",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2973,8 +2855,7 @@
       "home": "VIT",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -2995,8 +2876,7 @@
       "home": "FOR",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "24/04, 25/04 ou 26/04",
+      "date": "2027-04-24T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3017,8 +2897,7 @@
       "home": "FLA",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3039,8 +2918,7 @@
       "home": "VAS",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3061,8 +2939,7 @@
       "home": "PAL",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3083,8 +2960,7 @@
       "home": "SAN",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3105,8 +2981,7 @@
       "home": "NOV",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3127,8 +3002,7 @@
       "home": "CRU",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3149,8 +3023,7 @@
       "home": "JUV",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3171,8 +3044,7 @@
       "home": "CAP",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3193,8 +3065,7 @@
       "home": "BAH",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3215,8 +3086,7 @@
       "home": "VNO",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/05, 02/05 ou 03/05",
+      "date": "2027-05-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3237,8 +3107,7 @@
       "home": "FLU",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3259,8 +3128,7 @@
       "home": "RBB",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3281,8 +3149,7 @@
       "home": "COR",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3303,8 +3170,7 @@
       "home": "SAO",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3325,8 +3191,7 @@
       "home": "NOV",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3347,8 +3212,7 @@
       "home": "CAM",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3369,8 +3233,7 @@
       "home": "GRE",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3391,8 +3254,7 @@
       "home": "CFC",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3413,8 +3275,7 @@
       "home": "BAH",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3435,8 +3296,7 @@
       "home": "FOR",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "08/05, 09/05 ou 10/05",
+      "date": "2027-05-08T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3457,8 +3317,7 @@
       "home": "FLA",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3479,8 +3338,7 @@
       "home": "VAS",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3501,8 +3359,7 @@
       "home": "PAL",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3523,8 +3380,7 @@
       "home": "SAN",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3545,8 +3401,7 @@
       "home": "MIR",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3567,8 +3422,7 @@
       "home": "CRU",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3589,8 +3443,7 @@
       "home": "JUV",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3611,8 +3464,7 @@
       "home": "CAP",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3633,8 +3485,7 @@
       "home": "VIT",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3655,8 +3506,7 @@
       "home": "VNO",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "15/05, 16/05 ou 17/05",
+      "date": "2027-05-15T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3677,8 +3527,7 @@
       "home": "FLU",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3699,8 +3548,7 @@
       "home": "RBB",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3721,8 +3569,7 @@
       "home": "COR",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3743,8 +3590,7 @@
       "home": "SAN",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3765,8 +3611,7 @@
       "home": "MIR",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3787,8 +3632,7 @@
       "home": "CAM",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3809,8 +3653,7 @@
       "home": "GRE",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3831,8 +3674,7 @@
       "home": "CFC",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3853,8 +3695,7 @@
       "home": "BAH",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3875,8 +3716,7 @@
       "home": "FOR",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "22/05, 23/05 ou 24/05",
+      "date": "2027-05-22T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3897,8 +3737,7 @@
       "home": "FLA",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3919,8 +3758,7 @@
       "home": "VAS",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3941,8 +3779,7 @@
       "home": "PAL",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3963,8 +3800,7 @@
       "home": "SAO",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -3985,8 +3821,7 @@
       "home": "NOV",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4007,8 +3842,7 @@
       "home": "CRU",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4029,8 +3863,7 @@
       "home": "JUV",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4051,8 +3884,7 @@
       "home": "CAP",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4073,8 +3905,7 @@
       "home": "VIT",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4095,8 +3926,7 @@
       "home": "VNO",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "29/05, 30/05 ou 31/05",
+      "date": "2027-05-29T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4117,8 +3947,7 @@
       "home": "FLA",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4139,8 +3968,7 @@
       "home": "RBB",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4161,8 +3989,7 @@
       "home": "COR",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4183,8 +4010,7 @@
       "home": "SAN",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4205,8 +4031,7 @@
       "home": "MIR",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4227,8 +4052,7 @@
       "home": "CRU",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4249,8 +4073,7 @@
       "home": "JUV",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4271,8 +4094,7 @@
       "home": "CFC",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4293,8 +4115,7 @@
       "home": "BAH",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4315,8 +4136,7 @@
       "home": "FOR",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "05/06 ou 06/06",
+      "date": "2027-06-05T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4337,8 +4157,7 @@
       "home": "FLU",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4359,8 +4178,7 @@
       "home": "VAS",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4381,8 +4199,7 @@
       "home": "PAL",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4403,8 +4220,7 @@
       "home": "SAO",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4425,8 +4241,7 @@
       "home": "NOV",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4447,8 +4262,7 @@
       "home": "CAM",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4469,8 +4283,7 @@
       "home": "GRE",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4491,8 +4304,7 @@
       "home": "CAP",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4513,8 +4325,7 @@
       "home": "VIT",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4535,8 +4346,7 @@
       "home": "VNO",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/06 ou 17/06",
+      "date": "2027-06-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4557,8 +4367,7 @@
       "home": "FLA",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4579,8 +4388,7 @@
       "home": "RBB",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4601,8 +4409,7 @@
       "home": "COR",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4623,8 +4430,7 @@
       "home": "SAN",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4645,8 +4451,7 @@
       "home": "MIR",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4667,8 +4472,7 @@
       "home": "CRU",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4689,8 +4493,7 @@
       "home": "JUV",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4711,8 +4514,7 @@
       "home": "CFC",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4733,8 +4535,7 @@
       "home": "BAH",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4755,8 +4556,7 @@
       "home": "FOR",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "28/07 ou 29/07",
+      "date": "2027-07-28T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4777,8 +4577,7 @@
       "home": "FLU",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4799,8 +4598,7 @@
       "home": "VAS",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4821,8 +4619,7 @@
       "home": "PAL",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4843,8 +4640,7 @@
       "home": "SAO",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4865,8 +4661,7 @@
       "home": "NOV",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4887,8 +4682,7 @@
       "home": "CAM",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4909,8 +4703,7 @@
       "home": "GRE",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4931,8 +4724,7 @@
       "home": "CAP",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4953,8 +4745,7 @@
       "home": "VIT",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4975,8 +4766,7 @@
       "home": "VNO",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "31/07, 01/08 ou 02/08",
+      "date": "2027-07-31T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -4997,8 +4787,7 @@
       "home": "FLA",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5019,8 +4808,7 @@
       "home": "VAS",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5041,8 +4829,7 @@
       "home": "COR",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5063,8 +4850,7 @@
       "home": "SAN",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5085,8 +4871,7 @@
       "home": "MIR",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5107,8 +4892,7 @@
       "home": "CRU",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5129,8 +4913,7 @@
       "home": "JUV",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5151,8 +4934,7 @@
       "home": "CFC",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5173,8 +4955,7 @@
       "home": "BAH",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5195,8 +4976,7 @@
       "home": "VNO",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/08 ou 05/08",
+      "date": "2027-08-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5217,8 +4997,7 @@
       "home": "FLU",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5239,8 +5018,7 @@
       "home": "RBB",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5261,8 +5039,7 @@
       "home": "PAL",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5283,8 +5060,7 @@
       "home": "SAO",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5305,8 +5081,7 @@
       "home": "NOV",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5327,8 +5102,7 @@
       "home": "CAM",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5349,8 +5123,7 @@
       "home": "GRE",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5371,8 +5144,7 @@
       "home": "CAP",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5393,8 +5165,7 @@
       "home": "VIT",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5415,8 +5186,7 @@
       "home": "FOR",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "07/08, 08/08 ou 09/08",
+      "date": "2027-08-07T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5437,8 +5207,7 @@
       "home": "FLA",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5459,8 +5228,7 @@
       "home": "RBB",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5481,8 +5249,7 @@
       "home": "COR",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5503,8 +5270,7 @@
       "home": "SAN",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5525,8 +5291,7 @@
       "home": "MIR",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5547,8 +5312,7 @@
       "home": "CRU",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5569,8 +5333,7 @@
       "home": "GRE",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5591,8 +5354,7 @@
       "home": "CFC",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5613,8 +5375,7 @@
       "home": "VIT",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5635,8 +5396,7 @@
       "home": "VNO",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "14/08, 15/08 ou 16/08",
+      "date": "2027-08-14T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5657,8 +5417,7 @@
       "home": "FLU",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5679,8 +5438,7 @@
       "home": "VAS",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5701,8 +5459,7 @@
       "home": "PAL",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5723,8 +5480,7 @@
       "home": "SAO",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5745,8 +5501,7 @@
       "home": "NOV",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5767,8 +5522,7 @@
       "home": "CAM",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5789,8 +5543,7 @@
       "home": "JUV",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5811,8 +5564,7 @@
       "home": "CFC",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5833,8 +5585,7 @@
       "home": "BAH",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5855,8 +5606,7 @@
       "home": "FOR",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "25/08 ou 26/08",
+      "date": "2027-08-25T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5877,8 +5627,7 @@
       "home": "FLA",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5899,8 +5648,7 @@
       "home": "RBB",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5921,8 +5669,7 @@
       "home": "COR",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5943,8 +5690,7 @@
       "home": "SAN",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5965,8 +5711,7 @@
       "home": "MIR",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -5987,8 +5732,7 @@
       "home": "CRU",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6009,8 +5753,7 @@
       "home": "GRE",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6031,8 +5774,7 @@
       "home": "CAP",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6053,8 +5795,7 @@
       "home": "VIT",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6075,8 +5816,7 @@
       "home": "VNO",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/09 ou 02/09",
+      "date": "2027-09-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6097,8 +5837,7 @@
       "home": "FLA",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6119,8 +5858,7 @@
       "home": "VAS",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6141,8 +5879,7 @@
       "home": "PAL",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6163,8 +5900,7 @@
       "home": "SAO",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6185,8 +5921,7 @@
       "home": "NOV",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6207,8 +5942,7 @@
       "home": "CAM",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6229,8 +5963,7 @@
       "home": "JUV",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6251,8 +5984,7 @@
       "home": "CFC",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6273,8 +6005,7 @@
       "home": "BAH",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6295,8 +6026,7 @@
       "home": "FOR",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "04/09, 05/09 ou 06/09",
+      "date": "2027-09-04T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6317,8 +6047,7 @@
       "home": "FLU",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6339,8 +6068,7 @@
       "home": "RBB",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6361,8 +6089,7 @@
       "home": "COR",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6383,8 +6110,7 @@
       "home": "SAO",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6405,8 +6131,7 @@
       "home": "MIR",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6427,8 +6152,7 @@
       "home": "CRU",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6449,8 +6173,7 @@
       "home": "GRE",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6471,8 +6194,7 @@
       "home": "CAP",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6493,8 +6215,7 @@
       "home": "VIT",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6515,8 +6236,7 @@
       "home": "VNO",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "11/09, 12/09 ou 13/09",
+      "date": "2027-09-11T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6537,8 +6257,7 @@
       "home": "FLA",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6559,8 +6278,7 @@
       "home": "VAS",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6581,8 +6299,7 @@
       "home": "COR",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6603,8 +6320,7 @@
       "home": "SAN",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6625,8 +6341,7 @@
       "home": "NOV",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6647,8 +6362,7 @@
       "home": "CRU",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6669,8 +6383,7 @@
       "home": "JUV",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6691,8 +6404,7 @@
       "home": "CFC",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6713,8 +6425,7 @@
       "home": "BAH",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6735,8 +6446,7 @@
       "home": "FOR",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "18/09 ou 19/09",
+      "date": "2027-09-18T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6757,8 +6467,7 @@
       "home": "FLU",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6779,8 +6488,7 @@
       "home": "RBB",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6801,8 +6509,7 @@
       "home": "PAL",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6823,8 +6530,7 @@
       "home": "SAO",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6845,8 +6551,7 @@
       "home": "MIR",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6867,8 +6572,7 @@
       "home": "CAM",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6889,8 +6593,7 @@
       "home": "GRE",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6911,8 +6614,7 @@
       "home": "CAP",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6933,8 +6635,7 @@
       "home": "VIT",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -6955,74 +6656,7 @@
       "home": "VNO",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "06/10 ou 07/10",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "31-FLA-MIR",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 31,
-      "leg": null,
-      "tieId": null,
-      "home": "FLA",
-      "away": "MIR",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "31-VAS-SAO",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 31,
-      "leg": null,
-      "tieId": null,
-      "home": "VAS",
-      "away": "SAO",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
-      "venue": "",
-      "score": {
-        "regular": {
-          "home": null,
-          "away": null
-        },
-        "extraTime": null,
-        "penalties": null
-      }
-    },
-    {
-      "id": "31-PAL-VIT",
-      "competitionId": "brasileirao-serie-a-2027",
-      "stageId": "regular",
-      "round": 31,
-      "leg": null,
-      "tieId": null,
-      "home": "PAL",
-      "away": "VIT",
-      "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-06T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7043,8 +6677,7 @@
       "home": "SAN",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7065,8 +6698,7 @@
       "home": "NOV",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7087,8 +6719,7 @@
       "home": "CRU",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7109,8 +6740,7 @@
       "home": "JUV",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7131,8 +6761,7 @@
       "home": "CAP",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7153,8 +6782,7 @@
       "home": "BAH",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7175,8 +6803,70 @@
       "home": "VNO",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "09/10, 10/10 ou 11/10",
+      "date": "2027-10-09T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-FLA-MIR",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "FLA",
+      "away": "MIR",
+      "status": "SCHEDULED",
+      "date": "2027-10-09T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-VAS-SAO",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "VAS",
+      "away": "SAO",
+      "status": "SCHEDULED",
+      "date": "2027-10-09T00:00:00Z",
+      "venue": "",
+      "score": {
+        "regular": {
+          "home": null,
+          "away": null
+        },
+        "extraTime": null,
+        "penalties": null
+      }
+    },
+    {
+      "id": "31-PAL-VIT",
+      "competitionId": "brasileirao-serie-a-2027",
+      "stageId": "regular",
+      "round": 31,
+      "leg": null,
+      "tieId": null,
+      "home": "PAL",
+      "away": "VIT",
+      "status": "SCHEDULED",
+      "date": "2027-10-09T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7197,8 +6887,7 @@
       "home": "FLU",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7219,8 +6908,7 @@
       "home": "RBB",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7241,8 +6929,7 @@
       "home": "COR",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7263,8 +6950,7 @@
       "home": "SAO",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7285,8 +6971,7 @@
       "home": "MIR",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7307,8 +6992,7 @@
       "home": "CAM",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7329,8 +7013,7 @@
       "home": "GRE",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7351,8 +7034,7 @@
       "home": "CFC",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7373,8 +7055,7 @@
       "home": "VIT",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7395,8 +7076,7 @@
       "home": "FOR",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "16/10, 17/10 ou 18/10",
+      "date": "2027-10-16T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7417,8 +7097,7 @@
       "home": "FLA",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7439,8 +7118,7 @@
       "home": "VAS",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7461,8 +7139,7 @@
       "home": "PAL",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7483,8 +7160,7 @@
       "home": "SAN",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7505,8 +7181,7 @@
       "home": "MIR",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7527,8 +7202,7 @@
       "home": "CRU",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7549,8 +7223,7 @@
       "home": "JUV",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7571,8 +7244,7 @@
       "home": "CAP",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7593,8 +7265,7 @@
       "home": "VIT",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7615,8 +7286,7 @@
       "home": "VNO",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "23/10, 24/10 ou 25/10",
+      "date": "2027-10-23T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7637,8 +7307,7 @@
       "home": "FLU",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7659,8 +7328,7 @@
       "home": "RBB",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7681,8 +7349,7 @@
       "home": "COR",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7703,8 +7370,7 @@
       "home": "SAO",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7725,8 +7391,7 @@
       "home": "NOV",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7747,8 +7412,7 @@
       "home": "CAM",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7769,8 +7433,7 @@
       "home": "GRE",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7791,8 +7454,7 @@
       "home": "CFC",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7813,8 +7475,7 @@
       "home": "BAH",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7835,8 +7496,7 @@
       "home": "FOR",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/10 ou 28/10",
+      "date": "2027-10-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7857,8 +7517,7 @@
       "home": "FLA",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7879,8 +7538,7 @@
       "home": "VAS",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7901,8 +7559,7 @@
       "home": "PAL",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7923,8 +7580,7 @@
       "home": "SAO",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7945,8 +7601,7 @@
       "home": "NOV",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7967,8 +7622,7 @@
       "home": "CRU",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -7989,8 +7643,7 @@
       "home": "JUV",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8011,8 +7664,7 @@
       "home": "CAP",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8033,8 +7685,7 @@
       "home": "VIT",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8055,8 +7706,7 @@
       "home": "VNO",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "03/11 ou 04/11",
+      "date": "2027-11-03T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8077,8 +7727,7 @@
       "home": "FLU",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8099,8 +7748,7 @@
       "home": "RBB",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8121,8 +7769,7 @@
       "home": "COR",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8143,8 +7790,7 @@
       "home": "SAN",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8165,8 +7811,7 @@
       "home": "MIR",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8187,8 +7832,7 @@
       "home": "CAM",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8209,8 +7853,7 @@
       "home": "GRE",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8231,8 +7874,7 @@
       "home": "CFC",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8253,8 +7895,7 @@
       "home": "BAH",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8275,8 +7916,7 @@
       "home": "FOR",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "20/11, 21/11 ou 22/11",
+      "date": "2027-11-20T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8297,8 +7937,7 @@
       "home": "FLU",
       "away": "RBB",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8319,8 +7958,7 @@
       "home": "VAS",
       "away": "JUV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8341,8 +7979,7 @@
       "home": "PAL",
       "away": "CFC",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8363,8 +8000,7 @@
       "home": "SAO",
       "away": "FLA",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8385,8 +8021,7 @@
       "home": "NOV",
       "away": "CRU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8407,8 +8042,7 @@
       "home": "CAM",
       "away": "FOR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8429,8 +8063,7 @@
       "home": "GRE",
       "away": "BAH",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8451,8 +8084,7 @@
       "home": "CAP",
       "away": "MIR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8473,8 +8105,7 @@
       "home": "VIT",
       "away": "COR",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8495,8 +8126,7 @@
       "home": "VNO",
       "away": "SAN",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "27/11 ou 28/11",
+      "date": "2027-11-27T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8517,8 +8147,7 @@
       "home": "FLA",
       "away": "CAM",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8539,8 +8168,7 @@
       "home": "RBB",
       "away": "CAP",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8561,8 +8189,7 @@
       "home": "COR",
       "away": "GRE",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8583,8 +8210,7 @@
       "home": "SAN",
       "away": "VAS",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8605,8 +8231,7 @@
       "home": "MIR",
       "away": "VIT",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8627,8 +8252,7 @@
       "home": "CRU",
       "away": "VNO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8649,8 +8273,7 @@
       "home": "JUV",
       "away": "NOV",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8671,8 +8294,7 @@
       "home": "CFC",
       "away": "FLU",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8693,8 +8315,7 @@
       "home": "BAH",
       "away": "PAL",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
@@ -8715,8 +8336,7 @@
       "home": "FOR",
       "away": "SAO",
       "status": "SCHEDULED",
-      "date": null,
-      "dateLabel": "01/12",
+      "date": "2027-12-01T00:00:00Z",
       "venue": "",
       "score": {
         "regular": {
