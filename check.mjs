@@ -314,7 +314,11 @@ const af = normalizeApiFootball({
   response: [{ fixture: { id: 77, date: null, status: { short: "PST" }, venue: {} }, league: { round: "Regular Season - 1" }, teams: { home: { id: 1, name: "Fluminense" }, away: { id: 2, name: "Mirassol" } }, goals: { home: null, away: null } }],
 }, 2027);
 assert.equal(af.matches[0].status, "POSTPONED");
-const applied = applySyncToCompetition(comp, af);
+const fixtureComp = {
+  ...comp,
+  matches: [{ id: "1-FLU-MIR", stageId: "regular", dateLabel: "27/01 ou 28/01", venue: "" }],
+};
+const applied = applySyncToCompetition(fixtureComp, af);
 assert.equal(applied.matches[0].dateLabel, "27/01 ou 28/01");
 assert.equal(applied.matches[0].competitionId, comp.id);
 const brTeams = teams.filter((t) => comp.teamIds.includes(t.id));

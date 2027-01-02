@@ -2,9 +2,10 @@ name: Atualizar dados (Brasileirão + Baianão)
 
 on:
   schedule:
-    # A cada 15 min nos horários de jogos (15h–00h BRT = 18h–03h UTC) + 1x às 06h BRT (09h UTC)
-    - cron: "*/15 18-23,0-3 * * *"
-    - cron: "0 9 * * *"
+    # Pré-temporada: 2x por dia (06h e 18h BRT = 09h e 21h UTC) para captar datas/horários confirmados.
+    # Ao iniciar o Baianão (09/01/2027), reativar o cron abaixo para atualização a cada 15 min:
+    # - cron: "*/15 18-23,0-3 * * *"
+    - cron: "0 9,21 * * *"
   workflow_dispatch:
     inputs:
       season:
