@@ -2,9 +2,9 @@ name: Atualizar dados (Brasileirão + Baianão)
 
 on:
   schedule:
-    # Pré-temporada: 2x por dia (06h e 18h BRT = 09h e 21h UTC) para captar datas/horários confirmados.
-    # Ao iniciar o Baianão (09/01/2027), reativar o cron abaixo para atualização a cada 15 min:
-    # - cron: "*/15 18-23,0-3 * * *"
+    # Até 08/01/2027 (pré-temporada): roda apenas às 06h e 18h BRT (09h e 21h UTC).
+    # A partir de 09/01/2027 (estreia do Baianão): passa a rodar a cada 15 min (15h–00h BRT) automaticamente.
+    - cron: "*/15 18-23,0-3 * * *"
     - cron: "0 9,21 * * *"
   workflow_dispatch:
     inputs:
@@ -21,14 +21,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Verificar janela de execução por data
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          TODAY="$(date -u +%Y-%m-%d)"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE" = "0 9,21 * * *" ] || [ "$TODAY" \> "2027-01-08" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "[OK] Executando sync (data UTC=$TODAY, evento=$EVENT_NAME, cron=$SCHEDULE)."
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "[SKIP] Pré-temporada ($TODAY < 2027-01-09): ignorando cron de 15 min."
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.should_run == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.should_run == 'true'
         with:
           node-version: "20"
 
       - name: Sincronizar jogos do Brasileirão
         id: sync
+        if: steps.gate.outputs.should_run == 'true'
         continue-on-error: true
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
@@ -37,21 +55,25 @@ jobs:
         run: node scripts/sync-brasileirao.mjs
 
       - name: Atualizar estatísticas do Brasileirão (JSON + Firestore)
+        if: steps.gate.outputs.should_run == 'true'
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: node scripts/sync-stats.mjs --comp=brasileirao-serie-a-2027
 
       - name: Atualizar jogos e estatísticas do Baianão (JSON + Firestore)
+        if: steps.gate.outputs.should_run == 'true'
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: node scripts/sync-stats.mjs --comp=baianao-2027
 
       - name: Validar dados e simulador
+        if: steps.gate.outputs.should_run == 'true'
         run: npm run check
 
       - name: Commit e push se houve atualização
+        if: steps.gate.outputs.should_run == 'true'
         run: |
           if git diff --quiet data/ index.html; then
             echo "Sem alterações em data/ ou index.html."
